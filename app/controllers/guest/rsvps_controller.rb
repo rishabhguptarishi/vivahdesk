@@ -13,12 +13,13 @@ class Guest::RsvpsController < ApplicationController
   end
 
   def update
-    result = Households::SubmitResponse.call(household: @household, params: response_params)
+    submitted = response_params
+    result = Households::SubmitResponse.call(household: @household, params: submitted)
     return render_page(status: :forbidden) if result.closed?
 
     unless result.ok?
       flash.now[:alert] = result.errors.to_sentence
-      return render_page(status: :unprocessable_content)
+      return render_page(status: :unprocessable_content, submitted:)
     end
 
     redirect_to guest_rsvp_path(token: @household.token, done: 1, locale: chosen_locale), status: :see_other
@@ -53,11 +54,11 @@ class Guest::RsvpsController < ApplicationController
   # household's; nil (omitted from urls) when the link had no ?locale=.
   def chosen_locale = (I18n.locale if params[:locale].present?)
 
-  def render_page(status: :ok)
+  def render_page(status: :ok, submitted: nil)
     @wedding = @household.wedding
     @events = @wedding.events.where(visible_to_guests: true).merge(Event.ordered).to_a
     @open = @wedding.rsvp_open?
-    load_response_form
+    load_response_form(submitted:)
     render :show, status:
   end
 end

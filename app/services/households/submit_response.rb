@@ -7,7 +7,8 @@ module Households
   #
   # Everything runs in one transaction behind a lock on the household, so two
   # relatives submitting at once cannot add the same person twice. Members and
-  # travel are left alone when the family answers "not coming".
+  # travel are never deleted when the family answers "not coming"; edits to and
+  # removals of existing members still apply then, new people and travel do not.
   class SubmitResponse
     ANSWERS = %w[attending declined].freeze
     TRAVEL_FIELDS = %w[arrival_on arrival_time departure_on departure_time transport_mode transport_number station needs_parking].freeze
@@ -52,7 +53,7 @@ module Households
       response = resolve_response
       update_household(response)
       move_main_contact
-      return if response == "declined" # members and travel stay as they are
+      return members.each { |attrs| apply_member(attrs, edits_only: true) } if response == "declined"
 
       apply_family_travel(response)
       members.each { |attrs| apply_member(attrs) }
@@ -100,7 +101,7 @@ module Households
     def apply_family_travel(response)
       attrs = travel_attrs(@params["travel"])
       plan = @household.family_travel_plan || @household.build_family_travel_plan
-      save_plan(plan, attrs, label: nil) if attrs.except("needs_parking").values.any?(&:present?) || ActiveModel::Type::Boolean.new.cast(attrs["needs_parking"])
+      save_plan(plan, attrs, label: nil) if plan.persisted? || attrs.except("needs_parking").values.any?(&:present?) || attrs["needs_parking"]
       return unless response == "attending" && plan.arrival_on.nil?
 
       @errors << I18n.t("households.submit_response.errors.arrival_required")
@@ -109,7 +110,9 @@ module Households
     def travel_attrs(raw)
       return {} unless raw.is_a?(Hash)
 
-      raw.stringify_keys.slice(*TRAVEL_FIELDS).transform_values { |value| value.is_a?(String) ? value.strip.presence : value }
+      attrs = raw.stringify_keys.slice(*TRAVEL_FIELDS).transform_values { |value| value.is_a?(String) ? value.strip.presence : value }
+      attrs["needs_parking"] = truthy?(attrs["needs_parking"]) if attrs.key?("needs_parking")
+      attrs
     end
 
     def save_plan(plan, attrs, label:)
@@ -135,7 +138,7 @@ module Households
       @members_by_name = guests.index_by { |guest| name_key(guest.name) }
     end
 
-    def apply_member(attrs)
+    def apply_member(attrs, edits_only: false)
       guest =
         if attrs["id"].present?
           existing = @members_by_id[attrs["id"].to_s]
@@ -144,10 +147,10 @@ module Households
 
           update_member(existing, attrs)
           existing
-        elsif name_key(attrs["name"]) && !@members_by_name.key?(name_key(attrs["name"]))
+        elsif !edits_only && name_key(attrs["name"]) && !@members_by_name.key?(name_key(attrs["name"]))
           create_member(attrs)
         end
-      apply_member_travel(guest, attrs) if guest&.persisted?
+      apply_member_travel(guest, attrs) if !edits_only && guest&.persisted?
     end
 
     def create_member(attrs)
@@ -168,7 +171,11 @@ module Households
         @errors << I18n.t("households.submit_response.errors.duplicate_name", name: changes["name"])
         return
       end
-      invalid(guest) unless guest.update(changes)
+      old_key = name_key(guest.name)
+      return invalid(guest) unless guest.update(changes)
+
+      # A renamed member frees the old name for someone new.
+      @members_by_name.delete(old_key) if @members_by_name[old_key] == guest
       @members_by_name[name_key(guest.name)] = guest
     end
 

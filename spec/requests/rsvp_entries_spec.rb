@@ -41,6 +41,23 @@ RSpec.describe "Weddings::RsvpEntries", type: :request do
       expect(household.rsvp_changes.pluck(:actor_label).uniq).to eq([ "Priya Organizer" ])
     end
 
+    it "keeps typed members when the submit fails" do
+      patch wedding_household_rsvp_path(wedding, household), params: { response: "attending", members: { "0" => { name: "Meera", relation: "Cousin" } } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Meera", "Cousin")
+      expect(household.guests.count).to eq(0)
+    end
+
+    it "saves a member rename for a declined household" do
+      asha = create(:guest, household:, name: "Asha")
+      household.update!(response: "declined")
+      patch wedding_household_rsvp_path(wedding, household), params: { response: "declined", members: { "0" => { id: asha.id, name: "Asha Rao" } } }
+
+      expect(response).to have_http_status(:see_other)
+      expect(asha.reload.name).to eq("Asha Rao")
+    end
+
     it "lets an organizer move the main contact" do
       asha = create(:guest, household:, name: "Asha")
       ravi = create(:guest, household:, name: "Ravi")

@@ -30,10 +30,11 @@
       <button type="button" hidden data-family-members-target="addButton" data-action="family-members#add"
               class="mt-3 min-h-11 w-full rounded-md border border-gray-300 px-4 py-2 font-medium"><%= t(".add_person") %></button>
 
-      <% if organizer && members.size > 1 %>
+      <% saved_members = members.select(&:persisted?) %>
+      <% if organizer && saved_members.size > 1 %>
         <div class="mt-4">
           <label for="main_contact_id" class="text-sm font-medium"><%= t(".main_contact") %></label>
-          <%= select_tag :main_contact_id, options_from_collection_for_select(members, :id, :name, members.find(&:main_contact?)&.id), id: "main_contact_id", class: field %>
+          <%= select_tag :main_contact_id, options_from_collection_for_select(saved_members, :id, :name, @main_contact_id || saved_members.find(&:main_contact?)&.id), id: "main_contact_id", class: field %>
         </div>
       <% end %>
     </section>

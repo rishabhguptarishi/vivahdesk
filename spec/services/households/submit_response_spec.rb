@@ -215,7 +215,7 @@ RSpec.describe Households::SubmitResponse do
   describe "keeping data when the answer changes" do
     it "keeps members and travel through attending, declined, attending" do
       submit(response: "attending", travel:, members: [ { name: "Meera", travels_separately: "1", travel: { arrival_on: "2027-02-09" } } ])
-      submit(response: "declined", members: [ { id: household.guests.find_by!(name: "Meera").id, _destroy: "1" } ])
+      submit(response: "declined")
       submit(response: "attending", travel:)
 
       expect(household.reload.response).to eq("attending")
@@ -287,5 +287,35 @@ RSpec.describe Households::SubmitResponse do
     expect(result).not_to be_ok
     expect(household.guests.pluck(:name)).to eq([ "Asha" ])
     expect(household.rsvp_changes).to be_empty
+  end
+
+  describe "robustness fixes" do
+    it "treats a blank needs_parking as false for the family and for a member" do
+      result = submit(response: "attending", travel: travel.merge("needs_parking" => ""),
+                      members: [ { id: asha.id, travels_separately: "1", travel: { arrival_on: "2027-02-11", needs_parking: "" } } ])
+
+      expect(result).to be_ok
+      expect(household.reload.family_travel_plan.needs_parking).to be(false)
+      expect(asha.reload.travel_plan.needs_parking).to be(false)
+    end
+
+    it "lets a rename free the old name for a new member" do
+      result = submit({ response: "attending", travel:, members: [ { id: asha.id, name: "Mira" }, { name: "Asha" } ] })
+
+      expect(result).to be_ok
+      expect(household.guests.order(:id).pluck(:name)).to eq(%w[Mira Asha])
+    end
+
+    it "applies member edits and removals when declining, keeping members and travel" do
+      extra = create(:guest, household:, name: "Extra", added_by_guest: true)
+      create(:travel_plan, household:, guest: nil)
+      result = submit({ response: "declined", members: [ { id: asha.id, name: "Asha Rao", relation: "Aunt" }, { id: extra.id, _destroy: "1" }, { name: "New one" } ] },
+                      source: :organizer, actor: user, enforce_deadline: false)
+
+      expect(result).to be_ok
+      expect(household.guests.pluck(:name, :relation)).to eq([ [ "Asha Rao", "Aunt" ] ])
+      expect(household.reload.family_travel_plan).to be_present
+      expect(household.response).to eq("declined")
+    end
   end
 end

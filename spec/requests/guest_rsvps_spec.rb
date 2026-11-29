@@ -99,6 +99,33 @@ RSpec.describe "Guest RSVP page", type: :request do
     expect(household.guests.count).to eq(1)
   end
 
+  it "does not 500 on a blank needs_parking" do
+    patch guest_rsvp_path(token: household.token), params: { response: "attending", travel: travel.merge(needs_parking: "") }
+    expect(response).to have_http_status(:see_other)
+    expect(household.reload.family_travel_plan.needs_parking).to be(false)
+  end
+
+  it "keeps what the guest typed when the submit fails" do
+    patch guest_rsvp_path(token: household.token),
+          params: { response: "attending", dietary_note: "No nuts",
+                    members: { "0" => { id: asha.id, name: "Asha Edited" },
+                               "1" => { name: "Meera", relation: "Cousin", travels_separately: "1", travel: { arrival_on: "2027-02-12", station: "Pune" } } } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Asha Edited", "Meera", "Cousin", "2027-02-12", "Pune", "No nuts")
+    expect(household.guests.count).to eq(1)
+    expect(asha.reload.name).to eq("Asha")
+  end
+
+  it "ignores unrelated params without logging them as unpermitted" do
+    original = ActionController::Parameters.action_on_unpermitted_parameters
+    ActionController::Parameters.action_on_unpermitted_parameters = :raise
+    patch guest_rsvp_path(token: household.token), params: { response: "declined", utm_source: "x", token_x: "y" }
+    expect(response).to have_http_status(:see_other)
+  ensure
+    ActionController::Parameters.action_on_unpermitted_parameters = original
+  end
+
   it "never lets the form set who is main contact or reviewed" do
     patch guest_rsvp_path(token: household.token),
           params: { response: "attending", travel:, main_contact_id: "x",
