@@ -5,6 +5,7 @@ class Household < ApplicationRecord
   has_many :guests, dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   has_many :events, through: :event_invitations
+  has_many :rsvp_changes, dependent: :delete_all
 
   enum :side, SIDES.index_with(&:itself), default: "both", validate: true
 
@@ -18,6 +19,19 @@ class Household < ApplicationRecord
   scope :kept, -> { where(discarded_at: nil) }
 
   def open_seats = [ seats_allowed - guests.count, 0 ].max
+
+  # Rotates the household link; the old link stops resolving. Only a short
+  # fingerprint of each token is logged, never the token itself.
+  def regenerate_token!(actor:)
+    label = Rsvps::Record.actor_label(actor)
+    transaction do
+      old = token
+      generate_token
+      save!
+      rsvp_changes.create!(wedding_id:, kind: "token_regenerated", actor_label: label,
+                           old_value: old.first(6), new_value: token.first(6))
+    end
+  end
 
   private
 

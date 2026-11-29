@@ -4,6 +4,7 @@ class Rsvp < ApplicationRecord
 
   belongs_to :guest
   belongs_to :event
+  has_many :rsvp_changes, dependent: :nullify
 
   enum :status, STATUSES.index_with(&:itself), default: "pending", validate: true
   enum :source, SOURCES.index_with(&:itself), prefix: true, validate: { allow_nil: true }

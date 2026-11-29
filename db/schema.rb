@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_130003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -140,6 +140,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130003) do
     t.index ["wedding_id"], name: "index_memberships_on_wedding_id"
   end
 
+  create_table "rsvp_changes", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.bigint "household_id", null: false
+    t.bigint "rsvp_id"
+    t.string "kind", null: false
+    t.string "actor_label", null: false
+    t.string "old_value"
+    t.string "new_value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_rsvp_changes_on_household_id"
+    t.index ["rsvp_id"], name: "index_rsvp_changes_on_rsvp_id"
+    t.index ["wedding_id"], name: "index_rsvp_changes_on_wedding_id"
+  end
+
   create_table "rsvps", force: :cascade do |t|
     t.bigint "guest_id", null: false
     t.bigint "event_id", null: false
@@ -202,6 +217,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130003) do
   add_foreign_key "member_invites", "weddings"
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
+  add_foreign_key "rsvp_changes", "households"
+  add_foreign_key "rsvp_changes", "rsvps", on_delete: :nullify
+  add_foreign_key "rsvp_changes", "weddings"
   add_foreign_key "rsvps", "events"
   add_foreign_key "rsvps", "guests"
   add_foreign_key "sessions", "users"
