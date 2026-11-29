@@ -28,10 +28,10 @@ RSpec.describe Weddings::Exporter do
   end
 
   it "exports push subscriptions with the endpoint host only, never keys or the full endpoint" do
-    PushSubscription.create!(household:, endpoint: "https://push.example.com/secret-path", p256dh: "KEYP256", auth: "KEYAUTH")
+    PushSubscription.create!(household:, endpoint: "https://fcm.googleapis.com/secret-path", p256dh: "KEYP256", auth: "KEYAUTH")
     csv = entries["push_subscriptions.csv"]
     row = CSV.parse(csv.delete_prefix("\uFEFF"), headers: true).first
-    expect(row.to_h).to include("household_name" => "शर्मा परिवार", "endpoint_host" => "push.example.com")
+    expect(row.to_h).to include("household_name" => "शर्मा परिवार", "endpoint_host" => "fcm.googleapis.com")
     expect(row["created_at"]).to be_present
     expect(csv).not_to include("secret-path", "KEYP256", "KEYAUTH")
   end

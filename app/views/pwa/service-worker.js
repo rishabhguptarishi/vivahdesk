@@ -13,7 +13,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
-  const target = new URL(event.notification.data.url, self.location.origin).href
+  let target = new URL(event.notification.data.url, self.location.origin)
+  if (target.origin !== self.location.origin) target = new URL("/", self.location.origin)
+  target = target.href
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {

@@ -549,6 +549,10 @@ en:
       messages:
         invalid_phone: "is not a valid phone number"
       models:
+        push_subscription:
+          attributes:
+            endpoint:
+              not_allowed: "is not a supported push service"
         guest:
           attributes:
             main_contact:

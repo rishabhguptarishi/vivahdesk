@@ -29,7 +29,7 @@ RSpec.describe "Guest push subscriptions", type: :request do
   end
 
   it "rejects a non-https endpoint" do
-    expect { post_json(path, body.merge(endpoint: "http://x.example/abc")) }.not_to change(PushSubscription, :count)
+    expect { post_json(path, body.merge(endpoint: "http://fcm.googleapis.com/abc")) }.not_to change(PushSubscription, :count)
     expect(response).to have_http_status(:unprocessable_content)
   end
 
@@ -46,6 +46,17 @@ RSpec.describe "Guest push subscriptions", type: :request do
     expect(PushSubscription.count).to eq(1)
     expect { delete_json }.to change(PushSubscription, :count).by(-1)
     expect(response).to have_http_status(:no_content)
+  end
+
+  it "retries once when a concurrent request stored the endpoint first" do
+    calls = 0
+    allow_any_instance_of(PushSubscription).to receive(:save).and_wrap_original do |original, *args|
+      calls += 1
+      raise ActiveRecord::RecordNotUnique if calls == 1
+      original.call(*args)
+    end
+    post_json
+    expect(response).to have_http_status(:created)
   end
 
   it "returns the neutral 404 for an unknown token and creates nothing" do
@@ -75,9 +86,15 @@ RSpec.describe "Guest push subscriptions", type: :request do
       ActionController::Base.allow_forgery_protection = original
     end
 
-    it "rejects a post without the token" do
-      expect { post_json }.not_to change(PushSubscription, :count)
-      expect(response).not_to have_http_status(:created)
+    it "rejects a post without the token and accepts one with it" do
+      post_json
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(PushSubscription.count).to eq(0)
+
+      get "/i/#{household.token}"
+      token = response.body[/name="csrf-token" content="([^"]+)"/, 1]
+      post path, params: body.to_json, headers: { "CONTENT_TYPE" => "application/json", "X-CSRF-Token" => token }
+      expect(response).to have_http_status(:created)
     end
   end
 

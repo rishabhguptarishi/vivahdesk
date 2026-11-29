@@ -2,12 +2,15 @@
 # Same lookup, headers and throttling as the guest page.
 class Guest::PushSubscriptionsController < Guest::RsvpsController
   def create
-    subscription = PushSubscription.find_or_initialize_by(endpoint: subscription_params[:endpoint].to_s)
-    subscription.assign_attributes(household: @household, p256dh: keys[:p256dh], auth: keys[:auth], locale: I18n.locale.to_s)
-    if subscription.save
-      head :created
-    else
-      head :unprocessable_content
+    attempts = 0
+    begin
+      subscription = PushSubscription.find_or_initialize_by(endpoint: subscription_params[:endpoint].to_s)
+      subscription.assign_attributes(household: @household, p256dh: keys[:p256dh], auth: keys[:auth], locale: I18n.locale.to_s)
+      head(subscription.save ? :created : :unprocessable_content)
+    rescue ActiveRecord::RecordNotUnique
+      # A concurrent request stored the same endpoint first; retry as an update.
+      retry if (attempts += 1) < 2
+      head :conflict
     end
   end
 

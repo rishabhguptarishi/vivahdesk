@@ -525,6 +525,10 @@ hi:
       messages:
         invalid_phone: "सही फ़ोन नंबर नहीं है"
       models:
+        push_subscription:
+          attributes:
+            endpoint:
+              not_allowed: "समर्थित पुश सेवा नहीं है"
         guest:
           attributes:
             main_contact:

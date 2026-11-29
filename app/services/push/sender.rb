@@ -4,12 +4,13 @@ module Push
   # longer exists, so the row is deleted) or :failed (row kept for a later try).
   class Sender
     def self.deliver(subscription, title:, body:, url:)
-      return :failed unless Push.enabled?
+      return :failed unless Push.enabled? && PushSubscription.allowed_endpoint?(subscription.endpoint)
 
       WebPush.payload_send(
         message: { title:, body:, data: { url: } }.to_json,
         endpoint: subscription.endpoint, p256dh: subscription.p256dh, auth: subscription.auth,
-        vapid: Push.vapid.slice(:subject, :public_key, :private_key)
+        vapid: Push.vapid.slice(:subject, :public_key, :private_key),
+        open_timeout: 5, read_timeout: 5
       )
       :sent
     rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription
