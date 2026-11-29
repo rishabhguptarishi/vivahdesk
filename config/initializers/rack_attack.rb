@@ -3,6 +3,16 @@
 class Rack::Attack
   # Tokens are URL-safe base64; anything after them (format, slash) is ignored.
   GUEST_PATH = %r{\A/+i/+([A-Za-z0-9_-]+)}
+  GUEST_PREFIX = %r{\A/+i/+}
+
+  # The router decodes path segments (/i/%41BC is token ABC), so match on the
+  # decoded path; undecodable input falls back to the raw path.
+  decoded_path = lambda do |req|
+    path = Rack::Utils.unescape_path(req.path)
+    path.valid_encoding? ? path : req.path
+  rescue ArgumentError
+    req.path
+  end
 
   self.cache.store = Rails.cache
 
@@ -12,11 +22,11 @@ class Rack::Attack
   client_ip = ->(req) { req.ip.to_s }
 
   throttle("guest/ip", limit: 60, period: 1.minute) do |req|
-    client_ip.call(req) if req.path.match?(GUEST_PATH)
+    client_ip.call(req) if decoded_path.call(req).match?(GUEST_PREFIX)
   end
 
   throttle("guest/token", limit: 30, period: 1.minute) do |req|
-    req.path[GUEST_PATH, 1]
+    decoded_path.call(req)[GUEST_PATH, 1]
   end
 
   # Static text only: nothing about any wedding or household.

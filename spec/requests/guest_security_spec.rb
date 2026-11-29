@@ -195,6 +195,29 @@ RSpec.describe "Guest page protection", type: :request do
       expect(response).to have_http_status(:too_many_requests)
     end
 
+    it "matches percent-encoded tokens against the token counter" do
+      30.times { |i| get "/i/#{household.token}", env: { "REMOTE_ADDR" => "10.2.0.#{i + 1}" } }
+      first = format("%%%02X", household.token[0].ord)
+
+      get "/i/#{first}#{household.token[1..]}", env: { "REMOTE_ADDR" => "10.2.1.1" }
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it "counts encoded and malformed guest paths against the IP counter" do
+      60.times { |i| get "/i/%41#{i}", env: { "REMOTE_ADDR" => "5.5.5.5" } }
+      expect(response).to have_http_status(:not_found)
+
+      get "/i/%41x", env: { "REMOTE_ADDR" => "5.5.5.5" }
+      expect(response).to have_http_status(:too_many_requests)
+
+      # The test client refuses malformed URIs, so go through the Rack app directly.
+      %w[/i/%ZZ /i/%FF%FE].each do |path|
+        env = Rack::MockRequest.env_for("/", "REMOTE_ADDR" => "5.5.5.6").merge("PATH_INFO" => path)
+        status, = Rack::Attack.new(->(_) { [ 200, {}, [] ] }).call(env)
+        expect(status).to eq(200)
+      end
+    end
+
     it "is not evaded by forged X-Forwarded-For headers" do
       forged = { "REMOTE_ADDR" => "6.6.6.6", "HTTP_X_FORWARDED_FOR" => "1.1.1.1" }
       60.times { |i| get "/i/f#{i}", env: forged.merge("HTTP_X_FORWARDED_FOR" => "1.1.1.#{i}") }
