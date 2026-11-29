@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy] do
     delete :pending, action: :clear_pending
   end
+  resource :locale, only: :update, path: "profile/locale"
   resources :weddings, only: %i[index show new create edit update] do
     scope module: :weddings do
       resource :dashboard, only: :show
