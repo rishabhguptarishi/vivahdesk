@@ -13,6 +13,9 @@
 <%= link_to t("weddings.show.guests"), wedding_households_path(@wedding), class: "mt-4 inline-block underline" %>
 <%= link_to t("weddings.show.settings"), edit_wedding_path(@wedding), class: "mt-4 inline-block underline" %>
 <%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "mt-4 inline-block underline" %>
+<% if Ask.enabled? && Current.membership.owner? %>
+  <%= link_to t("weddings.show.ask_log"), wedding_asks_path(@wedding), class: "mt-4 inline-block underline" %>
+<% end %>
 <h2 class="mt-6 text-lg font-semibold"><%= t("weddings.show.events") %></h2>
 <% if @wedding.events.empty? %>
   <p class="mt-2 text-gray-600"><%= t("weddings.show.no_events") %></p>

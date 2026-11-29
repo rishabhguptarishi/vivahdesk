@@ -53,6 +53,24 @@ en:
   locale_switch:
     label: "Language"
   weddings:
+    asks:
+      index:
+        title: "Ask log"
+        back: "Back to wedding"
+        hint: "Every question asked through Ask for this wedding, newest first. Only owners can see this."
+        empty: "No questions yet."
+        by_organizer: "Organizer %{email}"
+        by_guest: "Guest family %{household}"
+        no_answer: "(no answer yet)"
+        tokens:
+          one: "%{count} token"
+          other: "%{count} tokens"
+        tools: "Looked up: %{names}"
+        statuses:
+          pending: "Pending"
+          answered: "Answered"
+          failed: "Failed"
+          refused: "Declined"
     sides:
       bride: "Bride's side"
       groom: "Groom's side"
@@ -107,6 +125,7 @@ en:
       rsvp_deadline: "RSVP by %{date}"
       role: "Your role: %{role}"
       dashboard: "Dashboard: headcount and activity"
+      ask_log: "Ask log"
       guests: "Guest list"
       members: "Members"
       events: "Events"
@@ -584,6 +603,15 @@ en:
           attributes:
             ends_on:
               on_or_after_start: "must be on or after the start date"
+  asks:
+    box:
+      title: "Ask"
+      hint: "Ask a question in your own words. Answers come from this wedding's guest list and events."
+      label: "Your question"
+      submit: "Ask"
+    thinking: "Looking that up..."
+    sent: "Your question was sent. The answer will appear in the Ask box."
+    rate_limited: "You have asked a lot of questions. Please try again in a while."
   ask:
     fallback:
       failed: "Sorry, I could not answer that just now. Please try again in a moment."

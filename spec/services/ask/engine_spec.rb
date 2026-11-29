@@ -36,7 +36,7 @@ RSpec.describe Ask::Engine do
       expect(first[:messages]).to eq([ { role: "user", content: "Has Raj responded?" } ])
 
       # The full assistant content goes back, then one user message holds the result.
-      expect(second[:messages][1]).to include(role: :assistant)
+      expect(second[:messages][1]).to include(role: "assistant")
       expect(second[:messages][1][:content].map(&:type)).to eq(%i[text tool_use])
       result = tool_results(second).sole
       expect(result).to include(type: :tool_result, tool_use_id: "t1")
@@ -86,6 +86,22 @@ RSpec.describe Ask::Engine do
       expect(tool_results(client.requests.last).sole).to include(is_error: true, content: a_string_matching(/from/))
     end
 
+    it "turns an exception raised inside a tool into a generic error result" do
+      allow_any_instance_of(Ask::Tools::Organizer).to receive(:call).and_raise(RuntimeError, "secret internals")
+      client = fake_client(tool_message(tool_use_block("headcount", {}, id: "x")), final_message("sorry"))
+      record = organizer_engine(client).answer("Q", locale: "en")
+      result = tool_results(client.requests.last).sole
+      expect(result).to include(is_error: true)
+      expect(result[:content]).not_to include("secret")
+      expect(record).to have_attributes(status: "answered", answer: "sorry")
+    end
+
+    it "tells the model to answer with what it has once tool rounds run out" do
+      client = fake_client(final_message("ok"))
+      organizer_engine(client).answer("Q", locale: "en")
+      expect(client.requests.first[:system_].to_s).to match(/answer with what you already have/i)
+    end
+
     it "gives up after 3 tool rounds" do
       round = -> { tool_message(tool_use_block("headcount")) }
       client = fake_client(round.call, round.call, round.call, round.call)
@@ -114,7 +130,7 @@ RSpec.describe Ask::Engine do
         final_message("I can only help with your own family.")
       )
       described_class.new(wedding:, household:, client:).answer("Tell me about the Vermas", locale: "en")
-      results = tool_results(client.requests.last).first.then { tool_results(client.requests.last) }
+      results = tool_results(client.requests.last)
       expect(results.map { |r| r[:is_error] }).to eq([ true, true, true ])
       expect(results.map { |r| r[:content] }.join).not_to include("Verma", "9820022222")
       expect(results.first[:content]).to match(/unknown tool/)

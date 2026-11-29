@@ -35,7 +35,7 @@ module Ask
         found = households
                 .where("households.name ILIKE :q OR EXISTS (SELECT 1 FROM guests WHERE guests.household_id = households.id AND guests.name ILIKE :q)", q: like)
                 .includes(:guests).order(:name, :id).limit(FIND_LIMIT + 1).to_a
-        { households: found.first(FIND_LIMIT).map { |h| { id: h.id, name: h.name, side: h.side, response: h.response, members: h.guests.map(&:name) } },
+        { households: found.first(FIND_LIMIT).map { |h| { id: h.id, name: h.name, side: h.side, response: h.response, members: h.guests.sort_by(&:id).map(&:name) } },
           truncated: found.size > FIND_LIMIT }
       end
 

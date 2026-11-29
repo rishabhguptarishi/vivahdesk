@@ -42,6 +42,9 @@
     <% end %>
     <main class="mx-auto w-full max-w-3xl px-4 py-6">
       <%= yield %>
+      <% if Ask.enabled? && Current.wedding && authenticated? %>
+        <%= render "asks/box", url: wedding_asks_path(Current.wedding), questions: recent_ask_questions(user: Current.user) %>
+      <% end %>
     </main>
   </body>
 </html>

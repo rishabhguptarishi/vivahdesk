@@ -8,6 +8,7 @@ Rails.application.routes.draw do
     scope module: :weddings do
       resource :dashboard, only: :show
       resources :arrivals, only: :index
+      resources :asks, only: %i[index create]
       resources :members, only: %i[index update destroy]
       resources :member_invites, only: :create
       resources :households, except: :show do
@@ -46,6 +47,7 @@ Rails.application.routes.draw do
   # Under /i/:token/ so the guest-link throttles count it.
   get "i/:token/calendar.ics", to: "guest/rsvps#calendar", as: :guest_calendar, format: false
   post "i/:token/push_subscription", to: "guest/push_subscriptions#create", as: :guest_push_subscription, format: false
+  post "i/:token/asks", to: "guest/asks#create", as: :guest_asks, format: false
   delete "i/:token/push_subscription", to: "guest/push_subscriptions#destroy", format: false
 
   resources :member_invites, only: :show, param: :token do

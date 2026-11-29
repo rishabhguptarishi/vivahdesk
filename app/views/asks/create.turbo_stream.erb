@@ -1,0 +1,2 @@
+<%= turbo_stream.update "ask_feedback", "" %>
+<%= turbo_stream.prepend "ask_questions", partial: "asks/question", locals: { ask_question: @ask_question } %>

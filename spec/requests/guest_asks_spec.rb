@@ -1,0 +1,93 @@
+require "rails_helper"
+
+RSpec.describe "Guest Ask", type: :request, ask: true do
+  let(:wedding) { create(:wedding) }
+  let(:household) { create(:household, wedding:, name: "Sharma family") }
+  let(:turbo) { { "Accept" => "text/vnd.turbo-stream.html" } }
+
+  def ask(text, household: self.household, headers: turbo)
+    post guest_asks_path(token: household.token), params: { ask_question: { question: text } }, headers:
+  end
+
+  it "creates a pending question scoped to the link's household and enqueues the job" do
+    expect { ask("When is the haldi?") }.to have_enqueued_job(AskJob)
+    question = AskQuestion.last
+    expect(question).to have_attributes(status: "pending", household:, user: nil, wedding:)
+    expect(AskJob).to have_been_enqueued.with(question.id, "en")
+    expect(response).to have_http_status(:ok)
+    expect(verified_stream(signed_stream_names(response.body).sole)).to eq(question.to_gid_param)
+  end
+
+  it "uses the household's language" do
+    household.update!(locale: "hi")
+    ask("हल्दी कब है?")
+    expect(AskJob).to have_been_enqueued.with(AskQuestion.last.id, "hi")
+  end
+
+  it "keeps the same private headers and neutral 404 as the guest page" do
+    ask("Hi")
+    expect(response.headers).to include("X-Robots-Tag" => "noindex, nofollow", "Referrer-Policy" => "no-referrer")
+    expect { post guest_asks_path(token: "nope"), params: { ask_question: { question: "Hi" } }, headers: turbo }.not_to have_enqueued_job(AskJob)
+    expect(response).to have_http_status(:not_found)
+    household.discard!
+    ask("Hi")
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "checks the CSRF token" do
+    ActionController::Base.allow_forgery_protection = true
+    expect { ask("Hi") }.not_to have_enqueued_job(AskJob)
+    expect(response).to have_http_status(:unprocessable_content)
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  it "answers 429 over the limit and creates nothing" do
+    allow(Ask::RateLimiter).to receive(:allow?).with("ask:household:#{household.id}").and_return(false)
+    expect { ask("Hi") }.not_to have_enqueued_job(AskJob)
+    expect(response).to have_http_status(:too_many_requests)
+    expect(response.body).to include(I18n.t("asks.rate_limited"))
+    expect(AskQuestion.count).to eq(0)
+  end
+
+  it "rejects a blank question" do
+    expect { ask("") }.not_to have_enqueued_job(AskJob)
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it "is a 404 when Ask is not configured" do
+    allow(Ask).to receive(:enabled?).and_return(false)
+    expect { ask("Hi") }.not_to have_enqueued_job(AskJob)
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "ignores any household or wedding id in the params" do
+    other = create(:household, wedding: create(:wedding))
+    post guest_asks_path(token: household.token), params: { ask_question: { question: "Hi", household_id: other.id, wedding_id: other.wedding_id } }, headers: turbo
+    expect(AskQuestion.last).to have_attributes(household:, wedding:)
+  end
+
+  describe "the box on the guest page" do
+    it "shows only this household's last 5 questions" do
+      6.times { |i| create(:ask_question, wedding:, household:, question: "Ours #{i}", answer: "Answer #{i}", status: "answered") }
+      create(:ask_question, wedding:, household: create(:household, wedding:), question: "Neighbour q", answer: "x", status: "answered")
+      get guest_rsvp_path(token: household.token)
+      expect(response.body).to include("Ours 5", "Answer 5", "Ours 1", %(action="#{guest_asks_path(token: household.token)}"))
+      expect(response.body).not_to include("Ours 0", "Neighbour q")
+    end
+
+    it "is hidden without an API key" do
+      allow(Ask).to receive(:enabled?).and_return(false)
+      get guest_rsvp_path(token: household.token)
+      expect(response.body).not_to include(guest_asks_path(token: household.token))
+    end
+
+    it "subscribes only to its own pending question's stream" do
+      mine = create(:ask_question, wedding:, household:, question: "Pending one")
+      create(:ask_question, wedding:, household: create(:household, wedding:), question: "Not mine")
+      get guest_rsvp_path(token: household.token)
+      streams = signed_stream_names(response.body).map { |s| verified_stream(s) }
+      expect(streams).to eq([ mine.to_gid_param ])
+    end
+  end
+end

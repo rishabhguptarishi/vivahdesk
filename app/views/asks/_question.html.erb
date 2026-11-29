@@ -1,0 +1,10 @@
+<%# locals: (ask_question:) %>
+<li id="<%= dom_id(ask_question) %>">
+  <p class="font-medium"><%= ask_question.question %></p>
+  <% if ask_question.pending? %>
+    <%= turbo_stream_from ask_question %>
+    <p class="mt-1 text-sm text-gray-600" aria-live="polite"><%= t("asks.thinking") %></p>
+  <% else %>
+    <p class="mt-1 whitespace-pre-line text-gray-800" aria-live="polite"><%= ask_question.answer %></p>
+  <% end %>
+</li>

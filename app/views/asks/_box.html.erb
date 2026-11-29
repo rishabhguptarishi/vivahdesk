@@ -1,0 +1,14 @@
+<%# locals: (url:, questions:) %>
+<details class="mt-8 rounded-md border border-gray-200 p-4" data-controller="ask" id="ask_box">
+  <summary class="cursor-pointer font-semibold"><%= t("asks.box.title") %></summary>
+  <p class="mt-2 text-sm text-gray-600"><%= t("asks.box.hint") %></p>
+  <%= form_with url:, scope: :ask_question, class: "mt-3 space-y-2", data: { action: "turbo:submit-end->ask#reset" } do |f| %>
+    <%= f.label :question, t("asks.box.label"), class: "sr-only" %>
+    <%= f.text_area :question, rows: 2, maxlength: AskQuestion::MAX_LENGTH, required: true, class: "w-full rounded-md border border-gray-300 px-3 py-2", data: { ask_target: "field" } %>
+    <%= f.submit t("asks.box.submit"), class: "rounded-md bg-gray-900 px-4 py-2 font-semibold text-white" %>
+  <% end %>
+  <p id="ask_feedback" class="mt-2 text-sm text-red-700" role="alert"></p>
+  <ul id="ask_questions" class="mt-4 space-y-4">
+    <%= render partial: "asks/question", collection: questions.to_a, as: :ask_question %>
+  </ul>
+</details>
