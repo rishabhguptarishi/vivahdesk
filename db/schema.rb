@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_130003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "event_invitations", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_invitations_on_event_id"
+    t.index ["household_id", "event_id"], name: "index_event_invitations_on_household_id_and_event_id", unique: true
+    t.index ["household_id"], name: "index_event_invitations_on_household_id"
+  end
+
   create_table "events", force: :cascade do |t|
     t.bigint "wedding_id", null: false
     t.string "name", null: false
@@ -59,6 +69,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "updated_at", null: false
     t.index ["wedding_id", "position"], name: "index_events_on_wedding_id_and_position"
     t.index ["wedding_id"], name: "index_events_on_wedding_id"
+  end
+
+  create_table "guests", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.string "age_group", default: "adult", null: false
+    t.string "meal_preference"
+    t.text "dietary_notes"
+    t.string "phone"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_guests_on_household_id"
+  end
+
+  create_table "households", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.string "name", null: false
+    t.string "side", default: "both", null: false
+    t.string "phone"
+    t.text "notes"
+    t.integer "seats_allowed", default: 1, null: false
+    t.string "locale", null: false
+    t.string "token", null: false
+    t.datetime "link_shared_at"
+    t.datetime "discarded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_households_on_token", unique: true
+    t.index ["wedding_id", "discarded_at"], name: "index_households_on_wedding_id_and_discarded_at"
+    t.index ["wedding_id"], name: "index_households_on_wedding_id"
   end
 
   create_table "login_codes", force: :cascade do |t|
@@ -100,6 +140,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.index ["wedding_id"], name: "index_memberships_on_wedding_id"
   end
 
+  create_table "rsvps", force: :cascade do |t|
+    t.bigint "guest_id", null: false
+    t.bigint "event_id", null: false
+    t.string "status", default: "pending", null: false
+    t.string "source"
+    t.datetime "responded_at"
+    t.string "last_changed_by"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_rsvps_on_event_id"
+    t.index ["guest_id", "event_id"], name: "index_rsvps_on_guest_id_and_event_id", unique: true
+    t.index ["guest_id"], name: "index_rsvps_on_guest_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -139,10 +193,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "event_invitations", "events"
+  add_foreign_key "event_invitations", "households"
   add_foreign_key "events", "weddings"
+  add_foreign_key "guests", "households"
+  add_foreign_key "households", "weddings"
   add_foreign_key "member_invites", "users", column: "invited_by_id"
   add_foreign_key "member_invites", "weddings"
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
+  add_foreign_key "rsvps", "events"
+  add_foreign_key "rsvps", "guests"
   add_foreign_key "sessions", "users"
 end

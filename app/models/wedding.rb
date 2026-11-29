@@ -5,6 +5,7 @@ class Wedding < ApplicationRecord
   has_many :users, through: :memberships
   has_many :member_invites, dependent: :destroy
   has_many :events, -> { order(:position, :id) }, dependent: :destroy
+  has_many :households, dependent: :destroy
   has_one_attached :cover_image
 
   attr_readonly :slug
