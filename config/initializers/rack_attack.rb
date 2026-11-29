@@ -1,20 +1,22 @@
 # Throttles the public guest links (/i/:token). Counters live in Rails.cache
 # (Solid Cache in production), so there is no extra infrastructure.
 class Rack::Attack
-  GUEST_PATH = %r{\A/i/([^/]+)}
+  # Tokens are URL-safe base64; anything after them (format, slash) is ignored.
+  GUEST_PATH = %r{\A/+i/+([A-Za-z0-9_-]+)}
 
   self.cache.store = Rails.cache
 
-  # Behind the proxy, trust ActionDispatch's remote IP over raw headers.
-  client_ip = ->(req) { (req.env["action_dispatch.remote_ip"] || req.ip).to_s }
+  # Rack's own client IP: the last non-proxy hop, so a forged X-Forwarded-For
+  # or Client-Ip cannot pick the counter. Unlike ActionDispatch's remote_ip it
+  # never raises on conflicting spoof headers.
+  client_ip = ->(req) { req.ip.to_s }
 
   throttle("guest/ip", limit: 60, period: 1.minute) do |req|
     client_ip.call(req) if req.path.match?(GUEST_PATH)
   end
 
   throttle("guest/token", limit: 30, period: 1.minute) do |req|
-    token = req.path[GUEST_PATH, 1]
-    Rack::Utils.unescape_path(token) if token
+    req.path[GUEST_PATH, 1]
   end
 
   # Static text only: nothing about any wedding or household.

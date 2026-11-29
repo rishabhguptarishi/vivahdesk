@@ -183,8 +183,33 @@ RSpec.describe "Guest page protection", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "counts format and trailing-slash variants against the same token" do
+      30.times { |i| get "/i/#{household.token}", env: { "REMOTE_ADDR" => "10.1.0.#{i + 1}" } }
+      expect(response).to have_http_status(:ok)
+
+      get "/i/#{household.token}.json", env: { "REMOTE_ADDR" => "10.1.1.1" }
+      expect(response).to have_http_status(:too_many_requests)
+      get "/i/#{household.token}/", env: { "REMOTE_ADDR" => "10.1.1.2" }
+      expect(response).to have_http_status(:too_many_requests)
+      get "//i/#{household.token}", env: { "REMOTE_ADDR" => "10.1.1.3" }
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it "is not reset or crashed by forged forwarding headers" do
+      forged = { "REMOTE_ADDR" => "6.6.6.6", "HTTP_X_FORWARDED_FOR" => "1.1.1.1" }
+      60.times { |i| get "/i/f#{i}", env: forged.merge("HTTP_X_FORWARDED_FOR" => "1.1.1.#{i}") }
+      expect(response).to have_http_status(:not_found)
+
+      # Conflicting spoof headers make ActionDispatch raise if asked; the throttle never asks.
+      get "/i/f61", env: forged.merge("HTTP_CLIENT_IP" => "2.2.2.2")
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
     it "does not throttle other paths" do
       70.times { get "/up", env: { "REMOTE_ADDR" => "7.7.7.7" } }
+      expect(response).to have_http_status(:ok)
+
+      70.times { get "/session/new", env: { "REMOTE_ADDR" => "7.7.7.7" } }
       expect(response).to have_http_status(:ok)
     end
   end
