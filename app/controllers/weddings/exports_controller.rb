@@ -7,7 +7,7 @@ class Weddings::ExportsController < ApplicationController
   end
 
   def template
-    send_csv Guests::CsvImport.template(Current.wedding), "guest-import-template"
+    send_csv Guests::CsvImport.template, "guest-import-template"
   end
 
   private

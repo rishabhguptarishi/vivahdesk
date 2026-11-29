@@ -5,22 +5,26 @@ module Guests
   # Parsing never touches the database except to read; commit re-parses, so the
   # data written is always the data just validated, all-or-nothing.
   class CsvImport
-    COLUMNS = %w[household guest side phone age_group meal events].freeze
+    COLUMNS = %w[household guest relation side phone age_group].freeze
     REQUIRED = %w[household guest].freeze
     MAX_BYTES = 1.megabyte
     MAX_ROWS = 2000
+    MAX_NAME = 100
+    MAX_RELATION = 50
 
     Error = Data.define(:line, :message)
-    GuestRow = Data.define(:name, :age_group, :meal_preference)
-    HouseholdRow = Data.define(:line, :name, :side, :phone, :events, :guests)
+    GuestRow = Data.define(:name, :age_group, :relation)
+    HouseholdRow = Data.define(:line, :name, :side, :phone, :guests)
     Result = Data.define(:rows, :errors)
 
-    # Header row plus one example, using the wedding's own event names.
-    def self.template(wedding)
+    # Header row plus one example family. Columns it does not list (the old
+    # events and meal ones, say) are ignored on import.
+    def self.template
       CSV.generate do |csv|
         csv << COLUMNS
-        csv << [ "Sharma family", "Raj Sharma", "bride", "+919876543210", "adult", "veg", wedding.events.map(&:name).join(";") ]
-        csv << [ "Sharma family", "Sita Sharma", "", "", "child", "", "" ]
+        csv << [ "Sharma family", "Raj Sharma", "Father", "bride", "+919876543210", "adult" ]
+        csv << [ "Sharma family", "Sita Sharma", "Mother", "", "", "adult" ]
+        csv << [ "Sharma family", "Aarav Sharma", "Son", "", "", "child" ]
       end
     end
 
@@ -59,7 +63,6 @@ module Guests
       @errors = []
       @groups = {}
       @existing = @wedding.households.kept.pluck(:name).to_set { |name| name.strip.downcase }
-      @events = @wedding.events.to_a
       read_rows
       Result.new(rows: @errors.empty? ? @groups.values.map { |row| row.with(side: row.side || "both") } : [], errors: @errors.sort_by(&:line))
     rescue CSV::MalformedCSVError => e
@@ -89,29 +92,28 @@ module Guests
 
       side = choice(row, "side", Household::SIDES, line, :unknown_side)
       age = choice(row, "age_group", Guest::AGE_GROUPS, line, :unknown_age_group) || "adult"
-      meal = choice(row, "meal", Guest::MEAL_PREFERENCES, line, :unknown_meal)
+      relation = cell(row, "relation").presence
       phone = phone_for(cell(row, "phone"), line)
-      events_cell = cell(row, "events")
-      events = events_for(events_cell, line)
-      guest_row = GuestRow.new(guest, age, meal)
+      @errors << error(line, :guest_too_long, max: MAX_NAME) if guest.length > MAX_NAME
+      @errors << error(line, :relation_too_long, max: MAX_RELATION) if relation && relation.length > MAX_RELATION
+      guest_row = GuestRow.new(guest, age, relation)
 
       key = household.downcase
       if (group = @groups[key])
-        @groups[key] = merge(group, line, side:, phone:, events:, events_given: events_cell.present?, guest_row:)
+        @groups[key] = merge(group, line, side:, phone:, guest_row:)
       else
         @errors << error(line, :household_exists, name: household) if @existing.include?(key)
-        @groups[key] = HouseholdRow.new(line, household, side, phone, events, [ guest_row ])
+        @groups[key] = HouseholdRow.new(line, household, side, phone, [ guest_row ])
       end
     end
 
     # Later rows may add a missing side or phone and may repeat the household's
     # values; a different non-blank value is an error rather than silently dropped.
-    def merge(group, line, side:, phone:, events:, events_given:, guest_row:)
+    def merge(group, line, side:, phone:, guest_row:)
       @errors << error(line, :conflicting_side, value: side) if side && group.side && side != group.side
       if phone && group.phone && phone != group.phone
         @errors << error(line, :conflicting_phone, value: phone)
       end
-      @errors << error(line, :conflicting_events) if events_given && events.to_set != group.events.to_set
       group.with(side: group.side || side, phone: group.phone || phone, guests: group.guests + [ guest_row ])
     end
 
@@ -142,22 +144,12 @@ module Guests
       nil
     end
 
-    def events_for(value, line)
-      return @events if value.blank?
-
-      value.split(";").map(&:strip).compact_blank.filter_map do |name|
-        @events.find { |event| event.name.strip.casecmp?(name) } || begin
-          @errors << error(line, :unknown_event, name: name)
-          nil
-        end
-      end.uniq
-    end
-
+    # Households start pending; the first row's member becomes the main contact
+    # (the first member created claims it) and every member is organizer-added.
     def create_household(row)
-      household = @wedding.households.create!(name: row.name, side: row.side, phone: row.phone, seats_allowed: row.guests.size)
-      row.events.each { |event| household.event_invitations.create!(event: event) }
+      household = @wedding.households.create!(name: row.name, side: row.side, phone: row.phone)
       row.guests.each do |guest|
-        household.guests.create!(name: guest.name, age_group: guest.age_group, meal_preference: guest.meal_preference)
+        household.guests.create!(name: guest.name, age_group: guest.age_group, relation: guest.relation)
       end
     end
 

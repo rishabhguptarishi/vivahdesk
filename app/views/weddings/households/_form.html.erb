@@ -1,6 +1,7 @@
 <% field = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
 <% guests = household.guests.to_a %>
 <% guests = [ Guest.new ] if guests.empty? %>
+<% main_key = params[:main_contact].presence || (guests.index(&:main_contact?) || 0).to_s %>
 <%= form_with model: household, url: (household.persisted? ? wedding_household_path(Current.wedding, household) : wedding_households_path(Current.wedding)), class: "mt-4 space-y-4" do |f| %>
   <% if household.errors.any? %>
     <ul class="rounded-md bg-red-50 p-3 text-sm text-red-700">
@@ -11,35 +12,19 @@
   <div><%= f.label :side, t("weddings.households.form.side"), class: "font-medium" %><%= f.select :side, Household::SIDES.map { |s| [ Current.wedding.side_label(s), s ] }, {}, class: field %></div>
   <div><%= f.label :phone, t("weddings.households.form.phone"), class: "font-medium" %><%= f.telephone_field :phone, class: field %></div>
   <div><%= f.label :locale, t("weddings.households.form.locale"), class: "font-medium" %><%= f.select :locale, I18n.available_locales.map { |l| [ t("locales.#{l}"), l.to_s ] }, { selected: household.locale || Current.wedding.default_locale }, class: field %></div>
-  <div>
-    <%= f.label :seats_allowed, t("weddings.households.form.seats"), class: "font-medium" %>
-    <%= f.number_field :seats_allowed, min: 1, placeholder: t("weddings.households.form.seats_hint"), class: field %>
-  </div>
-
-  <fieldset>
-    <legend class="font-medium"><%= t("weddings.households.form.events") %></legend>
-    <%= hidden_field_tag "household[event_ids][]", "", id: nil %>
-    <% @events.each do |event| %>
-      <div class="mt-1 flex items-center gap-2">
-        <%= check_box_tag "household[event_ids][]", event.id, @invited_ids.include?(event.id), id: "event_#{event.id}" %>
-        <%= label_tag "event_#{event.id}", event.name %>
-      </div>
-    <% end %>
-  </fieldset>
-
   <div data-controller="nested-guests">
-    <h2 class="font-medium"><%= t("weddings.households.form.guests") %></h2>
+    <h2 class="font-medium"><%= t("weddings.households.form.members") %></h2>
     <div data-nested-guests-target="rows" class="mt-2 space-y-3">
       <%= f.fields_for :guests, guests do |gf| %>
-        <%= render "weddings/households/guest_fields", f: gf %>
+        <%= render "weddings/households/guest_fields", f: gf, main_key: main_key %>
       <% end %>
     </div>
     <template data-nested-guests-target="template">
       <%= f.fields_for :guests, Guest.new, child_index: "NEW_RECORD" do |gf| %>
-        <%= render "weddings/households/guest_fields", f: gf %>
+        <%= render "weddings/households/guest_fields", f: gf, main_key: main_key %>
       <% end %>
     </template>
-    <button type="button" data-action="nested-guests#add" class="mt-3 rounded-md border border-gray-300 px-3 py-1 text-sm"><%= t("weddings.households.form.add_guest") %></button>
+    <button type="button" data-action="nested-guests#add" class="mt-3 rounded-md border border-gray-300 px-3 py-1 text-sm"><%= t("weddings.households.form.add_member") %></button>
   </div>
 
   <div><%= f.label :notes, t("weddings.households.form.notes"), class: "font-medium" %><%= f.text_area :notes, rows: 2, class: field %></div>

@@ -1,39 +1,29 @@
 class Weddings::HouseholdsController < ApplicationController
   include WeddingScoped
-  before_action :set_household, only: %i[edit update destroy]
-  before_action :set_events, only: %i[index new create edit update]
+  before_action :set_household, only: %i[edit update destroy review]
 
   def index
-    @households = Guests::Filter.new(Current.wedding, params).call.includes(:guests, :event_invitations)
-    @filtered = filter_params.values.any?(&:present?)
+    @households = Guests::Filter.new(Current.wedding, params).call.includes(:guests, :family_travel_plan)
+    @filtered = Guests::Filter::KEYS.any? { |key| params[key].present? }
   end
 
   def new
     @household = Current.wedding.households.build
-    @invited_ids = event_ids
   end
 
   def create
     @household = Current.wedding.households.build
-    attrs = household_params
-    @invited_ids = requested_event_ids(attrs.delete(:event_ids)) || event_ids
-    @household.assign_attributes(attrs)
-    if save_with_invitations
+    if save_household
       redirect_to wedding_households_path(Current.wedding), notice: t(".created")
     else
       render :new, status: :unprocessable_content
     end
   end
 
-  def edit
-    @invited_ids = @household.event_invitations.map(&:event_id)
-  end
+  def edit; end
 
   def update
-    attrs = household_params
-    @invited_ids = requested_event_ids(attrs.delete(:event_ids)) || @household.event_invitations.pluck(:event_id)
-    @household.assign_attributes(attrs)
-    if save_with_invitations
+    if save_household
       redirect_to wedding_households_path(Current.wedding), notice: t(".updated")
     else
       render :edit, status: :unprocessable_content
@@ -54,40 +44,63 @@ class Weddings::HouseholdsController < ApplicationController
     end
   end
 
+  # The organizer has looked at the members the family added.
+  def review
+    @household.guests.where(added_by_guest: true, reviewed_at: nil).update_all(reviewed_at: Time.current)
+    redirect_to wedding_households_path(Current.wedding), notice: t(".reviewed", name: @household.name), status: :see_other
+  end
+
   private
 
   def set_household
     @household = Current.wedding.households.kept.find(params[:id])
   end
 
-  def filter_params = params.permit(:side, :status, :event_id, :meal, :unshared, :q).to_h
-
   def household_params
-    params.expect(household: [ :name, :side, :phone, :notes, :seats_allowed, :locale,
-                               { event_ids: [], guests_attributes: [ %i[id name age_group meal_preference dietary_notes phone _destroy] ] } ])
+    params.expect(household: [ :name, :side, :phone, :notes, :locale,
+                               { guests_attributes: [ %i[id name age_group relation phone _destroy] ] } ])
   end
 
-  def set_events = @events = Current.wedding.events.to_a
-
-  def event_ids = @events.map(&:id)
-
-  # nil when the form did not send the list at all; otherwise only this wedding's events.
-  def requested_event_ids(raw)
-    return if raw.nil?
-
-    event_ids & Array(raw).compact_blank.map(&:to_i)
-  end
-
-  # Saves the household and syncs its invitations in one transaction. Removing an
-  # invitation goes through destroy so the RSVP rows are dropped by Rsvps::Sync.
-  def save_with_invitations
+  # Saves the household and its members, then moves the main-contact flag to
+  # the member picked with the radio (when one was). The main contact is never
+  # removed here.
+  def save_household
+    attrs = household_params
+    protect_main_contact(attrs[:guests_attributes])
+    @household.assign_attributes(attrs)
+    target = chosen_main_contact(attrs[:guests_attributes])
     Household.transaction do
       raise ActiveRecord::Rollback unless @household.save
 
-      current = @household.event_invitations.to_a
-      current.reject { |invitation| @invited_ids.include?(invitation.event_id) }.each(&:destroy!)
-      (@invited_ids - current.map(&:event_id)).each { |id| @household.event_invitations.create!(event_id: id) }
+      move_main_contact(target) if target
       true
     end
+  end
+
+  def protect_main_contact(guests)
+    return unless guests
+
+    main = @household.main_contact&.id.to_s if @household.persisted?
+    guests.each_value { |attrs| attrs[:_destroy] = "0" if main.present? && attrs[:id].to_s == main }
+  end
+
+  # The member the main_contact radio points at: the radio value is the row key
+  # of guests_attributes, so a new row is found by its position among new rows.
+  def chosen_main_contact(guests)
+    key = params[:main_contact].to_s
+    return if guests.blank? || key.blank? || !guests.key?(key)
+
+    row = guests[key]
+    return @household.guests.find { |guest| guest.id.to_s == row[:id].to_s } if row[:id].present?
+
+    new_keys = guests.select { |_, attrs| attrs[:id].blank? && attrs[:name].present? }.keys
+    @household.guests.select(&:new_record?)[new_keys.index(key).to_i] if new_keys.include?(key)
+  end
+
+  def move_main_contact(guest)
+    return if guest.destroyed? || guest.main_contact?
+
+    Guest.where(household_id: @household.id, main_contact: true).update_all(main_contact: false)
+    guest.update_columns(main_contact: true)
   end
 end

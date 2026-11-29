@@ -1,7 +1,11 @@
-<% wedding = household.wedding %>
+<% wedding = Current.wedding %>
+<% unreviewed = household.guests.any? { |guest| !guest.reviewed? } %>
+<% arrival = household.family_travel_plan&.arrival_on %>
 <li id="<%= dom_id(household) %>" class="rounded-md border border-gray-200 p-4" data-household="<%= household.name %>">
   <span class="font-semibold"><%= household.name %></span>
-  <span class="block text-sm text-gray-600"><%= wedding.side_label(household.side) %> &middot; <%= t("weddings.households.index.guest_count", count: household.guests.size) %> &middot; <%= t("weddings.households.index.event_count", count: household.event_invitations.size) %><% if household.phone.present? %> &middot; <%= household.phone %><% end %></span>
+  <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium" data-response="<%= household.response %>"><%= t("guests.statuses.#{household.response}") %></span>
+  <% if unreviewed %><span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"><%= t("weddings.households.row.new_badge") %></span><% end %>
+  <span class="block text-sm text-gray-600"><%= wedding.side_label(household.side) %> &middot; <%= t("weddings.households.index.guest_count", count: household.guests.size) %> &middot; <%= arrival ? t("weddings.households.row.arrives", date: l(arrival, format: :long)) : t("weddings.households.row.no_arrival") %><% if household.phone.present? %> &middot; <%= household.phone %><% end %></span>
   <span class="block text-sm text-gray-500"><%= household.guests.map(&:name).join(", ") %></span>
   <span class="block text-sm text-gray-600"><%= household.link_shared_at ? t("weddings.households.row.shared", time: time_ago_in_words(household.link_shared_at)) : t("weddings.households.row.not_shared") %></span>
   <div class="mt-2 flex flex-wrap gap-2" data-controller="share"
@@ -18,6 +22,10 @@
     <%= button_to t("weddings.households.row.new_link"), regenerate_link_wedding_household_path(wedding, household),
           form: { data: { turbo_confirm: t("weddings.households.row.confirm_new_link", name: household.name) } },
           class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+    <% if unreviewed %>
+      <%= button_to t("weddings.households.row.review"), review_wedding_household_path(wedding, household),
+            class: "rounded-md border border-amber-400 px-3 py-1 text-sm" %>
+    <% end %>
     <%= link_to t("weddings.households.row.record_answers"), edit_wedding_household_rsvp_path(wedding, household), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
     <%= link_to t("weddings.households.index.edit"), edit_wedding_household_path(wedding, household), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
     <%= button_to t("weddings.households.index.delete"), wedding_household_path(wedding, household), method: :delete,

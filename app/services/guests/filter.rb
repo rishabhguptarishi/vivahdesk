@@ -2,6 +2,8 @@ module Guests
   # Narrows a wedding's kept households by the guest-list query params. Values
   # that are not recognised are ignored, never errors.
   class Filter
+    KEYS = %w[response side arrival_on has_new unshared q].freeze
+
     def initialize(wedding, params)
       @wedding = wedding
       @params = params
@@ -9,10 +11,10 @@ module Guests
 
     def call
       scope = @wedding.households.kept
+      scope = scope.where(response: response) if response
       scope = scope.where(side: side) if side
-      scope = scope.where(id: EventInvitation.where(event_id: event_id).select(:household_id)) if event_id
-      scope = scope.where(id: status_households) if status
-      scope = scope.where(id: Guest.where(meal_preference: meal).select(:household_id)) if meal
+      scope = scope.where(id: TravelPlan.where(arrival_on: arrival_on).select(:household_id)) if arrival_on
+      scope = scope.where(id: unreviewed_members.select(:household_id)) if has_new?
       scope = scope.where(link_shared_at: nil) if unshared?
       scope = search(scope) if query
       scope.order(:name, :id)
@@ -24,24 +26,23 @@ module Guests
 
     def known(key, allowed) = value(key).presence_in(allowed)
 
+    def response = known(:response, Household::RESPONSES)
     def side = known(:side, Household::SIDES)
-    def status = known(:status, Rsvp::STATUSES)
-    def meal = known(:meal, Guest::MEAL_PREFERENCES)
     def query = value(:q).presence
     def unshared? = %w[1 true].include?(value(:unshared))
+    def has_new? = %w[1 true].include?(value(:has_new))
 
-    def event_id
-      return @event_id if defined?(@event_id)
+    # A date in ISO form (yyyy-mm-dd); anything else is ignored.
+    def arrival_on
+      return @arrival_on if defined?(@arrival_on)
 
-      id = Integer(value(:event_id).to_s, exception: false)
-      @event_id = id if id && @wedding.events.exists?(id)
+      @arrival_on = Date.iso8601(value(:arrival_on).to_s)
+    rescue Date::Error
+      @arrival_on = nil
     end
 
-    def status_households
-      rsvps = Rsvp.where(status: status)
-      rsvps = rsvps.where(event_id: event_id) if event_id
-      Guest.where(id: rsvps.select(:guest_id)).select(:household_id)
-    end
+    # Members the family added that no organizer has looked at yet.
+    def unreviewed_members = Guest.where(added_by_guest: true, reviewed_at: nil)
 
     def search(scope)
       like = "%#{ApplicationRecord.sanitize_sql_like(query)}%"

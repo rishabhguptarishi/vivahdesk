@@ -1,9 +1,10 @@
+<%# locals: (f:, main_key:) %>
 <% field = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
 <div data-guest-row class="rounded-md border border-gray-200 p-3">
   <%= f.hidden_field :id if f.object.persisted? %>
   <div>
     <%= f.label :name, t("weddings.households.form.guest_name"), class: "text-sm font-medium" %>
-    <%= f.text_field :name, class: field %>
+    <%= f.text_field :name, maxlength: 100, class: field %>
   </div>
   <div class="mt-2 grid grid-cols-2 gap-2">
     <div>
@@ -11,10 +12,20 @@
       <%= f.select :age_group, Guest::AGE_GROUPS.map { |a| [ t("guests.age_groups.#{a}"), a ] }, {}, class: field %>
     </div>
     <div>
-      <%= f.label :meal_preference, t("weddings.households.form.meal"), class: "text-sm font-medium" %>
-      <%= f.select :meal_preference, Guest::MEAL_PREFERENCES.map { |m| [ t("guests.meals.#{m}"), m ] }, { include_blank: t("guests.meals.unspecified") }, class: field %>
+      <%= f.label :relation, t("weddings.households.form.relation"), class: "text-sm font-medium" %>
+      <%= f.text_field :relation, maxlength: 50, class: field %>
     </div>
   </div>
+  <div class="mt-2">
+    <%= f.label :phone, t("weddings.households.form.member_phone"), class: "text-sm font-medium" %>
+    <%= f.telephone_field :phone, class: field %>
+  </div>
+  <label class="mt-2 flex items-center gap-2 text-sm">
+    <%= radio_button_tag "main_contact", f.index.to_s, main_key == f.index.to_s, id: nil %>
+    <%= t("weddings.households.form.main_contact") %>
+  </label>
   <%= f.hidden_field :_destroy, value: "0" %>
-  <button type="button" data-action="nested-guests#remove" class="mt-2 text-sm text-red-700 underline"><%= t("weddings.households.form.remove_guest") %></button>
+  <% unless f.object.main_contact? %>
+    <button type="button" data-action="nested-guests#remove" class="mt-2 text-sm text-red-700 underline"><%= t("weddings.households.form.remove_guest") %></button>
+  <% end %>
 </div>

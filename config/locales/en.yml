@@ -209,12 +209,10 @@ en:
         search: "Search names"
         side: "Side"
         any_side: "Any side"
-        event: "Event"
-        any_event: "Any event"
-        status: "RSVP status"
-        any_status: "Any status"
-        meal: "Meal"
-        any_meal: "Any meal"
+        response: "Response"
+        any_response: "Any response"
+        arrival_on: "Arrival date"
+        has_new: "Has new members"
         unshared: "Link not shared yet"
         filter: "Filter"
         clear: "Clear filters"
@@ -223,12 +221,9 @@ en:
         guest_count:
           one: "1 guest"
           other: "%{count} guests"
-        event_count:
-          one: "1 event"
-          other: "%{count} events"
         edit: "Edit"
         delete: "Delete"
-        confirm_delete: "Delete %{name} and all their RSVPs?"
+        confirm_delete: "Delete %{name} and everyone in it?"
       new:
         title: "New household"
       edit:
@@ -238,14 +233,13 @@ en:
         side: "Side"
         phone: "Phone"
         locale: "Language"
-        seats: "Seats allowed"
-        seats_hint: "Defaults to the number of guests"
-        events: "Invited to"
-        guests: "Guests"
+        members: "Family members"
+        add_member: "Add member"
+        relation: "Relation"
+        member_phone: "Member phone"
+        main_contact: "Main contact"
         guest_name: "Guest name"
         age_group: "Age group"
-        meal: "Meal"
-        add_guest: "Add guest"
         remove_guest: "Remove"
         notes: "Notes"
         submit: "Save household"
@@ -260,6 +254,10 @@ en:
         shared: "Shared %{time} ago"
         not_shared: "Not shared"
         record_answers: "Record answers"
+        new_badge: "New"
+        review: "Mark as reviewed"
+        arrives: "Arrives %{date}"
+        no_arrival: "No arrival date yet"
       history:
         title: "Change history"
         empty: "No changes yet."
@@ -278,6 +276,8 @@ en:
         updated: "Household updated."
       destroy:
         destroyed: "Household deleted."
+      review:
+        reviewed: "%{name}: new members marked as reviewed."
       quick_add:
         added:
           one: "1 household added."
@@ -298,7 +298,7 @@ en:
     imports:
       new:
         title: "Import guests"
-        hint: "Upload a CSV with the columns household, guest, side, phone, age_group, meal and events. Events are separated by semicolons; leave events blank to invite to all of them. Rows with the same household name form one household."
+        hint: "Upload a CSV with the columns household, guest, relation, side, phone and age_group. Rows with the same household name form one family; the first row is the main contact. Other columns are ignored."
         template: "Download the template"
         file: "CSV file"
         submit: "Preview import"
@@ -447,9 +447,6 @@ en:
       pending: "Pending"
       attending: "Attending"
       declined: "Declined"
-    export:
-      rsvp_column: "RSVP %{event}"
-      meals_attending: "Meals of people coming"
     import:
       errors:
         too_large: "The file is larger than 1 MB."
@@ -458,13 +455,12 @@ en:
         missing_columns: "Missing required columns: %{columns}."
         household_blank: "The household name is missing."
         guest_blank: "The guest name is missing."
+        guest_too_long: "The guest name is longer than %{max} characters."
+        relation_too_long: "The relation is longer than %{max} characters."
         unknown_side: "Unknown side \"%{value}\". Use bride, groom or both."
         unknown_age_group: "Unknown age group \"%{value}\". Use adult, child or infant."
-        unknown_meal: "Unknown meal \"%{value}\". Use veg, non_veg, jain, no_onion_garlic or other."
-        unknown_event: "Unknown event \"%{name}\"."
         conflicting_side: "This household already has a different side. Use the same side on every row (got \"%{value}\")."
         conflicting_phone: "This household already has a different phone number (got \"%{value}\")."
-        conflicting_events: "This row names different events from the household's first row. Use the same events on every row, or leave the cell blank."
         invalid_phone: "\"%{value}\" is not a valid phone number."
         household_exists: "A household named \"%{name}\" already exists in this wedding."
   events:

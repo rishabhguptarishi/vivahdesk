@@ -6,7 +6,7 @@
 <div class="mt-3 flex flex-wrap gap-2">
   <%= link_to t(".add"), new_wedding_household_path(Current.wedding), class: "rounded-md bg-gray-900 px-3 py-2 text-sm text-white" %>
   <%= link_to t(".import"), new_wedding_import_path(Current.wedding), class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
-  <%= link_to t(".export"), wedding_exports_path(Current.wedding, request.query_parameters.slice("side", "status", "event_id", "meal", "unshared", "q")), class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+  <%= link_to t(".export"), wedding_exports_path(Current.wedding, request.query_parameters.slice(*Guests::Filter::KEYS)), class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
 </div>
 
 <details class="mt-4 rounded-md border border-gray-200 p-3">
@@ -23,9 +23,9 @@
 <%= form_with url: wedding_households_path(Current.wedding), method: :get, class: "mt-4 flex flex-wrap items-end gap-2" do |f| %>
   <%= f.search_field :q, value: params[:q].presence, placeholder: t(".search"), "aria-label": t(".search"), class: field %>
   <%= f.select :side, Household::SIDES.map { |s| [ Current.wedding.side_label(s), s ] }, { include_blank: t(".any_side"), selected: params[:side] }, "aria-label": t(".side"), class: field %>
-  <%= f.select :event_id, @events.map { |e| [ e.name, e.id ] }, { include_blank: t(".any_event"), selected: params[:event_id] }, "aria-label": t(".event"), class: field %>
-  <%= f.select :status, Rsvp::STATUSES.map { |s| [ t("guests.statuses.#{s}"), s ] }, { include_blank: t(".any_status"), selected: params[:status] }, "aria-label": t(".status"), class: field %>
-  <%= f.select :meal, Guest::MEAL_PREFERENCES.map { |m| [ t("guests.meals.#{m}"), m ] }, { include_blank: t(".any_meal"), selected: params[:meal] }, "aria-label": t(".meal"), class: field %>
+  <%= f.select :response, Household::RESPONSES.map { |r| [ t("guests.statuses.#{r}"), r ] }, { include_blank: t(".any_response"), selected: params[:response] }, "aria-label": t(".response"), class: field %>
+  <%= f.date_field :arrival_on, value: params[:arrival_on].presence, "aria-label": t(".arrival_on"), class: field %>
+  <label class="flex items-center gap-1 text-sm"><%= f.check_box :has_new, { checked: params[:has_new] == "1" }, "1", nil %><%= t(".has_new") %></label>
   <label class="flex items-center gap-1 text-sm"><%= f.check_box :unshared, { checked: params[:unshared] == "1" }, "1", nil %><%= t(".unshared") %></label>
   <%= f.submit t(".filter"), name: nil, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
   <% if @filtered %><%= link_to t(".clear"), wedding_households_path(Current.wedding), class: "text-sm underline" %><% end %>

@@ -185,12 +185,10 @@ hi:
         search: "नाम खोजें"
         side: "पक्ष"
         any_side: "कोई भी पक्ष"
-        event: "कार्यक्रम"
-        any_event: "कोई भी कार्यक्रम"
-        status: "RSVP की स्थिति"
-        any_status: "कोई भी स्थिति"
-        meal: "भोजन"
-        any_meal: "कोई भी भोजन"
+        response: "उत्तर"
+        any_response: "कोई भी उत्तर"
+        arrival_on: "आगमन की तारीख"
+        has_new: "नए सदस्य हैं"
         unshared: "लिंक अभी साझा नहीं किया गया"
         filter: "फ़िल्टर करें"
         clear: "फ़िल्टर हटाएँ"
@@ -199,12 +197,9 @@ hi:
         guest_count:
           one: "%{count} अतिथि"
           other: "%{count} अतिथि"
-        event_count:
-          one: "%{count} कार्यक्रम"
-          other: "%{count} कार्यक्रम"
         edit: "बदलें"
         delete: "हटाएँ"
-        confirm_delete: "क्या आप %{name} और उनके सभी RSVP हटाना चाहते हैं?"
+        confirm_delete: "क्या आप %{name} और उसके सभी सदस्यों को हटाना चाहते हैं?"
       new:
         title: "नया परिवार"
       edit:
@@ -214,14 +209,13 @@ hi:
         side: "पक्ष"
         phone: "फ़ोन"
         locale: "भाषा"
-        seats: "अनुमत सीटें"
-        seats_hint: "डिफ़ॉल्ट रूप से अतिथियों की संख्या के बराबर"
-        events: "इनमें आमंत्रित"
-        guests: "अतिथि"
+        members: "परिवार के सदस्य"
+        add_member: "सदस्य जोड़ें"
+        relation: "रिश्ता"
+        member_phone: "सदस्य का फ़ोन"
+        main_contact: "मुख्य संपर्क"
         guest_name: "अतिथि का नाम"
         age_group: "आयु वर्ग"
-        meal: "भोजन"
-        add_guest: "अतिथि जोड़ें"
         remove_guest: "हटाएँ"
         notes: "टिप्पणियाँ"
         submit: "परिवार सहेजें"
@@ -236,6 +230,10 @@ hi:
         shared: "%{time} पहले साझा किया गया"
         not_shared: "साझा नहीं किया गया"
         record_answers: "उत्तर दर्ज करें"
+        new_badge: "नया"
+        review: "देखा हुआ चिह्नित करें"
+        arrives: "आगमन %{date}"
+        no_arrival: "आगमन की तारीख नहीं"
       history:
         title: "बदलावों का इतिहास"
         empty: "अभी कोई बदलाव नहीं हुआ है।"
@@ -254,6 +252,8 @@ hi:
         updated: "परिवार की जानकारी अपडेट हो गई।"
       destroy:
         destroyed: "परिवार हटा दिया गया।"
+      review:
+        reviewed: "%{name}: नए सदस्य देखे हुए चिह्नित किए गए।"
       quick_add:
         added:
           one: "%{count} परिवार जोड़ा गया।"
@@ -274,7 +274,7 @@ hi:
     imports:
       new:
         title: "अतिथि आयात करें"
-        hint: "household, guest, side, phone, age_group, meal और events कॉलम वाली CSV फ़ाइल अपलोड करें। events को अर्धविराम (;) से अलग करें; सभी कार्यक्रमों में आमंत्रित करने के लिए events खाली छोड़ें। एक ही household नाम वाली पंक्तियाँ एक परिवार बनाती हैं।"
+        hint: "household, guest, relation, side, phone और age_group कॉलम वाली CSV फ़ाइल अपलोड करें। एक ही household नाम वाली पंक्तियाँ एक परिवार बनाती हैं और पहली पंक्ति का व्यक्ति मुख्य संपर्क होता है। दूसरे कॉलम छोड़ दिए जाते हैं।"
         template: "टेम्पलेट डाउनलोड करें"
         file: "CSV फ़ाइल"
         submit: "आयात का पूर्वावलोकन देखें"
@@ -423,9 +423,6 @@ hi:
       pending: "उत्तर बाकी"
       attending: "आएँगे"
       declined: "नहीं आ पाएँगे"
-    export:
-      rsvp_column: "RSVP %{event}"
-      meals_attending: "आने वाले लोगों का भोजन"
     import:
       errors:
         too_large: "फ़ाइल 1 MB से बड़ी है।"
@@ -434,13 +431,12 @@ hi:
         missing_columns: "ज़रूरी कॉलम नहीं मिले: %{columns}।"
         household_blank: "परिवार का नाम नहीं लिखा है।"
         guest_blank: "अतिथि का नाम नहीं लिखा है।"
+        guest_too_long: "अतिथि का नाम %{max} अक्षरों से लंबा है।"
+        relation_too_long: "रिश्ता %{max} अक्षरों से लंबा है।"
         unknown_side: "अज्ञात पक्ष \"%{value}\"। bride, groom या both में से एक लिखें।"
         unknown_age_group: "अज्ञात आयु वर्ग \"%{value}\"। adult, child या infant में से एक लिखें।"
-        unknown_meal: "अज्ञात भोजन \"%{value}\"। veg, non_veg, jain, no_onion_garlic या other में से एक लिखें।"
-        unknown_event: "अज्ञात कार्यक्रम \"%{name}\"।"
         conflicting_side: "इस परिवार का पक्ष पहले से अलग दर्ज है। हर पंक्ति में एक ही पक्ष लिखें (मिला: \"%{value}\")।"
         conflicting_phone: "इस परिवार का फ़ोन नंबर पहले से अलग दर्ज है (मिला: \"%{value}\")।"
-        conflicting_events: "इस पंक्ति में परिवार की पहली पंक्ति से अलग कार्यक्रम लिखे हैं। हर पंक्ति में वही कार्यक्रम लिखें, या यह खाना खाली छोड़ दें।"
         invalid_phone: "\"%{value}\" सही फ़ोन नंबर नहीं है।"
         household_exists: "इस विवाह में \"%{name}\" नाम का परिवार पहले से मौजूद है।"
   events:

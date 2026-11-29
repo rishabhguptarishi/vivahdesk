@@ -15,6 +15,7 @@ Rails.application.routes.draw do
         member do
           post :mark_shared, to: "shares#mark_shared"
           post :regenerate_link, to: "shares#regenerate_link"
+          post :review
         end
         resource :rsvp, only: %i[edit update], controller: "rsvp_entries"
       end

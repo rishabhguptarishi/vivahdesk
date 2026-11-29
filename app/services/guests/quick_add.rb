@@ -1,7 +1,8 @@
 module Guests
   # "Paste a list": groups separated by blank lines. Two or more lines make a
-  # household (first line) with guests (the rest); one line makes a household
-  # named after its one guest. Everyone is invited to every event.
+  # household (first line) with members (the rest); one line makes a household
+  # named after its one member. Households start pending, the first member is
+  # the main contact, and everyone is added by the organizer.
   class QuickAdd
     def self.call(wedding, text, side:) = new(wedding, text, side).call
 
@@ -16,11 +17,9 @@ module Guests
       groups = parse
       return 0 if groups.empty?
 
-      events = @wedding.events.to_a
       Household.transaction do
         groups.each do |name, guests|
-          household = @wedding.households.create!(name: name, side: @side, seats_allowed: guests.size)
-          events.each { |event| household.event_invitations.create!(event: event) }
+          household = @wedding.households.create!(name: name, side: @side)
           guests.each { |guest| household.guests.create!(name: guest) }
         end
       end

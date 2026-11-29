@@ -3,14 +3,10 @@ require "rails_helper"
 RSpec.describe "Guest list", type: :request do
   let(:user) { create(:user) }
   let(:wedding) { create(:wedding) }
-  let!(:sangeet) { create(:event, wedding: wedding, name: "Sangeet") }
-  let!(:haldi) { create(:event, wedding: wedding, name: "Haldi") }
-
   before { create(:membership, user: user, wedding: wedding, role: "organizer") }
 
-  def household(name, side: "bride", events: [ sangeet, haldi ], guests: [ "#{name} guest" ], **attrs)
+  def household(name, side: "bride", guests: [ "#{name} guest" ], **attrs)
     create(:household, wedding: wedding, name: name, side: side, **attrs).tap do |h|
-      events.each { |e| create(:event_invitation, household: h, event: e) }
       guests.each { |g| create(:guest, household: h, name: g) }
     end
   end
@@ -19,7 +15,7 @@ RSpec.describe "Guest list", type: :request do
     before do
       sign_in(user)
       household("Sharma", side: "bride")
-      household("Verma", side: "groom", events: [ sangeet ], link_shared_at: Time.current)
+      household("Verma", side: "groom", link_shared_at: Time.current)
       household("Mehta", side: "both", guests: [ "Priya Mehta" ])
     end
 
@@ -37,27 +33,51 @@ RSpec.describe "Guest list", type: :request do
       expect(names).to eq(%w[Verma])
     end
 
-    it "filters by the event a household is invited to" do
-      get wedding_households_path(wedding, event_id: haldi.id)
-      expect(names).to eq(%w[Mehta Sharma])
-    end
+    it "filters by response" do
+      Household.find_by!(name: "Sharma").update!(response: "attending")
+      Household.find_by!(name: "Verma").update!(response: "declined")
 
-    it "filters by rsvp status, optionally within an event" do
-      guest = Guest.find_by!(name: "Sharma guest")
-      Rsvps::Record.call(guest: guest, event: haldi, status: "attending", source: "organizer", actor: user)
-
-      get wedding_households_path(wedding, status: "attending")
+      get wedding_households_path(wedding, response: "attending")
       expect(names).to eq(%w[Sharma])
-      get wedding_households_path(wedding, status: "attending", event_id: sangeet.id)
-      expect(names).to be_empty
-      get wedding_households_path(wedding, status: "pending", event_id: sangeet.id)
-      expect(names).to eq(%w[Mehta Sharma Verma])
+      get wedding_households_path(wedding, response: "declined")
+      expect(names).to eq(%w[Verma])
+      get wedding_households_path(wedding, response: "pending")
+      expect(names).to eq(%w[Mehta])
     end
 
-    it "filters by meal preference" do
-      Guest.find_by!(name: "Verma guest").update!(meal_preference: "jain")
-      get wedding_households_path(wedding, meal: "jain")
+    it "filters by the family arrival date" do
+      create(:travel_plan, household: Household.find_by!(name: "Sharma"), arrival_on: Date.new(2027, 2, 10))
+      create(:travel_plan, household: Household.find_by!(name: "Verma"), arrival_on: Date.new(2027, 2, 11))
+
+      get wedding_households_path(wedding, arrival_on: "2027-02-10")
+      expect(names).to eq(%w[Sharma])
+    end
+
+    it "filters households with members nobody has reviewed" do
+      create(:guest, household: Household.find_by!(name: "Verma"), name: "Added", added_by_guest: true)
+      create(:guest, household: Household.find_by!(name: "Mehta"), name: "Seen", added_by_guest: true, reviewed_at: Time.current)
+
+      get wedding_households_path(wedding, has_new: "1")
       expect(names).to eq(%w[Verma])
+    end
+
+    it "combines filters" do
+      Household.find_by!(name: "Sharma").update!(response: "attending")
+      Household.find_by!(name: "Mehta").update!(response: "attending")
+      get wedding_households_path(wedding, response: "attending", side: "bride", unshared: "1")
+      expect(names).to eq(%w[Sharma])
+    end
+
+    it "shows the response, people count, arrival date and a New badge" do
+      sharma = Household.find_by!(name: "Sharma")
+      sharma.update!(response: "attending")
+      create(:travel_plan, household: sharma, arrival_on: Date.new(2027, 2, 10))
+      create(:guest, household: sharma, name: "Added", added_by_guest: true)
+
+      get wedding_households_path(wedding)
+      row = response.body[/<li id="household_#{sharma.id}".*?<\/li>/m]
+      expect(row).to include("Attending", "2 guests", "February 10, 2027", ">New<", review_wedding_household_path(wedding, sharma))
+      expect(response.body.scan(">New<").size).to eq(1)
     end
 
     it "filters households whose link has not been shared" do
@@ -78,7 +98,7 @@ RSpec.describe "Guest list", type: :request do
     end
 
     it "ignores unknown filter values" do
-      get wedding_households_path(wedding, side: "x", status: "y", meal: "z", event_id: "999999", unshared: "maybe")
+      get wedding_households_path(wedding, side: "x", response: "y", arrival_on: "soon", has_new: "maybe", unshared: "maybe")
       expect(response).to have_http_status(:ok)
       expect(names).to eq(%w[Mehta Sharma Verma])
       get wedding_households_path(wedding, side: [ "a" ], q: { a: 1 })
@@ -104,30 +124,29 @@ RSpec.describe "Guest list", type: :request do
     before { sign_in(user) }
 
     let(:params) do
-      { household: { name: "Gupta family", side: "groom", phone: "9876543210", locale: "hi", seats_allowed: "",
-                     event_ids: [ "", sangeet.id.to_s, haldi.id.to_s ],
-                     guests_attributes: { "0" => { name: "Anil Gupta", age_group: "adult", meal_preference: "veg" },
-                                          "1" => { name: "Meena Gupta", age_group: "adult", meal_preference: "" },
-                                          "2" => { name: "", age_group: "adult" } } } }
+      { household: { name: "Gupta family", side: "groom", phone: "9876543210", locale: "hi", notes: "Cousins",
+                     guests_attributes: { "0" => { name: "Anil Gupta", age_group: "adult", relation: "Father", phone: "9123456780" },
+                                          "1" => { name: "Meena Gupta", age_group: "adult", relation: "Mother" },
+                                          "2" => { name: "", age_group: "adult" } } },
+        main_contact: "1" }
     end
 
-    it "creates a household with nested guests, invitations, a language and defaulted seats" do
+    it "creates a household with reviewed members, a language and a chosen main contact" do
       expect { post wedding_households_path(wedding), params: params }.to change(Household, :count).by(1)
 
       household = Household.last
       expect(response).to redirect_to(wedding_households_path(wedding))
-      expect(household.locale).to eq("hi")
-      expect(household.side).to eq("groom")
-      expect(household.seats_allowed).to eq(2)
-      expect(household.guests.order(:id).pluck(:name, :meal_preference)).to eq([ [ "Anil Gupta", "veg" ], [ "Meena Gupta", nil ] ])
-      expect(household.events).to match_array([ sangeet, haldi ])
-      expect(Rsvp.where(guest: household.guests).count).to eq(4)
+      expect(household).to have_attributes(locale: "hi", side: "groom", response: "pending", notes: "Cousins")
+      members = household.guests.order(:id)
+      expect(members.pluck(:name, :relation, :phone)).to eq([ [ "Anil Gupta", "Father", "+919123456780" ], [ "Meena Gupta", "Mother", nil ] ])
+      expect(members.map(&:reviewed?)).to eq([ true, true ])
+      expect(members.pluck(:main_contact)).to eq([ false, true ])
     end
 
-    it "invites to all events when no event list is sent" do
-      params[:household].delete(:event_ids)
+    it "makes the first member the main contact when none is chosen" do
+      params.delete(:main_contact)
       post wedding_households_path(wedding), params: params
-      expect(Household.last.events).to match_array([ sangeet, haldi ])
+      expect(Household.last.main_contact.name).to eq("Anil Gupta")
     end
 
     it "never takes the token, wedding, discarded_at or link_shared_at from params" do
@@ -141,11 +160,10 @@ RSpec.describe "Guest list", type: :request do
       expect(household.link_shared_at).to be_nil
     end
 
-    it "ignores event ids from another wedding" do
-      foreign = create(:event)
-      params[:household][:event_ids] = [ foreign.id.to_s, sangeet.id.to_s ]
+    it "does not take the response from the household form" do
+      params[:household][:response] = "attending"
       post wedding_households_path(wedding), params: params
-      expect(Household.last.events).to eq([ sangeet ])
+      expect(Household.last.response).to eq("pending")
     end
 
     it "re-renders the form for invalid input" do
@@ -154,55 +172,86 @@ RSpec.describe "Guest list", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "renders the new form with every event checked" do
+    it "renders the forms without seats or event checkboxes" do
       get new_wedding_household_path(wedding)
-      expect(response.body.scan(/name="household\[event_ids\]\[\]"[^>]*checked/).size).to eq(2)
+      expect(response.body).not_to include("seats_allowed", "event_ids")
+      expect(response.body).to include("main_contact", "household[guests_attributes][0][relation]")
     end
 
-    it "renders the edit form with the household's invitations checked" do
-      existing = household("Sharma", events: [ sangeet ])
+    it "renders the edit form with the household's members" do
+      existing = household("Sharma")
       get edit_wedding_household_path(wedding, existing)
-      expect(response.body.scan(/name="household\[event_ids\]\[\]"[^>]*checked/).size).to eq(1)
       expect(response.body).to include("Sharma guest")
     end
 
-    it "unchecking an event removes the invitation and its pending rsvp rows" do
-      existing = household("Sharma")
-      guest = existing.guests.first
-      expect(Rsvp.where(guest: guest).count).to eq(2)
-
-      patch wedding_household_path(wedding, existing),
-            params: { household: { name: "Sharma", event_ids: [ "", sangeet.id.to_s ] } }
-
-      expect(response).to redirect_to(wedding_households_path(wedding))
-      expect(existing.reload.events).to eq([ sangeet ])
-      expect(Rsvp.where(guest: guest).pluck(:event_id)).to eq([ sangeet.id ])
-    end
-
-    it "updates fields, edits and removes nested guests" do
-      existing = household("Sharma", guests: %w[Raj Sita])
-      raj, sita = existing.guests.order(:id).to_a
+    it "updates fields, edits and removes members and moves the main contact" do
+      existing = household("Sharma", guests: %w[Raj Sita Om])
+      raj, sita, om = existing.guests.order(:id).to_a
 
       patch wedding_household_path(wedding, existing), params: { household: {
-        name: "Sharma family", locale: "hi", seats_allowed: "5",
-        guests_attributes: { "0" => { id: raj.id, name: "Rajesh", _destroy: "0" }, "1" => { id: sita.id, _destroy: "1" } }
-      } }
+        name: "Sharma family", locale: "hi",
+        guests_attributes: { "0" => { id: raj.id, name: "Rajesh", relation: "Uncle", _destroy: "0" },
+                             "1" => { id: sita.id, _destroy: "1" }, "2" => { id: om.id, _destroy: "0" } }
+      }, main_contact: "2" }
 
       existing.reload
-      expect(existing.name).to eq("Sharma family")
-      expect(existing.locale).to eq("hi")
-      expect(existing.seats_allowed).to eq(5)
-      expect(existing.guests.pluck(:name)).to eq([ "Rajesh" ])
-      expect(Rsvp.where(guest_id: sita.id)).to be_empty
+      expect(existing).to have_attributes(name: "Sharma family", locale: "hi")
+      expect(existing.guests.order(:id).pluck(:name, :relation, :main_contact)).to eq([ [ "Rajesh", "Uncle", false ], [ "Om", nil, true ] ])
     end
 
-    it "deletes a household with its guests and rsvp rows" do
+    it "never removes the main contact" do
+      existing = household("Sharma", guests: %w[Raj Sita])
+      raj = existing.guests.order(:id).first
+      patch wedding_household_path(wedding, existing),
+            params: { household: { name: "Sharma", guests_attributes: { "0" => { id: raj.id, _destroy: "1" } } } }
+      expect(Guest.exists?(raj.id)).to be(true)
+    end
+
+    it "deletes a household with its members" do
       existing = household("Sharma")
       guest_id = existing.guests.first.id
       delete wedding_household_path(wedding, existing)
       expect(response).to redirect_to(wedding_households_path(wedding))
       expect(Household.exists?(existing.id)).to be(false)
-      expect(Rsvp.where(guest_id: guest_id)).to be_empty
+      expect(Guest.exists?(guest_id)).to be(false)
+    end
+  end
+
+  describe "marking new members reviewed" do
+    let(:sharma) { household("Sharma") }
+    let!(:added) { create(:guest, household: sharma, name: "Added", added_by_guest: true) }
+
+    it "marks the household's unreviewed members reviewed and clears the badge" do
+      sign_in(user)
+      freeze_time do
+        post review_wedding_household_path(wedding, sharma)
+        expect(added.reload.reviewed_at).to eq(Time.current)
+      end
+      expect(response).to redirect_to(wedding_households_path(wedding))
+      get wedding_households_path(wedding)
+      expect(response.body).not_to include(">New<")
+    end
+
+    it "leaves other households alone" do
+      other = household("Verma")
+      pending_member = create(:guest, household: other, name: "Also", added_by_guest: true)
+      sign_in(user)
+      post review_wedding_household_path(wedding, sharma)
+      expect(pending_member.reload.reviewed_at).to be_nil
+    end
+
+    it "404s for another wedding's household and for a non-member" do
+      foreign = create(:household, wedding: create(:wedding))
+      theirs = create(:guest, household: foreign, added_by_guest: true)
+      sign_in(user)
+      post review_wedding_household_path(wedding, foreign)
+      expect(response).to have_http_status(:not_found)
+      expect(theirs.reload.reviewed_at).to be_nil
+
+      sign_in(create(:user))
+      post review_wedding_household_path(wedding, sharma)
+      expect(response).to have_http_status(:not_found)
+      expect(added.reload.reviewed_at).to be_nil
     end
   end
 
@@ -215,6 +264,7 @@ RSpec.describe "Guest list", type: :request do
       }.to change(Household, :count).by(2).and change(Guest, :count).by(3)
       expect(response).to redirect_to(wedding_households_path(wedding))
       expect(Household.pluck(:side).uniq).to eq([ "bride" ])
+      expect(Household.pluck(:response).uniq).to eq([ "pending" ])
     end
 
     it "warns on empty text" do
@@ -227,7 +277,7 @@ RSpec.describe "Guest list", type: :request do
   describe "csv import" do
     before { sign_in(user) }
 
-    let(:csv) { "household,guest,side,events\nSharma,Raj,bride,Sangeet\nVerma,Amit,groom,\n" }
+    let(:csv) { "household,guest,relation,side,phone,age_group\nSharma,Raj,Father,bride,,adult\nVerma,Amit,,groom,,\n" }
     let(:upload) { Rack::Test::UploadedFile.new(StringIO.new(csv), "text/csv", original_filename: "guests.csv") }
 
     it "shows the form with a template link" do
@@ -243,7 +293,7 @@ RSpec.describe "Guest list", type: :request do
     end
 
     it "previews errors with line numbers and no confirm form" do
-      bad = Rack::Test::UploadedFile.new(StringIO.new("household,guest,side\nSharma,Raj,left\n"), "text/csv", original_filename: "g.csv")
+      bad = Rack::Test::UploadedFile.new(StringIO.new("household,guest,relation,side\nSharma,Raj,,left\n"), "text/csv", original_filename: "g.csv")
       post preview_wedding_imports_path(wedding), params: { file: bad }
       expect(response.body).to include("Line 2")
       expect(response.body).not_to include("name=\"csv\"")
@@ -260,8 +310,14 @@ RSpec.describe "Guest list", type: :request do
     end
 
     it "commits nothing when the re-posted csv has an error" do
-      expect { post wedding_imports_path(wedding), params: { csv: csv + "Mehta,Priya,nowhere,\n" } }.not_to change(Household, :count)
+      expect { post wedding_imports_path(wedding), params: { csv: csv + "Mehta,Priya,,nowhere,,\n" } }.not_to change(Household, :count)
       expect(response.body).to include("Line 4")
+    end
+
+    it "imports an old-format file with events and meal columns, ignoring them" do
+      old = "household,guest,side,phone,age_group,meal,events\nSharma,Raj,bride,,adult,veg,Sangeet\n"
+      expect { post wedding_imports_path(wedding), params: { csv: old } }.to change(Household, :count).by(1)
+      expect(response).to redirect_to(wedding_households_path(wedding))
     end
 
     it "previews a Windows-1252 upload" do
@@ -288,6 +344,14 @@ RSpec.describe "Guest list", type: :request do
       expect(response.body).not_to include("Sharma")
     end
 
+    it "honours the response filter" do
+      household("Sharma").update!(response: "attending")
+      household("Verma")
+      get wedding_exports_path(wedding, response: "attending")
+      expect(response.body).to include("Sharma")
+      expect(response.body).not_to include("Verma")
+    end
+
     it "neutralises formula injection" do
       household("Sharma", guests: [ '=HYPERLINK("x")' ])
       get wedding_exports_path(wedding)
@@ -298,7 +362,7 @@ RSpec.describe "Guest list", type: :request do
     it "serves the import template" do
       get template_wedding_exports_path(wedding)
       expect(response.media_type).to eq("text/csv")
-      expect(response.body.delete_prefix("\uFEFF")).to start_with("household,guest,side")
+      expect(response.body.delete_prefix("\uFEFF")).to start_with("household,guest,relation,side,phone,age_group")
     end
   end
 

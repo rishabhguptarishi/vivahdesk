@@ -16,7 +16,6 @@
       <li class="rounded-md border border-gray-200 p-3">
         <span class="font-semibold"><%= row.name %></span>
         <span class="block text-sm text-gray-600"><%= Current.wedding.side_label(row.side) %> &middot; <%= row.guests.map(&:name).join(", ") %></span>
-        <span class="block text-sm text-gray-500"><%= row.events.map(&:name).to_sentence %></span>
       </li>
     <% end %>
   </ul>
