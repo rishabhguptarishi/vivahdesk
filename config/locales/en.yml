@@ -46,10 +46,50 @@ en:
       submit: "Sign in"
       resend: "Resend code"
       change_email: "Use a different email"
-  home:
-    show:
+  locales:
+    en: "English"
+    hi: "हिन्दी"
+  weddings:
+    sides:
+      bride: "Bride's side"
+      groom: "Groom's side"
+      both: "Both sides"
+    roles:
+      owner: "Owner"
+      organizer: "Organizer"
+    index:
+      title: "Your weddings"
+      empty: "You are not part of any wedding yet."
+      new: "Create a wedding"
       signed_in_as: "Signed in as %{email}"
       sign_out: "Sign out"
+    new:
+      title: "Create a wedding"
+      submit: "Create wedding"
+    create:
+      created: "Wedding created."
+    show:
+      back: "All weddings"
+      rsvp_deadline: "RSVP by %{date}"
+      role: "Your role: %{role}"
+  activerecord:
+    attributes:
+      wedding:
+        title: "Title"
+        starts_on: "Starts on"
+        ends_on: "Ends on"
+        time_zone: "Time zone"
+        default_locale: "Default language"
+        bride_side_label: "Bride's side label"
+        groom_side_label: "Groom's side label"
+        rsvp_deadline_on: "RSVP deadline"
+        cover_image: "Cover image"
+    errors:
+      models:
+        wedding:
+          attributes:
+            ends_on:
+              on_or_after_start: "must be on or after the start date"
   login_code_mailer:
     code:
       subject: "Your %{app} sign-in code"

@@ -1,0 +1,85 @@
+require "rails_helper"
+
+RSpec.describe Wedding, type: :model do
+  subject(:wedding) { build(:wedding) }
+
+  it "is valid with defaults" do
+    expect(wedding).to be_valid
+    expect(wedding.time_zone).to eq("Asia/Kolkata")
+    expect(wedding.default_locale).to eq("en")
+  end
+
+  it "rejects an unknown time zone" do
+    wedding.time_zone = "Mars/Olympus"
+    expect(wedding).not_to be_valid
+  end
+
+  it "rejects an unavailable default locale" do
+    wedding.default_locale = "xx"
+    expect(wedding).not_to be_valid
+  end
+
+  it "requires ends_on on or after starts_on" do
+    wedding.ends_on = wedding.starts_on - 1
+    expect(wedding).not_to be_valid
+    wedding.ends_on = wedding.starts_on
+    expect(wedding).to be_valid
+  end
+
+  describe "slug" do
+    it "is generated on create from the title with a random suffix" do
+      wedding.title = "Asha & Ravi"
+      wedding.save!
+      expect(wedding.slug).to match(/\Aasha-ravi-[a-z0-9]{6}\z/)
+    end
+
+    it "does not change on update" do
+      wedding.save!
+      slug = wedding.slug
+      wedding.update!(title: "Something else")
+      expect(wedding.reload.slug).to eq(slug)
+    end
+  end
+
+  describe ".kept" do
+    it "excludes discarded weddings" do
+      kept = create(:wedding)
+      create(:wedding, discarded_at: Time.current)
+      expect(Wedding.kept).to contain_exactly(kept)
+    end
+  end
+
+  describe "#side_label" do
+    it "returns translated defaults" do
+      expect(wedding.side_label(:bride)).to eq("Bride's side")
+      expect(wedding.side_label(:groom)).to eq("Groom's side")
+      expect(wedding.side_label(:both)).to eq("Both sides")
+    end
+
+    it "returns custom labels when set" do
+      wedding.bride_side_label = "Sharma family"
+      expect(wedding.side_label(:bride)).to eq("Sharma family")
+      expect(wedding.side_label(:groom)).to eq("Groom's side")
+    end
+  end
+
+  describe "RSVP deadline" do
+    before { wedding.rsvp_deadline_on = Date.new(2027, 2, 10) }
+
+    it "is the end of that date in the wedding time zone" do
+      expect(wedding.deadline_at).to eq(Time.utc(2027, 2, 10, 23, 59, 59) - 5.5.hours)
+      expect(wedding.deadline_at.iso8601).to eq("2027-02-10T23:59:59+05:30")
+    end
+
+    it "is open one second before and closed one second after" do
+      travel_to(wedding.deadline_at - 1.second) { expect(wedding).to be_rsvp_open }
+      travel_to(wedding.deadline_at + 1.second) { expect(wedding).not_to be_rsvp_open }
+    end
+
+    it "is nil and open without a deadline" do
+      wedding.rsvp_deadline_on = nil
+      expect(wedding.deadline_at).to be_nil
+      expect(wedding).to be_rsvp_open
+    end
+  end
+end

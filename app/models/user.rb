@@ -1,5 +1,7 @@
 class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
+  has_many :memberships, dependent: :destroy
+  has_many :weddings, through: :memberships
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 

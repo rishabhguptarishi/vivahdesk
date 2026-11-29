@@ -1,0 +1,22 @@
+<h1 class="text-2xl font-bold"><%= t("weddings.new.title") %></h1>
+<%= form_with model: @wedding, class: "mt-4 space-y-4" do |f| %>
+  <% if @wedding.errors.any? %>
+    <ul class="rounded-md bg-red-50 p-3 text-sm text-red-700">
+      <% @wedding.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  <% end %>
+  <% field = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+  <div><%= f.label :title, class: "font-medium" %><%= f.text_field :title, required: true, class: field %></div>
+  <div><%= f.label :starts_on, class: "font-medium" %><%= f.date_field :starts_on, required: true, class: field %></div>
+  <div><%= f.label :ends_on, class: "font-medium" %><%= f.date_field :ends_on, required: true, class: field %></div>
+  <div><%= f.label :time_zone, class: "font-medium" %><%= f.select :time_zone, ActiveSupport::TimeZone.all.map { |z| [z.to_s, z.tzinfo.name] }.uniq(&:last), {}, class: field %></div>
+  <div>
+    <%= f.label :default_locale, class: "font-medium" %>
+    <%= f.select :default_locale, I18n.available_locales.map { |l| [t("locales.#{l}"), l.to_s] }, {}, class: field %>
+  </div>
+  <div><%= f.label :bride_side_label, class: "font-medium" %><%= f.text_field :bride_side_label, placeholder: t("weddings.sides.bride"), class: field %></div>
+  <div><%= f.label :groom_side_label, class: "font-medium" %><%= f.text_field :groom_side_label, placeholder: t("weddings.sides.groom"), class: field %></div>
+  <div><%= f.label :rsvp_deadline_on, class: "font-medium" %><%= f.date_field :rsvp_deadline_on, class: field %></div>
+  <div><%= f.label :cover_image, class: "font-medium" %><%= f.file_field :cover_image, accept: "image/*", class: field %></div>
+  <%= f.submit t("weddings.new.submit"), class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
+<% end %>
