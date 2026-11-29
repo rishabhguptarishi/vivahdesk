@@ -44,6 +44,8 @@ en:
       hint: "We sent a 6-digit code to %{email}. It works for 10 minutes."
       placeholder: "123456"
       submit: "Sign in"
+      resend: "Resend code"
+      change_email: "Use a different email"
   home:
     show:
       signed_in_as: "Signed in as %{email}"

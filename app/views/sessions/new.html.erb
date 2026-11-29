@@ -15,6 +15,10 @@
       </div>
       <%= form.submit t("sessions.code.submit"), class: "w-full cursor-pointer rounded-md bg-gray-900 px-4 py-2.5 font-medium text-white sm:w-auto" %>
     <% end %>
+    <div class="mt-6 flex flex-wrap gap-4 text-sm">
+      <%= button_to t("sessions.code.resend"), session_path, params: { email: @pending_email }, class: "underline" %>
+      <%= button_to t("sessions.code.change_email"), pending_session_path, method: :delete, class: "underline" %>
+    </div>
   <% else %>
     <h1 class="text-3xl font-bold"><%= t("sessions.new.title") %></h1>
     <p class="mt-2 text-gray-600"><%= t("sessions.new.hint") %></p>

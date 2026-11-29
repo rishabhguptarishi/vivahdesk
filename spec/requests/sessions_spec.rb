@@ -56,6 +56,30 @@ RSpec.describe "Sessions", type: :request do
     end
   end
 
+  describe "resend and change email" do
+    it "resend issues a new code and the old one stops working" do
+      post session_path, params: { email: email }
+      old = last_code
+      follow_redirect!
+      expect(response.body).to include(I18n.t("sessions.code.resend"))
+      expect { post session_path, params: { email: email } }
+        .to change { ActionMailer::Base.deliveries.size }.by(1)
+      post session_path, params: { email: email, code: old }
+      expect(Session.count).to eq(0)
+      post session_path, params: { email: email, code: last_code }
+      expect(Session.count).to eq(1)
+    end
+
+    it "change email clears the pending email and shows the email form" do
+      post session_path, params: { email: email }
+      delete pending_session_path
+      expect(response).to redirect_to(new_session_path)
+      follow_redirect!
+      expect(response.body).to include(I18n.t("sessions.new.submit"))
+      expect(response.body).not_to include(I18n.t("sessions.code.title"))
+    end
+  end
+
   describe "protected pages" do
     it "redirects anonymous visitors to sign in" do
       get root_path

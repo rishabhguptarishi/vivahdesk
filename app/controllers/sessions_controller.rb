@@ -4,7 +4,7 @@ class SessionsController < ApplicationController
     def self.increment(*, **) = Rails.cache.increment(*, **)
   end
 
-  allow_unauthenticated_access only: %i[ new create ]
+  allow_unauthenticated_access only: %i[ new create clear_pending ]
   rate_limit to: 5, within: 1.minute, only: :create, store: RateLimitStore,
     with: -> { redirect_to new_session_path, alert: t("sessions.rate_limited") }
 
@@ -25,6 +25,11 @@ class SessionsController < ApplicationController
 
   def destroy
     terminate_session
+    redirect_to new_session_path, status: :see_other
+  end
+
+  def clear_pending
+    session.delete(:pending_login_email)
     redirect_to new_session_path, status: :see_other
   end
 
