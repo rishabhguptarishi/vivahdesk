@@ -7,6 +7,15 @@ Rails.application.routes.draw do
       resource :dashboard, only: :show
       resources :members, only: %i[index update destroy]
       resources :member_invites, only: :create
+      resources :households, except: :show do
+        post :quick_add, on: :collection
+      end
+      resources :imports, only: %i[new create] do
+        post :preview, on: :collection
+      end
+      resources :exports, only: :index do
+        get :template, on: :collection
+      end
       resources :events, except: :show do
         member do
           post :move

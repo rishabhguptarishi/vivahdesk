@@ -73,6 +73,7 @@ en:
       rsvp_deadline: "RSVP by %{date}"
       role: "Your role: %{role}"
       dashboard: "Dashboard: headcount and activity"
+      guests: "Guest list"
       members: "Members"
       events: "Events"
       no_events: "No events yet."
@@ -146,6 +147,94 @@ en:
         moved: "Event moved."
       duplicate:
         duplicated: "Event duplicated. It is hidden from guests until you change that."
+    households:
+      back: "Back to guest list"
+      index:
+        title: "Guest list"
+        add: "Add a household"
+        import: "Import CSV"
+        export: "Export CSV"
+        quick_add: "Paste a list"
+        quick_add_hint: "One household per group, groups separated by a blank line. The first line is the household name and the lines after it are the guests. A single line makes a household with that one guest."
+        quick_add_submit: "Add households"
+        search: "Search names"
+        side: "Side"
+        any_side: "Any side"
+        event: "Event"
+        any_event: "Any event"
+        status: "RSVP status"
+        any_status: "Any status"
+        meal: "Meal"
+        any_meal: "Any meal"
+        unshared: "Link not shared yet"
+        filter: "Filter"
+        clear: "Clear filters"
+        empty: "No households yet. Add one, paste a list or import a CSV."
+        no_matches: "No households match these filters."
+        guest_count:
+          one: "1 guest"
+          other: "%{count} guests"
+        event_count:
+          one: "1 event"
+          other: "%{count} events"
+        edit: "Edit"
+        delete: "Delete"
+        confirm_delete: "Delete %{name} and all their RSVPs?"
+      new:
+        title: "New household"
+      edit:
+        title: "Edit household"
+      form:
+        name: "Household name"
+        side: "Side"
+        phone: "Phone"
+        locale: "Language"
+        seats: "Seats allowed"
+        seats_hint: "Defaults to the number of guests"
+        events: "Invited to"
+        guests: "Guests"
+        guest_name: "Guest name"
+        age_group: "Age group"
+        meal: "Meal"
+        add_guest: "Add guest"
+        remove_guest: "Remove"
+        notes: "Notes"
+        submit: "Save household"
+      create:
+        created: "Household added."
+      update:
+        updated: "Household updated."
+      destroy:
+        destroyed: "Household deleted."
+      quick_add:
+        added:
+          one: "1 household added."
+          other: "%{count} households added."
+        empty: "Paste at least one name to add households."
+    imports:
+      new:
+        title: "Import guests"
+        hint: "Upload a CSV with the columns household, guest, side, phone, age_group, meal and events. Events are separated by semicolons; leave events blank to invite to all of them. Rows with the same household name form one household."
+        template: "Download the template"
+        file: "CSV file"
+        submit: "Preview import"
+        back: "Back to import"
+      preview:
+        title: "Import preview"
+        errors:
+          one: "1 problem found. Nothing was imported."
+          other: "%{count} problems found. Nothing was imported."
+        line: "Line %{line}"
+        no_file: "Choose a CSV file to import."
+        fix_and_retry: "Fix the file and upload it again."
+        summary:
+          one: "1 household will be created."
+          other: "%{count} households will be created."
+        confirm: "Import these households"
+      create:
+        imported:
+          one: "1 household imported."
+          other: "%{count} households imported."
     members:
       last_owner: "A wedding must keep at least one owner."
       index:
@@ -170,6 +259,37 @@ en:
       create:
         sent: "Invite sent to %{email}."
         invalid: "Please enter a valid email address and role."
+  guests:
+    age_groups:
+      adult: "Adult"
+      child: "Child"
+      infant: "Infant"
+    meals:
+      veg: "Vegetarian"
+      non_veg: "Non-vegetarian"
+      jain: "Jain"
+      no_onion_garlic: "No onion or garlic"
+      other: "Other"
+      unspecified: "Not specified"
+    statuses:
+      pending: "Pending"
+      attending: "Attending"
+      declined: "Declined"
+    export:
+      rsvp_column: "RSVP %{event}"
+    import:
+      errors:
+        too_large: "The file is larger than 1 MB."
+        too_many_rows: "The file has more than %{max} rows."
+        malformed: "The file is not valid CSV (%{detail})."
+        missing_columns: "Missing required columns: %{columns}."
+        household_blank: "The household name is missing."
+        guest_blank: "The guest name is missing."
+        unknown_side: "Unknown side \"%{value}\". Use bride, groom or both."
+        unknown_age_group: "Unknown age group \"%{value}\". Use adult, child or infant."
+        unknown_meal: "Unknown meal \"%{value}\". Use veg, non_veg, jain, no_onion_garlic or other."
+        unknown_event: "Unknown event \"%{name}\"."
+        household_exists: "A household named \"%{name}\" already exists in this wedding."
   events:
     copy_name: "%{name} (copy)"
     kinds:

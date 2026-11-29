@@ -17,3 +17,18 @@ RSpec.configure do |config|
   config.before(:each, type: :system) { driven_by :rack_test }
   config.before(:each, type: :system, js: true) { driven_by :cuprite }
 end
+
+module SystemHelpers
+  # Signs in through the real email-code form (works for rack_test and Cuprite).
+  def sign_in(user)
+    visit new_session_path
+    fill_in "email", with: user.email
+    click_button "Send code"
+    code = ActionMailer::Base.deliveries.last.text_part.body.to_s[/\b\d{6}\b/]
+    fill_in "code", with: code
+    click_button "Sign in"
+    expect(page).to have_no_field("code")
+  end
+end
+
+RSpec.configure { |config| config.include SystemHelpers, type: :system }

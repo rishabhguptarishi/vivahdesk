@@ -7,9 +7,13 @@ class Household < ApplicationRecord
   has_many :events, through: :event_invitations
   has_many :rsvp_changes, dependent: :delete_all
 
+  accepts_nested_attributes_for :guests, allow_destroy: true,
+                                reject_if: ->(attrs) { attrs["id"].blank? && attrs["name"].blank? }
+
   enum :side, SIDES.index_with(&:itself), default: "both", validate: true
 
   before_validation :assign_locale, on: :create
+  before_validation :default_seats, on: :create
   before_validation :generate_token, on: :create
 
   validates :name, presence: true
@@ -34,6 +38,11 @@ class Household < ApplicationRecord
   end
 
   private
+
+  # A blank seat count means "one seat per named guest" (at least one).
+  def default_seats
+    self.seats_allowed ||= [ guests.reject(&:marked_for_destruction?).size, 1 ].max
+  end
 
   def assign_locale
     self.locale = wedding&.default_locale if locale.blank?
