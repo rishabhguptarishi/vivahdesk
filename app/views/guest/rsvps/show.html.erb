@@ -1,5 +1,4 @@
 <% content_for :title, @wedding.title %>
-<% field = "mt-1 block min-h-11 w-full rounded-md border border-gray-300 px-3" %>
 
 <% if @wedding.cover_image.attached? %>
   <%= image_tag @wedding.cover_image, class: "mb-4 w-full rounded-md object-cover", alt: "", loading: "lazy" %>
@@ -18,42 +17,8 @@
   </ul>
 
   <% if @open %>
-    <%= form_with url: guest_rsvp_path(token: @household.token), method: :patch, class: "mt-6 space-y-6", data: { turbo: false } do %>
-      <% @guests.each do |guest| %>
-        <section class="rounded-md border border-gray-200 p-3">
-          <h2 class="text-lg font-semibold"><%= guest.name %></h2>
-          <% @events.each do |event| %>
-            <%= render "choices", prefix: "answers[#{guest.id}]", event:, current: @rsvps[[ guest.id, event.id ]]&.status %>
-          <% end %>
-          <%= render "meal", prefix: "answers[#{guest.id}]", meal: guest.meal_preference %>
-          <div class="mt-3">
-            <label for="answers_<%= guest.id %>_dietary_notes" class="text-sm font-medium"><%= t(".dietary_notes") %></label>
-            <%= text_field_tag "answers[#{guest.id}][dietary_notes]", guest.dietary_notes, id: "answers_#{guest.id}_dietary_notes", class: field %>
-          </div>
-        </section>
-      <% end %>
-
-      <% if @new_rows.positive? %>
-        <section>
-          <h2 class="text-lg font-semibold"><%= t(".add_person") %></h2>
-          <p class="text-sm text-gray-700"><%= t(".seats_left", count: @new_rows) %></p>
-          <% @new_rows.times do |i| %>
-            <div class="mt-3 rounded-md border border-dashed border-gray-300 p-3">
-              <label for="new_guests_<%= i %>_name" class="text-sm font-medium"><%= t(".name") %></label>
-              <%= text_field_tag "new_guests[#{i}][name]", nil, id: "new_guests_#{i}_name", autocomplete: "off", class: field %>
-              <label for="new_guests_<%= i %>_age_group" class="mt-3 block text-sm font-medium"><%= t(".age_group") %></label>
-              <%= select_tag "new_guests[#{i}][age_group]", options_for_select(Guest::AGE_GROUPS.map { |a| [ t("guests.age_groups.#{a}"), a ] }), id: "new_guests_#{i}_age_group", class: field %>
-              <% @events.each do |event| %>
-                <%= render "choices", prefix: "new_guests[#{i}]", event:, current: nil %>
-              <% end %>
-              <%= render "meal", prefix: "new_guests[#{i}]", meal: nil %>
-            </div>
-          <% end %>
-        </section>
-      <% end %>
-
-      <%= submit_tag t(".save"), class: "min-h-11 w-full rounded-md bg-gray-900 px-4 py-2 font-medium text-white" %>
-    <% end %>
+    <%= render "form", url: guest_rsvp_path(token: @household.token), method: :patch, guests: @guests, events: @events,
+          rsvps: @rsvps, new_rows: @new_rows, submit_label: t(".save") %>
   <% else %>
     <p class="mt-6 rounded-md bg-amber-50 p-4 text-amber-900"><%= t(".closed", date: l(@wedding.rsvp_deadline_on, format: :long)) %></p>
     <% @guests.each do |guest| %>

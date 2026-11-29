@@ -223,6 +223,13 @@ en:
         confirm_new_link: "Create a new link for %{name}? The old link will stop working."
         shared: "Shared %{time} ago"
         not_shared: "Not shared"
+        record_answers: "Record answers"
+      history:
+        title: "Change history"
+        empty: "No changes yet."
+        link_regenerated: "Link regenerated"
+        change: "%{guest}, %{event}: %{old} to %{new}"
+        time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "Household added."
       update:
@@ -234,6 +241,16 @@ en:
           one: "1 household added."
           other: "%{count} households added."
         empty: "Paste at least one name to add households."
+    rsvp_entries:
+      edit:
+        title: "Record answers for %{name}"
+        back: "Back to guest list"
+        hint: "Use this when a household answers by phone or in person. You can answer every event they are invited to, including ones hidden from the guest page, and after the RSVP deadline."
+        deadline_passed: "The guest link closed on %{date}. You can still record answers here."
+        nothing_yet: "This household has no guests or events to answer yet."
+        save: "Save answers"
+      update:
+        saved: "Answers saved."
     shares:
       regenerate_link:
         regenerated: "%{name} has a new link. The old link no longer works."

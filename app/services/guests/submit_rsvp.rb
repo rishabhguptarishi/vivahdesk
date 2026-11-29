@@ -44,10 +44,16 @@ module Guests
 
     def closed? = @enforce_deadline && !@household.wedding.rsvp_open?
 
+    # Guests answer invited events that are shown to them; organizers record
+    # answers for every invited event, hidden ones included.
+    def answerable_events
+      @source.to_s == "organizer" ? @household.events : @household.events.where(visible_to_guests: true)
+    end
+
     def load_context
       @guests = @household.guests.index_by { |guest| guest.id.to_s }
       @by_name = @guests.values.index_by { |guest| name_key(guest.name) }
-      @events = @household.events.where(visible_to_guests: true).index_by { |event| event.id.to_s }
+      @events = answerable_events.index_by { |event| event.id.to_s }
     end
 
     # Creates plus-ones up to the open seats and folds their answers into
@@ -90,7 +96,8 @@ module Guests
     def merge_answers(guest, attrs)
       mine = (@answers[guest.id.to_s] ||= {})
       mine["events"] = mine["events"].to_h.merge(attrs["events"].is_a?(Hash) ? attrs["events"] : {})
-      %w[meal_preference dietary_notes].each { |field| mine[field] = attrs[field] if attrs.key?(field) }
+      # A blank plus-one row must not wipe what an existing guest already has.
+      %w[meal_preference dietary_notes].each { |field| mine[field] = attrs[field] if attrs[field].present? }
     end
 
     def apply_answers

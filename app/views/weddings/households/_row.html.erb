@@ -18,6 +18,7 @@
     <%= button_to t("weddings.households.row.new_link"), regenerate_link_wedding_household_path(wedding, household),
           form: { data: { turbo_confirm: t("weddings.households.row.confirm_new_link", name: household.name) } },
           class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+    <%= link_to t("weddings.households.row.record_answers"), edit_wedding_household_rsvp_path(wedding, household), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
     <%= link_to t("weddings.households.index.edit"), edit_wedding_household_path(wedding, household), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
     <%= button_to t("weddings.households.index.delete"), wedding_household_path(wedding, household), method: :delete,
           form: { data: { turbo_confirm: t("weddings.households.index.confirm_delete", name: household.name) } }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>

@@ -136,4 +136,29 @@ RSpec.describe Guests::SubmitRsvp do
     end.to raise_error(ActiveRecord::StatementInvalid)
     expect(household.guests.count).to eq(2)
   end
+
+  it "lets organizers answer hidden events too, but never uninvited ones" do
+    user = create(:user)
+    result = submit(source: :organizer, actor: user, enforce_deadline: false,
+                    answers: { asha.id.to_s => { "events" => { hidden.id.to_s => "attending", uninvited.id.to_s => "attending" } } })
+
+    expect(result.ok).to be(true)
+    expect(status(asha, hidden)).to eq("attending")
+    expect(Rsvp.find_by!(guest: asha, event: hidden)).to have_attributes(source: "organizer")
+    expect(Rsvp.where(guest: asha, event: uninvited)).to be_empty
+  end
+
+  it "does not blank an existing guest's meal or notes from a plus-one row with the same name" do
+    asha.update!(meal_preference: "veg", dietary_notes: "No nuts")
+    submit(new_guests: [ { "name" => "asha", "meal_preference" => "", "dietary_notes" => "", "events" => { sangeet.id.to_s => "attending" } } ])
+
+    expect(asha.reload).to have_attributes(meal_preference: "veg", dietary_notes: "No nuts")
+    expect(status(asha, sangeet)).to eq("attending")
+  end
+
+  it "applies non-blank values from a same-name plus-one row to the existing guest" do
+    submit(new_guests: [ { "name" => "Asha", "meal_preference" => "jain", "dietary_notes" => "Gluten free" } ])
+
+    expect(asha.reload).to have_attributes(meal_preference: "jain", dietary_notes: "Gluten free")
+  end
 end

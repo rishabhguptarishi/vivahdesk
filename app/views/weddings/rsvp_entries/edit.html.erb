@@ -1,0 +1,17 @@
+<% content_for :title, t(".title", name: @household.name) %>
+<%= render "shared/flash" %>
+<%= link_to t(".back"), wedding_households_path(Current.wedding), class: "text-sm text-gray-600 underline" %>
+<h1 class="mt-4 text-2xl font-bold"><%= t(".title", name: @household.name) %></h1>
+<p class="mt-2 text-sm text-gray-700"><%= t(".hint") %></p>
+<% unless Current.wedding.rsvp_open? %>
+  <p class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900"><%= t(".deadline_passed", date: l(Current.wedding.rsvp_deadline_on, format: :long)) %></p>
+<% end %>
+
+<% if @guests.empty? || @events.empty? %>
+  <p class="mt-6 rounded-md bg-gray-50 p-4 text-gray-800"><%= t(".nothing_yet") %></p>
+<% else %>
+  <%= render "guest/rsvps/form", url: wedding_household_rsvp_path(Current.wedding, @household), method: :patch,
+        guests: @guests, events: @events, rsvps: @rsvps, new_rows: @new_rows, submit_label: t(".save") %>
+<% end %>
+
+<%= render "weddings/households/history", changes: @changes, wedding: Current.wedding %>
