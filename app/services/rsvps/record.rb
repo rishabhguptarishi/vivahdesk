@@ -33,8 +33,9 @@ module Rsvps
           next if rsvp.status == @status
 
           old = rsvp.status
+          guest = Guest.includes(:household).find(rsvp.guest_id)
           rsvp.update!(status: @status, source: @source, responded_at: Time.current, last_changed_by: @label)
-          RsvpChange.create!(wedding_id: @guest.household.wedding_id, household_id: @guest.household_id,
+          RsvpChange.create!(wedding_id: guest.household.wedding_id, household_id: guest.household_id,
                              rsvp:, kind: "rsvp", actor_label: @label, old_value: old, new_value: @status)
         end
         rsvp

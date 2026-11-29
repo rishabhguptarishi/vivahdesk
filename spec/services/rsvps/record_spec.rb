@@ -46,6 +46,14 @@ RSpec.describe Rsvps::Record do
     expect(RsvpChange.last.actor_label).to eq(user.email)
   end
 
+  it "logs the guest's current household even when the passed guest is stale" do
+    stale = Guest.find(guest.id)
+    other = create(:household, wedding: household.wedding)
+    Guest.find(guest.id).update_column(:household_id, other.id)
+    described_class.call(guest: stale, event:, status: "attending", source: :guest, actor: :guest_link)
+    expect(RsvpChange.last).to have_attributes(household_id: other.id, wedding_id: other.wedding_id)
+  end
+
   it "rejects unknown actors, sources and statuses" do
     expect { record(actor: "someone") }.to raise_error(ArgumentError)
     expect { record(source: :bogus) }.to raise_error(ArgumentError)
