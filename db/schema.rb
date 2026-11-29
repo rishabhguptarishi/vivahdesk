@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100004) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -148,6 +148,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100004) do
     t.index ["event_id", "position"], name: "index_menu_items_on_event_id_and_position"
   end
 
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "endpoint", limit: 2000, null: false
+    t.string "p256dh", null: false
+    t.string "auth", null: false
+    t.string "locale", default: "en", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["household_id"], name: "index_push_subscriptions_on_household_id"
+  end
+
   create_table "rsvp_changes", force: :cascade do |t|
     t.bigint "wedding_id", null: false
     t.bigint "household_id", null: false
@@ -237,6 +249,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100004) do
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
   add_foreign_key "menu_items", "events"
+  add_foreign_key "push_subscriptions", "households"
   add_foreign_key "rsvp_changes", "households"
   add_foreign_key "rsvp_changes", "weddings"
   add_foreign_key "sessions", "users"

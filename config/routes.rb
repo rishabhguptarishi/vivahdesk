@@ -45,6 +45,8 @@ Rails.application.routes.draw do
   patch "i/:token", to: "guest/rsvps#update", format: false
   # Under /i/:token/ so the guest-link throttles count it.
   get "i/:token/calendar.ics", to: "guest/rsvps#calendar", as: :guest_calendar, format: false
+  post "i/:token/push_subscription", to: "guest/push_subscriptions#create", as: :guest_push_subscription, format: false
+  delete "i/:token/push_subscription", to: "guest/push_subscriptions#destroy", format: false
 
   resources :member_invites, only: :show, param: :token do
     post :accept, on: :member
@@ -58,7 +60,7 @@ Rails.application.routes.draw do
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "service-worker.js" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
   root "home#show"

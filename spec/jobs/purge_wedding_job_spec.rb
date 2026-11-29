@@ -16,6 +16,7 @@ RSpec.describe PurgeWeddingJob do
     guest = create(:guest, household:)
     create(:travel_plan, household:)
     create(:travel_plan, household:, guest:)
+    PushSubscription.create!(household:, endpoint: "https://push.example.com/#{SecureRandom.hex(4)}", p256dh: "p" * 87, auth: "a" * 22)
     RsvpChange.create!(wedding:, household:, kind: "token_regenerated", actor_label: "x")
     RsvpChange.create!(wedding:, household:, kind: "response", actor_label: "x", old_value: "pending", new_value: "attending")
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "c.png", content_type: "image/png")
@@ -33,6 +34,7 @@ RSpec.describe PurgeWeddingJob do
       households: Household.where(wedding_id: wedding.id).count,
       guests: Guest.joins(:household).where(households: { wedding_id: wedding.id }).count,
       travel_plans: TravelPlan.joins(:household).where(households: { wedding_id: wedding.id }).count,
+      push_subscriptions: PushSubscription.joins(:household).where(households: { wedding_id: wedding.id }).count,
       changes: RsvpChange.where(wedding_id: wedding.id).count,
       exports: WeddingExport.where(wedding_id: wedding.id).count,
       wedding: Wedding.where(id: wedding.id).count }

@@ -374,6 +374,13 @@ en:
       map: "Open map"
       dress_code: "Dress code: %{value}"
       add_google: "Add to Google Calendar"
+      reminders:
+        turn_on: "Remind me when events start"
+        enabled: "Reminders on"
+        turn_off: "Turn off"
+        blocked: "Not allowed"
+        error: "Could not turn on reminders. Please try again."
+        iphone_hint: "On iPhone, reminders only work after you add this page to your Home Screen (Share, then Add to Home Screen)."
       menu:
         title: "Menu"
       invalid:

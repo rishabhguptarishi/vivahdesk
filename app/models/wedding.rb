@@ -50,6 +50,7 @@ class Wedding < ApplicationRecord
     transaction do
       households = Household.where(wedding_id: id).select(:id)
       RsvpChange.where(wedding_id: id).delete_all
+      PushSubscription.where(household_id: households).delete_all
       TravelPlan.where(household_id: households).delete_all
       Guest.where(household_id: households).delete_all
       Household.where(wedding_id: id).delete_all

@@ -24,7 +24,16 @@ RSpec.describe Weddings::Exporter do
 
   it "returns a zip with every data file and the cover image" do
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "wedding.json", "cover.png")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "wedding.json", "cover.png")
+  end
+
+  it "exports push subscriptions with the endpoint host only, never keys or the full endpoint" do
+    PushSubscription.create!(household:, endpoint: "https://push.example.com/secret-path", p256dh: "KEYP256", auth: "KEYAUTH")
+    csv = entries["push_subscriptions.csv"]
+    row = CSV.parse(csv.delete_prefix("\uFEFF"), headers: true).first
+    expect(row.to_h).to include("household_name" => "शर्मा परिवार", "endpoint_host" => "push.example.com")
+    expect(row["created_at"]).to be_present
+    expect(csv).not_to include("secret-path", "KEYP256", "KEYAUTH")
   end
 
   it "has no per-event rsvps file" do
@@ -69,7 +78,7 @@ RSpec.describe Weddings::Exporter do
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "wedding.json", "cover.csv")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "wedding.json", "cover.csv")
     expect(entries["guests.csv"]).to include("राज शर्मा")
   end
 

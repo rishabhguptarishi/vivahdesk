@@ -8,6 +8,7 @@ class Household < ApplicationRecord
   has_many :guests, dependent: :destroy
   has_many :rsvp_changes, dependent: :delete_all
   has_many :travel_plans, dependent: :destroy
+  has_many :push_subscriptions, dependent: :delete_all
   has_one :family_travel_plan, -> { where(guest_id: nil) }, class_name: "TravelPlan", inverse_of: :household
 
   accepts_nested_attributes_for :guests, allow_destroy: true,
@@ -32,6 +33,14 @@ class Household < ApplicationRecord
     raise "APP_HOST is not set; it is required to build guest links" if config.app_host.blank?
 
     "#{config.app_protocol}://#{config.app_host}/i/#{token}"
+  end
+
+  # Soft-deletes the household; its devices stop receiving reminders at once.
+  def discard!
+    transaction do
+      update!(discarded_at: Time.current)
+      push_subscriptions.delete_all
+    end
   end
 
   def main_contact = guests.find_by(main_contact: true)

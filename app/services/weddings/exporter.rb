@@ -25,6 +25,7 @@ module Weddings
         add(zip, "guests.csv", csv(*guests))
         add(zip, "travel_plans.csv", csv(*travel_plans))
         add(zip, "rsvp_changes.csv", csv(*rsvp_changes))
+        add(zip, "push_subscriptions.csv", csv(*push_subscriptions))
         add(zip, "wedding.json", JSON.pretty_generate(wedding_json))
         add(zip, "cover#{File.extname(@wedding.cover_image.filename.to_s)}", @wedding.cover_image.download) if @wedding.cover_image.attached?
       end
@@ -83,6 +84,13 @@ module Weddings
       cols = %w[id household_id kind actor_label old_value new_value created_at]
       rows = RsvpChange.where(wedding_id: @wedding.id).order(:id).map { |c| cols.map { |name| c[name] } }
       [ cols, rows ]
+    end
+
+    # Never the keys or the full endpoint (it is a bearer address for the device).
+    def push_subscriptions
+      cols = %w[household_name created_at endpoint_host]
+      scope = PushSubscription.joins(:household).where(households: { wedding_id: @wedding.id }).includes(:household)
+      [ cols, scope.order(:id).map { |s| [ s.household.name, s.created_at, s.endpoint_host ] } ]
     end
 
     def wedding_json
