@@ -130,6 +130,18 @@ RSpec.describe Guests::CsvImport do
     expect(result.rows.first.phone).to eq("+919876543210")
   end
 
+  it "normalizes valid phone numbers to E.164" do
+    result = import(header + "Sharma,Raj,,98765 43210,,,\n").preview
+    expect(result.rows.first.phone).to eq("+919876543210")
+  end
+
+  it "reports an invalid phone as a line error" do
+    result = import(header + "Sharma,Raj,,12,,,\n").preview
+    expect(result.errors.map(&:line)).to eq([ 2 ])
+    expect(result.errors.first.message).to include("12", "not a valid phone number")
+    expect(result.rows).to be_empty
+  end
+
   describe "rows of one household" do
     it "errors when a later row names different events than the first" do
       result = import(header + "Sharma,Raj,,,,,Mehendi\nSharma,Sita,,,,,Sangeet\n").preview
@@ -161,7 +173,7 @@ RSpec.describe Guests::CsvImport do
       result = import(header + "Sharma,Raj,,,,,\nSharma,Sita,groom,9876543210,,,\n").preview
       expect(result.errors).to be_empty
       expect(result.rows.first.side).to eq("groom")
-      expect(result.rows.first.phone).to eq("9876543210")
+      expect(result.rows.first.phone).to eq("+919876543210")
     end
   end
 

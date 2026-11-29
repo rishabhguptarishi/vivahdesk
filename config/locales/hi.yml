@@ -1,3 +1,5 @@
 hi:
   app:
     name: "वेडिंग मैनेजर"
+  whatsapp:
+    default_template: "नमस्ते {household}! आप {wedding} में आमंत्रित हैं। कृपया बताइए कि आप आ सकेंगे या नहीं: {link}"

@@ -1,6 +1,9 @@
 class WeddingsController < ApplicationController
   include WeddingScoped
-  skip_before_action :set_wedding, except: :show
+
+  SETTINGS_FIELDS = %i[whatsapp_template].freeze
+
+  skip_before_action :set_wedding, except: %i[show edit update]
 
   def index
     @weddings = Current.user.weddings.kept.order(:starts_on)
@@ -26,10 +29,24 @@ class WeddingsController < ApplicationController
     end
   end
 
+  def edit
+    @wedding = Current.wedding
+  end
+
+  def update
+    @wedding = Current.wedding
+    if @wedding.update(wedding_params(*SETTINGS_FIELDS))
+      redirect_to wedding_path(@wedding), notice: t(".updated")
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   private
 
-  def wedding_params
+  # The create form's fields; the edit form adds the settings below.
+  def wedding_params(*extra)
     params.expect(wedding: %i[title starts_on ends_on time_zone default_locale bride_side_label
-                              groom_side_label rsvp_deadline_on cover_image])
+                              groom_side_label rsvp_deadline_on cover_image] + extra)
   end
 end

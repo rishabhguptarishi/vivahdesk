@@ -90,7 +90,7 @@ module Guests
       side = choice(row, "side", Household::SIDES, line, :unknown_side)
       age = choice(row, "age_group", Guest::AGE_GROUPS, line, :unknown_age_group) || "adult"
       meal = choice(row, "meal", Guest::MEAL_PREFERENCES, line, :unknown_meal)
-      phone = cell(row, "phone").presence
+      phone = phone_for(cell(row, "phone"), line)
       events_cell = cell(row, "events")
       events = events_for(events_cell, line)
       guest_row = GuestRow.new(guest, age, meal)
@@ -108,7 +108,7 @@ module Guests
     # values; a different non-blank value is an error rather than silently dropped.
     def merge(group, line, side:, phone:, events:, events_given:, guest_row:)
       @errors << error(line, :conflicting_side, value: side) if side && group.side && side != group.side
-      if phone && group.phone && phone.delete(" -") != group.phone.delete(" -")
+      if phone && group.phone && phone != group.phone
         @errors << error(line, :conflicting_phone, value: phone)
       end
       @errors << error(line, :conflicting_events) if events_given && events.to_set != group.events.to_set
@@ -118,6 +118,17 @@ module Guests
     # Stripped cell text; undoes the leading quote the export adds to formulas.
     def cell(row, name)
       row[name].to_s.strip.sub(/\A'(?=[=+\-@\t\r])/, "")
+    end
+
+    # E.164 for a valid number, nil for a blank cell or an invalid one (which is
+    # reported as a line error).
+    def phone_for(value, line)
+      return if value.blank?
+
+      PhoneNumber.normalize(value) || begin
+        @errors << error(line, :invalid_phone, value: value)
+        nil
+      end
     end
 
     def choice(row, name, allowed, line, key)

@@ -17,8 +17,8 @@ RSpec.describe Guests::CsvExport do
 
     rows = export
     expect(rows[0]).to eq([ "household", "guest", "side", "phone", "age_group", "meal", "events", "RSVP Mehendi", "RSVP Sangeet" ])
-    expect(rows[1]).to eq([ "Sharma", "Raj", "bride", "9876543210", "adult", "veg", "Mehendi", "attending", nil ])
-    expect(rows[2]).to eq([ "Sharma", "Sita", "bride", "9876543210", "child", nil, "Mehendi", "pending", nil ])
+    expect(rows[1]).to eq([ "Sharma", "Raj", "bride", "'+919876543210", "adult", "veg", "Mehendi", "attending", nil ])
+    expect(rows[2]).to eq([ "Sharma", "Sita", "bride", "'+919876543210", "child", nil, "Mehendi", "pending", nil ])
   end
 
   it "follows with a blank row and a meal summary per event from Headcount" do

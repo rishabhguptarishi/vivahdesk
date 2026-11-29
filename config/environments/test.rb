@@ -4,6 +4,10 @@
 # and recreated between test runs. Don't rely on the data there!
 
 Rails.application.configure do
+  # Host and protocol used to build guest links (Household#guest_url).
+  config.x.app_host = ENV.fetch("APP_HOST", "www.example.com")
+  config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "http")
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # While tests run files are not watched, reloading is not necessary.

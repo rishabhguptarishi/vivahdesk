@@ -2,13 +2,17 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy] do
     delete :pending, action: :clear_pending
   end
-  resources :weddings, only: %i[index show new create] do
+  resources :weddings, only: %i[index show new create edit update] do
     scope module: :weddings do
       resource :dashboard, only: :show
       resources :members, only: %i[index update destroy]
       resources :member_invites, only: :create
       resources :households, except: :show do
         post :quick_add, on: :collection
+        member do
+          post :mark_shared, to: "shares#mark_shared"
+          post :regenerate_link, to: "shares#regenerate_link"
+        end
       end
       resources :imports, only: %i[new create] do
         post :preview, on: :collection

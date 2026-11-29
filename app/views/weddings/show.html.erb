@@ -11,6 +11,7 @@
 <p class="mt-2 text-sm text-gray-600"><%= t("weddings.show.role", role: t("weddings.roles.#{Current.membership.role}")) %></p>
 <%= link_to t("weddings.show.dashboard"), wedding_dashboard_path(@wedding), class: "mt-4 block rounded-md bg-gray-900 px-4 py-3 text-center font-semibold text-white" %>
 <%= link_to t("weddings.show.guests"), wedding_households_path(@wedding), class: "mt-4 inline-block underline" %>
+<%= link_to t("weddings.show.settings"), edit_wedding_path(@wedding), class: "mt-4 inline-block underline" %>
 <%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "mt-4 inline-block underline" %>
 <h2 class="mt-6 text-lg font-semibold"><%= t("weddings.show.events") %></h2>
 <% if @wedding.events.empty? %>

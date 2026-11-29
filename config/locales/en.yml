@@ -68,8 +68,21 @@ en:
       submit: "Create wedding"
     create:
       created: "Wedding created."
+    edit:
+      title: "Wedding settings"
+      submit: "Save settings"
+    update:
+      updated: "Wedding settings saved."
+    form:
+      whatsapp_hint: "The message organizers send to each household on WhatsApp. Leave blank to use the default message in the household's language."
+      placeholders:
+        household: "the household's name"
+        wedding: "the wedding's title"
+        link: "the household's personal RSVP link"
     show:
       back: "All weddings"
+      back_to_wedding: "Back to wedding"
+      settings: "Settings"
       rsvp_deadline: "RSVP by %{date}"
       role: "Your role: %{role}"
       dashboard: "Dashboard: headcount and activity"
@@ -200,6 +213,16 @@ en:
         remove_guest: "Remove"
         notes: "Notes"
         submit: "Save household"
+      row:
+        send: "Send on WhatsApp"
+        copy: "Copy link"
+        copied: "Copied"
+        copy_failed: "Copy failed"
+        mark_shared: "Mark as shared"
+        new_link: "New link"
+        confirm_new_link: "Create a new link for %{name}? The old link will stop working."
+        shared: "Shared %{time} ago"
+        not_shared: "Not shared"
       create:
         created: "Household added."
       update:
@@ -211,6 +234,9 @@ en:
           one: "1 household added."
           other: "%{count} households added."
         empty: "Paste at least one name to add households."
+    shares:
+      regenerate_link:
+        regenerated: "%{name} has a new link. The old link no longer works."
     imports:
       new:
         title: "Import guests"
@@ -259,6 +285,8 @@ en:
       create:
         sent: "Invite sent to %{email}."
         invalid: "Please enter a valid email address and role."
+  whatsapp:
+    default_template: "Hi {household}! You are invited to {wedding}. Please let us know if you can come: {link}"
   guests:
     age_groups:
       adult: "Adult"
@@ -292,6 +320,7 @@ en:
         conflicting_side: "This household already has a different side. Use the same side on every row (got \"%{value}\")."
         conflicting_phone: "This household already has a different phone number (got \"%{value}\")."
         conflicting_events: "This row names different events from the household's first row. Use the same events on every row, or leave the cell blank."
+        invalid_phone: "\"%{value}\" is not a valid phone number."
         household_exists: "A household named \"%{name}\" already exists in this wedding."
   events:
     copy_name: "%{name} (copy)"
@@ -325,7 +354,10 @@ en:
         groom_side_label: "Groom's side label"
         rsvp_deadline_on: "RSVP deadline"
         cover_image: "Cover image"
+        whatsapp_template: "WhatsApp message"
     errors:
+      messages:
+        invalid_phone: "is not a valid phone number"
       models:
         event:
           attributes:

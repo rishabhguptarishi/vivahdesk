@@ -1,4 +1,6 @@
 class Guest < ApplicationRecord
+  include NormalizesPhone
+
   AGE_GROUPS = %w[adult child infant].freeze
   MEAL_PREFERENCES = %w[veg non_veg jain no_onion_garlic other].freeze
 

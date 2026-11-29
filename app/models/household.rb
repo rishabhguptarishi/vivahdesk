@@ -1,4 +1,6 @@
 class Household < ApplicationRecord
+  include NormalizesPhone
+
   SIDES = %w[bride groom both].freeze
 
   belongs_to :wedding
@@ -21,6 +23,14 @@ class Household < ApplicationRecord
   validates :token, presence: true, uniqueness: true
 
   scope :kept, -> { where(discarded_at: nil) }
+
+  # The one place the personal guest link is built.
+  def guest_url
+    config = Rails.configuration.x
+    raise "APP_HOST is not set; it is required to build guest links" if config.app_host.blank?
+
+    "#{config.app_protocol}://#{config.app_host}/i/#{token}"
+  end
 
   def open_seats = [ seats_allowed - guests.count, 0 ].max
 

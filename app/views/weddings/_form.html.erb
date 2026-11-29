@@ -1,0 +1,33 @@
+<%= form_with model: wedding, class: "mt-4 space-y-4" do |f| %>
+  <% if wedding.errors.any? %>
+    <ul class="rounded-md bg-red-50 p-3 text-sm text-red-700">
+      <% wedding.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  <% end %>
+  <% field = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+  <div><%= f.label :title, class: "font-medium" %><%= f.text_field :title, required: true, class: field %></div>
+  <div><%= f.label :starts_on, class: "font-medium" %><%= f.date_field :starts_on, required: true, class: field %></div>
+  <div><%= f.label :ends_on, class: "font-medium" %><%= f.date_field :ends_on, required: true, class: field %></div>
+  <div><%= f.label :time_zone, class: "font-medium" %><%= f.select :time_zone, ActiveSupport::TimeZone.all.map { |z| [z.to_s, z.tzinfo.name] }.uniq(&:last), {}, class: field %></div>
+  <div>
+    <%= f.label :default_locale, class: "font-medium" %>
+    <%= f.select :default_locale, I18n.available_locales.map { |l| [t("locales.#{l}"), l.to_s] }, {}, class: field %>
+  </div>
+  <div><%= f.label :bride_side_label, class: "font-medium" %><%= f.text_field :bride_side_label, placeholder: t("weddings.sides.bride"), class: field %></div>
+  <div><%= f.label :groom_side_label, class: "font-medium" %><%= f.text_field :groom_side_label, placeholder: t("weddings.sides.groom"), class: field %></div>
+  <div><%= f.label :rsvp_deadline_on, class: "font-medium" %><%= f.date_field :rsvp_deadline_on, class: field %></div>
+  <div><%= f.label :cover_image, class: "font-medium" %><%= f.file_field :cover_image, accept: "image/*", class: field %></div>
+  <% if wedding.persisted? %>
+    <div>
+      <%= f.label :whatsapp_template, class: "font-medium" %>
+      <%= f.text_area :whatsapp_template, rows: 4, placeholder: t("whatsapp.default_template"), aria_describedby: "whatsapp_template_hint", class: field %>
+      <p id="whatsapp_template_hint" class="mt-1 text-sm text-gray-600"><%= t("weddings.form.whatsapp_hint") %></p>
+      <ul class="mt-1 text-sm text-gray-600">
+        <li><code>{household}</code> &ndash; <%= t("weddings.form.placeholders.household") %></li>
+        <li><code>{wedding}</code> &ndash; <%= t("weddings.form.placeholders.wedding") %></li>
+        <li><code>{link}</code> &ndash; <%= t("weddings.form.placeholders.link") %></li>
+      </ul>
+    </div>
+  <% end %>
+  <%= f.submit submit, class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
+<% end %>

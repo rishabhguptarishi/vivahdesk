@@ -100,3 +100,59 @@ RSpec.describe Guest do
     expect(build(:guest, meal_preference: nil)).to be_valid
   end
 end
+
+RSpec.describe Household, "phone and guest link" do
+  let(:household) { create(:household, phone: "98765 43210") }
+
+  it "normalizes the phone before validation" do
+    expect(household.phone).to eq("+919876543210")
+  end
+
+  it "rejects a present but unparseable phone" do
+    household = build(:household, phone: "12")
+    expect(household).not_to be_valid
+    expect(household.errors[:phone]).to include("is not a valid phone number")
+  end
+
+  it "allows a blank phone" do
+    expect(build(:household, phone: " ")).to be_valid
+    expect(create(:household, phone: " ").phone).to be_nil
+  end
+
+  describe "#guest_url" do
+    around do |example|
+      x = Rails.configuration.x
+      host, protocol = x.app_host, x.app_protocol
+      example.run
+    ensure
+      x.app_host, x.app_protocol = host, protocol
+    end
+
+    it "uses the configured host, protocol and the current token" do
+      Rails.configuration.x.app_host = "rsvp.example.org"
+      Rails.configuration.x.app_protocol = "https"
+      expect(household.guest_url).to eq("https://rsvp.example.org/i/#{household.token}")
+    end
+
+    it "follows a regenerated token" do
+      old = household.token
+      household.regenerate_token!(actor: create(:user))
+      expect(household.guest_url).to end_with("/i/#{household.token}")
+      expect(household.guest_url).not_to include(old)
+    end
+
+    it "raises a clear error when the host is not configured" do
+      Rails.configuration.x.app_host = nil
+      expect { household.guest_url }.to raise_error(/APP_HOST/)
+    end
+  end
+end
+
+RSpec.describe Guest, "phone" do
+  it "normalizes and validates the phone" do
+    expect(create(:guest, phone: "98765 43210").phone).to eq("+919876543210")
+    guest = build(:guest, phone: "12")
+    expect(guest).not_to be_valid
+    expect(guest.errors[:phone]).to include("is not a valid phone number")
+  end
+end

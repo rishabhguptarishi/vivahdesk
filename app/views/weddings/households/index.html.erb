@@ -36,16 +36,7 @@
 <% else %>
   <ul class="mt-4 space-y-2">
     <% @households.each do |household| %>
-      <li class="rounded-md border border-gray-200 p-4" data-household="<%= household.name %>">
-        <span class="font-semibold"><%= household.name %></span>
-        <span class="block text-sm text-gray-600"><%= Current.wedding.side_label(household.side) %> &middot; <%= t(".guest_count", count: household.guests.size) %> &middot; <%= t(".event_count", count: household.event_invitations.size) %><% if household.phone.present? %> &middot; <%= household.phone %><% end %></span>
-        <span class="block text-sm text-gray-500"><%= household.guests.map(&:name).join(", ") %></span>
-        <div class="mt-2 flex flex-wrap gap-2">
-          <%= link_to t(".edit"), edit_wedding_household_path(Current.wedding, household), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
-          <%= button_to t(".delete"), wedding_household_path(Current.wedding, household), method: :delete,
-                form: { data: { turbo_confirm: t(".confirm_delete", name: household.name) } }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
-        </div>
-      </li>
+      <%= render "weddings/households/row", household: household %>
     <% end %>
   </ul>
 <% end %>

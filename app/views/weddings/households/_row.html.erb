@@ -1,0 +1,25 @@
+<% wedding = household.wedding %>
+<li id="<%= dom_id(household) %>" class="rounded-md border border-gray-200 p-4" data-household="<%= household.name %>">
+  <span class="font-semibold"><%= household.name %></span>
+  <span class="block text-sm text-gray-600"><%= wedding.side_label(household.side) %> &middot; <%= t("weddings.households.index.guest_count", count: household.guests.size) %> &middot; <%= t("weddings.households.index.event_count", count: household.event_invitations.size) %><% if household.phone.present? %> &middot; <%= household.phone %><% end %></span>
+  <span class="block text-sm text-gray-500"><%= household.guests.map(&:name).join(", ") %></span>
+  <span class="block text-sm text-gray-600"><%= household.link_shared_at ? t("weddings.households.row.shared", time: time_ago_in_words(household.link_shared_at)) : t("weddings.households.row.not_shared") %></span>
+  <div class="mt-2 flex flex-wrap gap-2" data-controller="share"
+       data-share-mark-url-value="<%= mark_shared_wedding_household_path(wedding, household) %>"
+       data-share-whatsapp-url-value="<%= WhatsappLink.build(household: household) %>"
+       data-share-link-value="<%= household.guest_url %>"
+       data-share-copied-value="<%= t("weddings.households.row.copied") %>"
+       data-share-copy-failed-value="<%= t("weddings.households.row.copy_failed") %>">
+    <button type="button" data-action="share#send" class="rounded-md bg-green-700 px-3 py-1 text-sm text-white"><%= t("weddings.households.row.send") %></button>
+    <button type="button" data-action="share#copy" data-share-target="copy" class="rounded-md border border-gray-300 px-3 py-1 text-sm"><%= t("weddings.households.row.copy") %></button>
+    <span class="sr-only" role="status" data-share-target="status"></span>
+    <%= button_to t("weddings.households.row.mark_shared"), mark_shared_wedding_household_path(wedding, household),
+          class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+    <%= button_to t("weddings.households.row.new_link"), regenerate_link_wedding_household_path(wedding, household),
+          form: { data: { turbo_confirm: t("weddings.households.row.confirm_new_link", name: household.name) } },
+          class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+    <%= link_to t("weddings.households.index.edit"), edit_wedding_household_path(wedding, household), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+    <%= button_to t("weddings.households.index.delete"), wedding_household_path(wedding, household), method: :delete,
+          form: { data: { turbo_confirm: t("weddings.households.index.confirm_delete", name: household.name) } }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+  </div>
+</li>
