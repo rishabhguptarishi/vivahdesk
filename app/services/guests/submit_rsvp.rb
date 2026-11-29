@@ -26,13 +26,17 @@ module Guests
       return Result.new(ok: false, errors: [], closed: true) if closed?
 
       errors = []
+      @invalid = []
       Household.transaction do
         @household.lock!
         load_context
         errors.concat(add_new_guests)
         Rsvps::Sync.call(@household)
         apply_answers
+        raise ActiveRecord::Rollback if @invalid.any?
       end
+      return Result.new(ok: false, errors: @invalid.uniq, closed: false) if @invalid.any?
+
       Result.new(ok: true, errors:, closed: false)
     end
 
@@ -65,6 +69,8 @@ module Guests
             next
           end
           guest = create_guest(attrs)
+          next if guest.nil?
+
           seats -= 1
         end
         merge_answers(guest, attrs)
@@ -74,7 +80,9 @@ module Guests
 
     def create_guest(attrs)
       age = Guest::AGE_GROUPS.include?(attrs["age_group"]) ? attrs["age_group"] : "adult"
-      guest = @household.guests.create!(name: attrs["name"].to_s.strip, age_group: age)
+      guest = @household.guests.build(name: attrs["name"].to_s.strip, age_group: age)
+      return invalid(guest) unless guest.save
+
       @guests[guest.id.to_s] = guest
       @by_name[name_key(guest.name)] = guest
     end
@@ -103,7 +111,7 @@ module Guests
         changes[:meal_preference] = meal.presence if meal.blank? || Guest::MEAL_PREFERENCES.include?(meal)
       end
       changes[:dietary_notes] = answer["dietary_notes"].to_s.strip.presence if answer.key?("dietary_notes")
-      guest.update!(changes) if changes.any?
+      invalid(guest) if changes.any? && !guest.update(changes)
     end
 
     def record_statuses(guest, statuses)
@@ -115,6 +123,12 @@ module Guests
       rescue Rsvps::NotInvited
         next
       end
+    end
+
+    # Collects a guest's validation errors; the whole submission rolls back.
+    def invalid(guest)
+      @invalid.concat(guest.errors.full_messages)
+      nil
     end
 
     def name_key(name) = name.to_s.strip.downcase.presence

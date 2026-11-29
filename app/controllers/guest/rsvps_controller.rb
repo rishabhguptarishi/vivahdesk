@@ -1,6 +1,7 @@
 class Guest::RsvpsController < ApplicationController
   allow_unauthenticated_access
   prepend_before_action :load_household
+  prepend_before_action :set_private_headers
   layout "guest"
 
   def show
@@ -12,15 +13,32 @@ class Guest::RsvpsController < ApplicationController
     result = Guests::SubmitRsvp.call(household: @household, answers: answers_param, new_guests: new_guests_param)
     return render_page(status: :forbidden) if result.closed?
 
+    unless result.ok?
+      flash.now[:alert] = result.errors.to_sentence
+      return render_page(status: :unprocessable_content)
+    end
+
     flash[:alert] = result.errors.to_sentence if result.errors.any?
     redirect_to guest_rsvp_path(token: @household.token, done: 1), status: :see_other
   end
 
   private
 
+  # Search engines and referrers must never see a household link.
+  def set_private_headers
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Referrer-Policy"] = "no-referrer"
+  end
+
+  # Unknown, regenerated, discarded and deleted-wedding links all render the
+  # same page. It runs before set_locale, so it picks the locale itself.
   def load_household
     @household = Household.kept.joins(:wedding).merge(Wedding.kept).find_by(token: params[:token])
-    render "guest/rsvps/not_found", status: :not_found, layout: "guest" if @household.nil?
+    return if @household
+
+    I18n.with_locale(requested_locale || I18n.default_locale) do
+      render "guest/rsvps/invalid", status: :not_found, layout: "guest"
+    end
   end
 
   # Household locale unless the link asks for another one.

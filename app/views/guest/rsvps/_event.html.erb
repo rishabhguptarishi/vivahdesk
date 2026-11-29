@@ -4,8 +4,8 @@
   <% if event.venue_name.present? || event.address.present? %>
     <p class="text-sm text-gray-700"><%= [ event.venue_name, event.address ].compact_blank.join(", ") %></p>
   <% end %>
-  <% if event.map_url.present? %>
-    <p class="text-sm"><a href="<%= event.map_url %>" rel="noopener noreferrer" target="_blank" class="text-blue-700 underline"><%= t("guest.rsvps.map") %></a></p>
+  <% if (map_url = safe_map_url(event)) %>
+    <p class="text-sm"><a href="<%= map_url %>" rel="noopener noreferrer" target="_blank" class="text-blue-700 underline"><%= t("guest.rsvps.map") %></a></p>
   <% end %>
   <% if event.dress_code.present? %>
     <p class="text-sm text-gray-700"><%= t("guest.rsvps.dress_code", value: event.dress_code) %></p>

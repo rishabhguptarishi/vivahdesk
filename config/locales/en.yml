@@ -293,9 +293,12 @@ en:
       map: "Open map"
       dress_code: "Dress code: %{value}"
       meal: "Meal preference"
-      not_found:
+      invalid:
         title: "Link not found"
         body: "This link is not valid. Please check it, or contact the hosts."
+      privacy:
+        title: "What we keep"
+        body: "This page stores the names and phone numbers of your household, your answers and your meal preferences. Only the wedding's organizers can see them, and they can delete them at any time."
       summary:
         title: "Thank you, your answers are saved."
       show:
@@ -311,6 +314,9 @@ en:
         age_group: "Age group"
         save: "Save my answers"
         closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."
+    rate_limited:
+      title: "Too many requests"
+      body: "Please wait a minute and try again."
   guests:
     submit:
       seat_limit:

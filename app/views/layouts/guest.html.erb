@@ -3,7 +3,16 @@
   <head>
     <title><%= content_for(:title) || t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="robots" content="noindex">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="no-referrer">
+    <% if @wedding %>
+      <meta property="og:type" content="website">
+      <meta property="og:title" content="<%= @wedding.title %>">
+      <meta property="og:description" content="<%= wedding_date_range(@wedding) %>">
+      <% if @wedding.cover_image.attached? %>
+        <meta property="og:image" content="<%= absolute_cover_image_url(@wedding) %>">
+      <% end %>
+    <% end %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <link rel="icon" href="/icon.png" type="image/png">
