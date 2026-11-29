@@ -1,0 +1,20 @@
+<%# locals: (result:) %>
+<dl class="mt-3 grid grid-cols-2 gap-3">
+  <div class="col-span-2 rounded-md bg-gray-900 p-3 text-white">
+    <dt class="text-sm"><%= t("weddings.dashboards.show.attending") %></dt>
+    <dd class="text-3xl font-bold"><%= result.attending %></dd>
+    <dd class="text-xs text-gray-300"><%= t("weddings.dashboards.show.attending_hint") %></dd>
+  </div>
+  <% %i[adults children infants pending declined open_seats].each do |field| %>
+    <div class="rounded-md border border-gray-200 p-3">
+      <dt class="text-sm text-gray-600"><%= t("weddings.dashboards.show.#{field}") %></dt>
+      <dd class="text-xl font-semibold"><%= result.public_send(field) %></dd>
+    </div>
+  <% end %>
+</dl>
+<p class="mt-3 text-sm text-gray-700"><span class="font-medium"><%= t("weddings.dashboards.show.households") %>:</span>
+  <%= t("weddings.dashboards.show.households_summary", invited: result.households_invited, responded: result.households_responded, partial: result.households_partial) %></p>
+<p class="mt-2 text-sm text-gray-700"><span class="font-medium"><%= t("weddings.dashboards.show.by_side") %>:</span>
+  <%= result.by_side.map { |side, n| "#{t("weddings.sides.#{side}")} #{n}" }.join(", ") %></p>
+<p class="mt-2 text-sm text-gray-700"><span class="font-medium"><%= t("weddings.dashboards.show.meals") %>:</span>
+  <%= result.meals.map { |meal, n| "#{t("weddings.dashboards.show.meal_names.#{meal}")} #{n}" }.join(", ") %></p>

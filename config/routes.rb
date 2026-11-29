@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   end
   resources :weddings, only: %i[index show new create] do
     scope module: :weddings do
+      resource :dashboard, only: :show
       resources :members, only: %i[index update destroy]
       resources :member_invites, only: :create
       resources :events, except: :show do

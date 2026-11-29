@@ -1,0 +1,47 @@
+<%= link_to t("weddings.dashboards.show.back"), wedding_path(@wedding), class: "text-sm text-gray-600 underline" %>
+<h1 class="mt-4 text-2xl font-bold"><%= @wedding.title %></h1>
+<% if @days_until %>
+  <p class="mt-1 text-lg text-gray-700"><%= t("weddings.dashboards.show.countdown", count: @days_until) %></p>
+<% end %>
+
+<section class="mt-6">
+  <h2 class="text-lg font-semibold"><%= t("weddings.dashboards.show.overall") %></h2>
+  <p class="text-sm text-gray-600"><%= t("weddings.dashboards.show.overall_hint") %></p>
+  <%= render "headcount", result: @overall %>
+</section>
+
+<% if @events.empty? %>
+  <p class="mt-6 text-gray-600"><%= t("weddings.dashboards.show.no_events") %></p>
+<% end %>
+<% @event_results.each do |event, result| %>
+  <section class="mt-8">
+    <h2 class="text-lg font-semibold"><%= event.name %></h2>
+    <p class="text-sm text-gray-600"><%= l(event.starts_at.in_time_zone(@wedding.time_zone), format: :short) %></p>
+    <%= render "headcount", result: result %>
+  </section>
+<% end %>
+
+<section class="mt-8">
+  <h2 class="text-lg font-semibold"><%= t("weddings.dashboards.show.recent") %></h2>
+  <% if @changes.empty? %>
+    <p class="mt-2 text-gray-600"><%= t("weddings.dashboards.show.no_activity") %></p>
+  <% else %>
+    <ul class="mt-2 divide-y divide-gray-200">
+      <% @changes.each do |change| %>
+        <% status = ->(value) { value ? t("weddings.dashboards.show.statuses.#{value}", default: value) : t("weddings.dashboards.show.none") } %>
+        <li class="py-2 text-sm">
+          <p class="font-medium"><%= change.actor_label %> &middot; <%= change.household.name %></p>
+          <p>
+            <% if change.rsvp %>
+              <%= change.rsvp.guest.name %> &middot; <%= change.rsvp.event.name %>:
+              <%= t("weddings.dashboards.show.change", old: status.call(change.old_value), new: status.call(change.new_value)) %>
+            <% else %>
+              <%= t("weddings.dashboards.show.kinds.#{change.kind}", default: change.kind) %>
+            <% end %>
+          </p>
+          <p class="text-xs text-gray-600"><%= l(change.created_at.in_time_zone(@wedding.time_zone), format: :short) %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
