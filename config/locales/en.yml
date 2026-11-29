@@ -135,12 +135,6 @@ en:
         arrivals_link: "Arrivals and departures"
         recent: "Recent activity"
         no_activity: "No activity yet."
-        change: "%{old} to %{new}"
-        none: "none"
-        statuses:
-          pending: "Pending"
-          attending: "Attending"
-          declined: "Declined"
         kinds:
           rsvp: "RSVP answer changed"
           token_regenerated: "Household link renewed"
@@ -262,9 +256,7 @@ en:
         title: "Change history"
         empty: "No changes yet."
         link_regenerated: "Link regenerated"
-        change: "%{guest}, %{event}: %{old} to %{new}"
-        removed_guest: "a removed guest"
-        removed_event: "a removed event"
+        legacy_answer: "Earlier answer for an event: %{old} to %{new}"
         response: "Answer changed: %{old} to %{new}"
         member_added: "Added %{name} to the family"
         member_removed: "Removed %{name} from the family"
@@ -283,6 +275,7 @@ en:
           one: "1 household added."
           other: "%{count} households added."
         empty: "Paste at least one name to add households."
+        invalid: "Nothing was added. \"%{line}\" could not be saved: %{reason}"
     rsvp_entries:
       edit:
         title: "Record answers for %{name}"
@@ -428,21 +421,10 @@ en:
       title: "Too many requests"
       body: "Please wait a minute and try again."
   guests:
-    submit:
-      seat_limit:
-        one: "Your household has a seat limit, so 1 person could not be added. Please contact the hosts if you need more seats."
-        other: "Your household has a seat limit, so %{count} people could not be added. Please contact the hosts if you need more seats."
     age_groups:
       adult: "Adult"
       child: "Child"
       infant: "Infant"
-    meals:
-      veg: "Vegetarian"
-      non_veg: "Non-vegetarian"
-      jain: "Jain"
-      no_onion_garlic: "No onion or garlic"
-      other: "Other"
-      unspecified: "Not specified"
     statuses:
       pending: "Pending"
       attending: "Attending"

@@ -10,15 +10,14 @@ RSpec.describe PurgeWeddingJob do
     create(:membership, user:, wedding:)
     MemberInvite.create!(wedding:, invited_by: user, email: "x@example.com", role: "organizer",
                          token_digest: SecureRandom.hex(8), expires_at: 1.day.from_now)
-    event = create(:event, wedding:)
+    create(:event, wedding:)
     create(:event, wedding:)
     household = create(:household, wedding:)
     guest = create(:guest, household:)
-    create(:event_invitation, household:, event:)
     create(:travel_plan, household:)
     create(:travel_plan, household:, guest:)
-    Rsvps::Record.call(guest:, event:, status: "attending", source: "organizer", actor: user)
     RsvpChange.create!(wedding:, household:, kind: "token_regenerated", actor_label: "x")
+    RsvpChange.create!(wedding:, household:, kind: "response", actor_label: "x", old_value: "pending", new_value: "attending")
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "c.png", content_type: "image/png")
     WeddingExport.create!(wedding:, requested_by: user).tap do |export|
       export.archive.attach(io: StringIO.new("zip"), filename: "a.zip", content_type: "application/zip")
@@ -32,8 +31,6 @@ RSpec.describe PurgeWeddingJob do
       events: Event.where(wedding_id: wedding.id).count,
       households: Household.where(wedding_id: wedding.id).count,
       guests: Guest.joins(:household).where(households: { wedding_id: wedding.id }).count,
-      invitations: EventInvitation.joins(:household).where(households: { wedding_id: wedding.id }).count,
-      rsvps: Rsvp.joins(:event).where(events: { wedding_id: wedding.id }).count,
       travel_plans: TravelPlan.joins(:household).where(households: { wedding_id: wedding.id }).count,
       changes: RsvpChange.where(wedding_id: wedding.id).count,
       exports: WeddingExport.where(wedding_id: wedding.id).count,

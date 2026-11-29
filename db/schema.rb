@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,16 +42,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "event_invitations", force: :cascade do |t|
-    t.bigint "household_id", null: false
-    t.bigint "event_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["event_id"], name: "index_event_invitations_on_event_id"
-    t.index ["household_id", "event_id"], name: "index_event_invitations_on_household_id_and_event_id", unique: true
-    t.index ["household_id"], name: "index_event_invitations_on_household_id"
-  end
-
   create_table "events", force: :cascade do |t|
     t.bigint "wedding_id", null: false
     t.string "name", null: false
@@ -76,8 +66,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
     t.bigint "household_id", null: false
     t.string "name", null: false
     t.string "age_group", default: "adult", null: false
-    t.string "meal_preference"
-    t.text "dietary_notes"
     t.string "phone"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -95,7 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
     t.string "side", default: "both", null: false
     t.string "phone"
     t.text "notes"
-    t.integer "seats_allowed", default: 1, null: false
     t.string "locale", null: false
     t.string "token", null: false
     t.datetime "link_shared_at"
@@ -153,7 +140,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
   create_table "rsvp_changes", force: :cascade do |t|
     t.bigint "wedding_id", null: false
     t.bigint "household_id", null: false
-    t.bigint "rsvp_id"
     t.string "kind", null: false
     t.string "actor_label", null: false
     t.string "old_value"
@@ -161,22 +147,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["household_id"], name: "index_rsvp_changes_on_household_id"
-    t.index ["rsvp_id"], name: "index_rsvp_changes_on_rsvp_id"
     t.index ["wedding_id"], name: "index_rsvp_changes_on_wedding_id"
-  end
-
-  create_table "rsvps", force: :cascade do |t|
-    t.bigint "guest_id", null: false
-    t.bigint "event_id", null: false
-    t.string "status", default: "pending", null: false
-    t.string "source"
-    t.datetime "responded_at"
-    t.string "last_changed_by"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["event_id"], name: "index_rsvps_on_event_id"
-    t.index ["guest_id", "event_id"], name: "index_rsvps_on_guest_id_and_event_id", unique: true
-    t.index ["guest_id"], name: "index_rsvps_on_guest_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -247,8 +218,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "event_invitations", "events"
-  add_foreign_key "event_invitations", "households"
   add_foreign_key "events", "weddings"
   add_foreign_key "guests", "households"
   add_foreign_key "households", "weddings"
@@ -257,10 +226,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
   add_foreign_key "rsvp_changes", "households"
-  add_foreign_key "rsvp_changes", "rsvps", on_delete: :nullify
   add_foreign_key "rsvp_changes", "weddings"
-  add_foreign_key "rsvps", "events"
-  add_foreign_key "rsvps", "guests"
   add_foreign_key "sessions", "users"
   add_foreign_key "travel_plans", "guests"
   add_foreign_key "travel_plans", "households"

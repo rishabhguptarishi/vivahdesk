@@ -22,7 +22,7 @@ module Weddings
         add(zip, "events.csv", csv(*events))
         add(zip, "households.csv", csv(*households))
         add(zip, "guests.csv", csv(*guests))
-        add(zip, "rsvps.csv", csv(*rsvps))
+        add(zip, "travel_plans.csv", csv(*travel_plans))
         add(zip, "rsvp_changes.csv", csv(*rsvp_changes))
         add(zip, "wedding.json", JSON.pretty_generate(wedding_json))
         add(zip, "cover#{File.extname(@wedding.cover_image.filename.to_s)}", @wedding.cover_image.download) if @wedding.cover_image.attached?
@@ -50,36 +50,30 @@ module Weddings
     end
 
     def households
-      cols = %w[id name side phone notes seats_allowed locale link_shared_at discarded_at]
-      names = Event.where(wedding_id: @wedding.id).pluck(:id, :name).to_h
-      invited = EventInvitation.joins(:household).where(households: { wedding_id: @wedding.id })
-                               .order(:event_id).pluck(:household_id, :event_id).group_by(&:first)
-      rows = Household.where(wedding_id: @wedding.id).order(:id).map do |h|
-        cols.map { |c| h[c] } + [ (invited[h.id] || []).map { |_, event_id| names[event_id] }.join(";") ]
-      end
-      [ cols + [ "events" ], rows ]
+      cols = %w[id name side phone notes response responded_at dietary_note whatsapp_reminders locale link_shared_at discarded_at]
+      [ cols, Household.where(wedding_id: @wedding.id).order(:id).map { |h| cols.map { |c| h[c] } } ]
     end
 
     def guests
-      cols = %w[id household_id household_name name age_group meal_preference dietary_notes phone]
+      cols = %w[id household_id household_name name age_group relation main_contact added_by_guest reviewed_at phone]
       scope = Guest.joins(:household).where(households: { wedding_id: @wedding.id }).includes(:household)
       rows = scope.order(:id).map do |g|
-        [ g.id, g.household_id, g.household.name, g.name, g.age_group, g.meal_preference, g.dietary_notes, g.phone ]
+        [ g.id, g.household_id, g.household.name, g.name, g.age_group, g.relation, g.main_contact, g.added_by_guest,
+          g.reviewed_at, g.phone ]
       end
       [ cols, rows ]
     end
 
-    def rsvps
-      cols = %w[guest_id guest_name event_id event_name status source responded_at last_changed_by]
-      scope = Rsvp.joins(:event).where(events: { wedding_id: @wedding.id }).includes(:guest, :event)
-      rows = scope.order(:id).map do |r|
-        [ r.guest_id, r.guest.name, r.event_id, r.event.name, r.status, r.source, r.responded_at, r.last_changed_by ]
-      end
-      [ cols, rows ]
+    # One row per plan; a blank guest_id is the family plan.
+    def travel_plans
+      cols = %w[household_id guest_id arrival_on arrival_time departure_on departure_time transport_mode
+                transport_number station needs_parking]
+      scope = TravelPlan.joins(:household).where(households: { wedding_id: @wedding.id })
+      [ cols, scope.order(:id).map { |plan| cols.map { |c| plan[c] } } ]
     end
 
     def rsvp_changes
-      cols = %w[id household_id rsvp_id kind actor_label old_value new_value created_at]
+      cols = %w[id household_id kind actor_label old_value new_value created_at]
       rows = RsvpChange.where(wedding_id: @wedding.id).order(:id).map { |c| cols.map { |name| c[name] } }
       [ cols, rows ]
     end

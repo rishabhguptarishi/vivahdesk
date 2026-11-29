@@ -22,9 +22,7 @@
           <% when "travel_changed" %>
             <span><%= t("weddings.households.history.travel_changed") %></span>
           <% else %>
-            <span><%= t("weddings.households.history.change",
-                        guest: change.rsvp&.guest&.name || t("weddings.households.history.removed_guest"),
-                        event: change.rsvp&.event&.name || t("weddings.households.history.removed_event"),
+            <span><%= t("weddings.households.history.legacy_answer",
                         old: t("guests.statuses.#{change.old_value}", default: change.old_value.to_s),
                         new: t("guests.statuses.#{change.new_value}", default: change.new_value.to_s)) %></span>
           <% end %>

@@ -111,12 +111,6 @@ hi:
         arrivals_link: "आगमन और प्रस्थान"
         recent: "हाल की गतिविधि"
         no_activity: "अभी कोई गतिविधि नहीं है।"
-        change: "%{old} से %{new}"
-        none: "कोई नहीं"
-        statuses:
-          pending: "उत्तर बाकी"
-          attending: "आएँगे"
-          declined: "नहीं आ पाएँगे"
         kinds:
           rsvp: "RSVP उत्तर बदला गया"
           token_regenerated: "परिवार का लिंक नया बनाया गया"
@@ -238,9 +232,7 @@ hi:
         title: "बदलावों का इतिहास"
         empty: "अभी कोई बदलाव नहीं हुआ है।"
         link_regenerated: "लिंक नया बनाया गया"
-        change: "%{guest}, %{event}: %{old} से %{new}"
-        removed_guest: "हटाए गए अतिथि"
-        removed_event: "हटाया गया कार्यक्रम"
+        legacy_answer: "किसी कार्यक्रम का पुराना उत्तर: %{old} से %{new}"
         response: "उत्तर बदला: %{old} से %{new}"
         member_added: "परिवार में %{name} जोड़े गए"
         member_removed: "परिवार से %{name} हटाए गए"
@@ -259,6 +251,7 @@ hi:
           one: "%{count} परिवार जोड़ा गया।"
           other: "%{count} परिवार जोड़े गए।"
         empty: "परिवार जोड़ने के लिए कम से कम एक नाम चिपकाएँ।"
+        invalid: "कुछ भी नहीं जोड़ा गया। \"%{line}\" सहेजा नहीं जा सका: %{reason}"
     rsvp_entries:
       edit:
         title: "%{name} के उत्तर दर्ज करें"
@@ -404,21 +397,10 @@ hi:
       title: "बहुत ज़्यादा अनुरोध"
       body: "कृपया एक मिनट रुककर दोबारा कोशिश करें।"
   guests:
-    submit:
-      seat_limit:
-        one: "आपके परिवार के लिए सीटों की सीमा तय है, इसलिए %{count} व्यक्ति को जोड़ा नहीं जा सका। और सीटें चाहिए हों तो कृपया मेज़बानों से संपर्क करें।"
-        other: "आपके परिवार के लिए सीटों की सीमा तय है, इसलिए %{count} व्यक्तियों को जोड़ा नहीं जा सका। और सीटें चाहिए हों तो कृपया मेज़बानों से संपर्क करें।"
     age_groups:
       adult: "वयस्क"
       child: "बच्चा"
       infant: "शिशु"
-    meals:
-      veg: "शाकाहारी"
-      non_veg: "मांसाहारी"
-      jain: "जैन"
-      no_onion_garlic: "बिना प्याज़-लहसुन"
-      other: "अन्य"
-      unspecified: "बताया नहीं गया"
     statuses:
       pending: "उत्तर बाकी"
       attending: "आएँगे"

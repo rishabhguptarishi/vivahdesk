@@ -42,6 +42,8 @@ class Weddings::HouseholdsController < ApplicationController
     else
       redirect_to wedding_households_path(Current.wedding), notice: t(".added", count: count)
     end
+  rescue Guests::QuickAdd::InvalidLine => e
+    redirect_to wedding_households_path(Current.wedding), alert: t(".invalid", line: e.line, reason: e.reason)
   end
 
   # The organizer has looked at the members the family added.
@@ -56,9 +58,15 @@ class Weddings::HouseholdsController < ApplicationController
     @household = Current.wedding.households.kept.find(params[:id])
   end
 
+  # Rails accepts members as an indexed hash or as an array of hashes; both are
+  # turned into the indexed form (keys "0", "1", ...) the rest of the controller
+  # relies on, so a crafted array cannot reach code that expects a hash.
   def household_params
-    params.expect(household: [ :name, :side, :phone, :notes, :locale,
-                               { guests_attributes: [ %i[id name age_group relation phone _destroy] ] } ])
+    attrs = params.expect(household: [ :name, :side, :phone, :notes, :locale,
+                                      { guests_attributes: [ %i[id name age_group relation phone _destroy] ] } ]).to_h
+    members = attrs[:guests_attributes]
+    attrs[:guests_attributes] = members.each_with_index.to_h { |row, index| [ index.to_s, row ] } if members.is_a?(Array)
+    attrs
   end
 
   # Saves the household and its members, then moves the main-contact flag to

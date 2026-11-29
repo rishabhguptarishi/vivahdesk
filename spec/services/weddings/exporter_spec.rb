@@ -8,8 +8,9 @@ RSpec.describe Weddings::Exporter do
   let!(:guest) { create(:guest, household:, name: "राज शर्मा") }
 
   before do
-    create(:event_invitation, household:, event:)
-    Rsvps::Record.call(guest:, event:, status: "attending", source: "organizer", actor: create(:user))
+    event
+    household.update!(response: "attending", dietary_note: "=nuts")
+    create(:travel_plan, household:, guest:, station: "=cmd|calc")
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "cover.png", content_type: "image/png")
   end
 
@@ -21,8 +22,24 @@ RSpec.describe Weddings::Exporter do
   end
 
   it "returns a zip with every data file and the cover image" do
-    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "rsvps.csv",
+    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "travel_plans.csv",
                                             "rsvp_changes.csv", "wedding.json", "cover.png")
+  end
+
+  it "has no per-event rsvps file" do
+    expect(entries.keys).not_to include("rsvps.csv")
+  end
+
+  it "exports the family response, members and travel plans" do
+    houses = CSV.parse(entries["households.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(houses.headers).to include("response", "responded_at", "dietary_note", "whatsapp_reminders")
+    expect(houses.headers).not_to include("seats_allowed", "events")
+    expect(houses.first.to_h).to include("response" => "attending", "dietary_note" => "'=nuts")
+    members = CSV.parse(entries["guests.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(members.headers).to include("relation", "main_contact", "added_by_guest", "reviewed_at")
+    expect(members.headers).not_to include("meal_preference", "dietary_notes")
+    plans = CSV.parse(entries["travel_plans.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(plans.first.to_h).to include("household_id" => household.id.to_s, "guest_id" => guest.id.to_s)
   end
 
   it "keeps Hindi names intact" do
@@ -33,7 +50,7 @@ RSpec.describe Weddings::Exporter do
 
   it "guards formula cells" do
     expect(entries["events.csv"]).to include("'=cmd|calc")
-    expect(entries["rsvps.csv"]).to include("'=cmd|calc")
+    expect(entries["travel_plans.csv"]).to include("'=cmd|calc")
   end
 
   it "describes the wedding as JSON without guest link tokens" do
@@ -44,7 +61,7 @@ RSpec.describe Weddings::Exporter do
 
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
-    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "rsvps.csv",
+    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "travel_plans.csv",
                                             "rsvp_changes.csv", "wedding.json", "cover.csv")
     expect(entries["guests.csv"]).to include("राज शर्मा")
   end

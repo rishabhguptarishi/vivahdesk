@@ -267,10 +267,45 @@ RSpec.describe "Guest list", type: :request do
       expect(Household.pluck(:response).uniq).to eq([ "pending" ])
     end
 
+    it "rolls back and names the line when a name is too long" do
+      long = "x" * 101
+      expect {
+        post quick_add_wedding_households_path(wedding), params: { text: "Sharma family\nRaj\n\nVerma\n#{long}", side: "bride" }
+      }.not_to change { [ Household.count, Guest.count ] }
+      expect(response).to redirect_to(wedding_households_path(wedding))
+      expect(flash[:alert]).to include(long)
+    end
+
     it "warns on empty text" do
       post quick_add_wedding_households_path(wedding), params: { text: "  ", side: "bride" }
       expect(response).to redirect_to(wedding_households_path(wedding))
       expect(flash[:alert]).to be_present
+    end
+  end
+
+  describe "crafted member parameters" do
+    before { sign_in(user) }
+
+    it "treats an array of members like the indexed form" do
+      expect {
+        post wedding_households_path(wedding), params: { household: { name: "Array family", side: "bride",
+          guests_attributes: [ { name: "Raj", relation: "Father" }, { name: "Sita" } ] }, main_contact: "1" }
+      }.to change(Household, :count).by(1).and change(Guest, :count).by(2)
+      expect(Household.last.main_contact.name).to eq("Sita")
+    end
+
+    it "does not fail on an array of plain values" do
+      post wedding_households_path(wedding), params: { household: { name: "Odd family", guests_attributes: [ "" ] } }
+      expect(response.status).to be < 500
+    end
+
+    it "keeps the main contact when an array update tries to remove them" do
+      household = create(:household, wedding:)
+      main = create(:guest, household:)
+      patch wedding_household_path(wedding, household),
+            params: { household: { guests_attributes: [ { id: main.id, _destroy: "1" } ] } }
+      expect(response.status).to be < 500
+      expect(Guest.where(id: main.id)).to exist
     end
   end
 

@@ -8,7 +8,6 @@
 # Three grouped queries run regardless of how many households there are.
 class Headcount
   SIDES = %i[bride groom both].freeze
-  MEALS = %i[veg non_veg jain no_onion_garlic other unspecified].freeze
 
   Result = Data.define(:households_attending, :households_declined, :households_pending,
                        :people, :adults, :children, :infants, :by_side, :new_members)

@@ -8,7 +8,7 @@ class Weddings::DashboardsController < ApplicationController
     @headcount = Headcount.new(@wedding).call
     @arrivals_per_day = arrivals_per_day
     @days_until = days_until_start
-    @changes = RsvpChange.where(wedding: @wedding).includes(:household, rsvp: %i[guest event])
+    @changes = RsvpChange.where(wedding: @wedding).includes(:household)
                          .order(created_at: :desc, id: :desc).limit(10)
   end
 

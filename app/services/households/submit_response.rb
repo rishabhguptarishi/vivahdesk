@@ -6,9 +6,9 @@ module Households
   # and whether the deadline applies.
   #
   # Everything runs in one transaction behind a lock on the household, so two
-  # relatives submitting at once cannot add the same person twice. Members and
-  # travel are never deleted when the family answers "not coming"; edits to and
-  # removals of existing members still apply then, new people and travel do not.
+  # relatives submitting at once cannot add the same person twice. Nothing is
+  # deleted automatically when declining; explicit removals follow the usual
+  # rules. Edits to existing members still apply then, new people and travel do not.
   class SubmitResponse
     ANSWERS = %w[attending declined].freeze
     TRAVEL_FIELDS = %w[arrival_on arrival_time departure_on departure_time transport_mode transport_number station needs_parking].freeze
@@ -25,7 +25,7 @@ module Households
       @household = household
       @params = params.to_h.deep_stringify_keys
       @source = source.to_sym
-      @label = Rsvps::Record.actor_label(actor)
+      @label = RsvpChange.actor_label(actor)
       @enforce_deadline = enforce_deadline
     end
 

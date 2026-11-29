@@ -44,27 +44,17 @@ RSpec.describe Household do
     expect(create(:household, wedding:).locale).to eq("hi")
   end
 
-  it "requires a name, a valid side and at least one seat" do
+  it "requires a name and a valid side" do
     expect(build(:household, name: "")).not_to be_valid
     expect(build(:household, side: "x")).not_to be_valid
-    expect(build(:household, seats_allowed: 0)).not_to be_valid
   end
 
-  it "computes open seats, never below zero" do
-    household = create(:household, seats_allowed: 5)
-    create_list(:guest, 3, household:)
-    expect(household.open_seats).to eq(2)
-    household.update!(seats_allowed: 1)
-    expect(household.open_seats).to eq(0)
-  end
-
-  it "lets a wedding with events, guests and rsvps be destroyed" do
+  it "lets a wedding with events, guests and travel plans be destroyed" do
     household = create(:household)
-    event = create(:event, wedding: household.wedding)
-    create(:event_invitation, household:, event:)
-    create(:guest, household:)
+    create(:event, wedding: household.wedding)
+    create(:travel_plan, household:, guest: create(:guest, household:))
     expect { household.wedding.destroy! }.not_to raise_error
-    expect([ described_class, Guest, EventInvitation, Rsvp ].map(&:count)).to eq([ 0, 0, 0, 0 ])
+    expect([ described_class, Guest, TravelPlan ].map(&:count)).to eq([ 0, 0, 0 ])
   end
 
   it "has a kept scope" do
@@ -73,40 +63,10 @@ RSpec.describe Household do
     expect(described_class.kept).to contain_exactly(kept)
   end
 
-  it "destroys guests, invitations and rsvps with it" do
+  it "destroys guests and travel plans with it" do
     household = create(:household)
-    event = create(:event, wedding: household.wedding)
-    create(:event_invitation, household:, event:)
-    create(:guest, household:)
-    expect { household.destroy! }.to change(Rsvp, :count).from(1).to(0)
-                                 .and change(Guest, :count).by(-1)
-  end
-end
-
-RSpec.describe EventInvitation do
-  it "rejects an event from another wedding" do
-    invitation = build(:event_invitation, event: create(:event))
-    expect(invitation).not_to be_valid
-  end
-
-  it "is unique per household and event" do
-    existing = create(:event_invitation)
-    expect(build(:event_invitation, household: existing.household, event: existing.event)).not_to be_valid
-  end
-end
-
-RSpec.describe Rsvp do
-  it "defaults to pending" do
-    household = create(:household)
-    expect(create(:rsvp, guest: create(:guest, household:)).status).to eq("pending")
-  end
-
-  it "rejects an event from another wedding" do
-    expect(build(:rsvp, event: create(:event))).not_to be_valid
-  end
-
-  it "rejects unknown statuses" do
-    expect(build(:rsvp, status: "maybe")).not_to be_valid
+    create(:travel_plan, household:, guest: create(:guest, household:))
+    expect { household.destroy! }.to change(TravelPlan, :count).by(-1).and change(Guest, :count).by(-1)
   end
 end
 
@@ -114,8 +74,6 @@ RSpec.describe Guest do
   it "requires a name and valid enums" do
     expect(build(:guest, name: "")).not_to be_valid
     expect(build(:guest, age_group: "x")).not_to be_valid
-    expect(build(:guest, meal_preference: "x")).not_to be_valid
-    expect(build(:guest, meal_preference: nil)).to be_valid
   end
 end
 

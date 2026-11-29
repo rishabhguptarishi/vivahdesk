@@ -22,12 +22,10 @@ ignore_unused:
   - "guest.rate_limited.*"         # Rack::Attack throttled page (config/initializers)
   - "guests.age_groups.*"          # Guest::AGE_GROUPS
   - "guests.import.errors.*"       # Guests::CsvImport error keys
-  - "guests.meals.*"               # Guest meal preferences
-  - "guests.statuses.*"            # Rsvp::STATUSES
+  - "guests.statuses.*"            # Household::RESPONSES
   - "locales.*"                    # I18n.available_locales
   - "member_invites.errors.*"      # rejection reasons from MemberInvite
   - "weddings.dashboards.show.kinds.*"       # RsvpChange::KINDS
-  - "weddings.dashboards.show.statuses.*"    # Rsvp::STATUSES
   - "weddings.arrivals.index.{arrivals,departures}"  # kind tabs
   - "weddings.dashboards.show.{adults,children,infants,families_attending,families_declined,families_pending,new_members}"  # headcount tiles
   - "weddings.members.index.make_*"  # button label per target role

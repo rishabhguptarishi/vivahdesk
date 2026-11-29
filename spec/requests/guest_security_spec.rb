@@ -2,11 +2,9 @@ require "rails_helper"
 
 RSpec.describe "Guest page protection", type: :request do
   let(:wedding) { create(:wedding, title: "Asha & Ravi") }
-  let(:household) { create(:household, wedding:, name: "Secret Family", seats_allowed: 2) }
+  let(:household) { create(:household, wedding:, name: "Secret Family") }
   let!(:event) { create(:event, wedding:, name: "Sangeet") }
   let!(:guest) { create(:guest, household:, name: "Hidden Guest") }
-
-  before { create(:event_invitation, household:, event:) }
 
   def page(token, **params) = get(guest_rsvp_path(token:, **params))
 
