@@ -1,3 +1,4 @@
+<% content_for :title, "#{t(".title")} · #{@wedding.title}" %>
 <%= link_to t("weddings.dashboards.show.back"), wedding_path(@wedding), class: "text-sm text-gray-600 underline" %>
 <h1 class="mt-4 text-2xl font-bold"><%= @wedding.title %></h1>
 <% if @days_until %>
@@ -32,11 +33,11 @@
         <li class="py-2 text-sm">
           <p class="font-medium"><%= change.actor_label %> &middot; <%= change.household.name %></p>
           <p>
-            <% if change.rsvp %>
-              <%= change.rsvp.guest.name %> &middot; <%= change.rsvp.event.name %>:
+            <% if change.rsvp? %>
+              <%= change.rsvp&.guest&.name || t("weddings.households.history.removed_guest") %> &middot; <%= change.rsvp&.event&.name || t("weddings.households.history.removed_event") %>:
               <%= t("weddings.dashboards.show.change", old: status.call(change.old_value), new: status.call(change.new_value)) %>
             <% else %>
-              <%= t("weddings.dashboards.show.kinds.#{change.kind}", default: change.kind) %>
+              <%= t("weddings.dashboards.show.kinds.#{change.kind}") %>
             <% end %>
           </p>
           <p class="text-xs text-gray-600"><%= l(change.created_at.in_time_zone(@wedding.time_zone), format: :short) %></p>

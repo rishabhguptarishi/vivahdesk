@@ -10,9 +10,7 @@ module ApplicationHelper
 
   # "February 12, 2027 - February 14, 2027", or one date for a one-day wedding.
   def wedding_date_range(wedding)
-    # Until a locale ships its own date formats, fall back to the default's.
-    locale = I18n.exists?("date.formats.long") ? I18n.locale : I18n.default_locale
-    first, last = [ wedding.starts_on, wedding.ends_on ].map { |date| l(date, format: :long, locale:) }
+    first, last = [ wedding.starts_on, wedding.ends_on ].map { |date| l(date, format: :long) }
     first == last ? first : "#{first} – #{last}"
   end
 

@@ -49,6 +49,8 @@ en:
   locales:
     en: "English"
     hi: "हिन्दी"
+  locale_switch:
+    label: "Language"
   weddings:
     sides:
       bride: "Bride's side"
@@ -130,6 +132,7 @@ en:
           attending: "Attending"
           declined: "Declined"
         kinds:
+          rsvp: "RSVP answer changed"
           token_regenerated: "Household link renewed"
     events:
       index:
@@ -229,6 +232,8 @@ en:
         empty: "No changes yet."
         link_regenerated: "Link regenerated"
         change: "%{guest}, %{event}: %{old} to %{new}"
+        removed_guest: "a removed guest"
+        removed_event: "a removed event"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "Household added."

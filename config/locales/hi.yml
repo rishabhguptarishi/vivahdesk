@@ -1,5 +1,425 @@
+# Hindi translations need native-speaker review by the owner before launch.
+#
+# Keep this file in step with en.yml (same keys, same %{placeholders}); CI and
+# spec/i18n_spec.rb fail on any difference. Dates, month names, number formats
+# and framework error messages come from the rails-i18n gem.
 hi:
   app:
     name: "वेडिंग मैनेजर"
+  sessions:
+    rate_limited: "बहुत ज़्यादा प्रयास हो गए हैं। कृपया एक मिनट रुककर दोबारा कोशिश करें।"
+    invalid_email: "कृपया सही ईमेल पता लिखें।"
+    invalid_code: "यह कोड गलत है या उसकी अवधि समाप्त हो चुकी है। कृपया दोबारा कोशिश करें।"
+    new:
+      title: "साइन इन करें"
+      hint: "अपना ईमेल लिखें, हम आपको 6 अंकों का कोड भेजेंगे। पासवर्ड की ज़रूरत नहीं है।"
+      email_placeholder: "aap@example.com"
+      submit: "कोड भेजें"
+    code:
+      title: "अपना ईमेल देखें"
+      hint: "हमने %{email} पर 6 अंकों का कोड भेजा है। यह 10 मिनट तक मान्य है।"
+      placeholder: "123456"
+      submit: "साइन इन करें"
+      resend: "कोड दोबारा भेजें"
+      change_email: "दूसरा ईमेल इस्तेमाल करें"
+  locales:
+    en: "English"
+    hi: "हिन्दी"
+  locale_switch:
+    label: "भाषा"
+  weddings:
+    sides:
+      bride: "वधू पक्ष"
+      groom: "वर पक्ष"
+      both: "दोनों पक्ष"
+    roles:
+      owner: "स्वामी"
+      organizer: "आयोजक"
+    index:
+      title: "आपके विवाह"
+      empty: "आप अभी किसी विवाह से नहीं जुड़े हैं।"
+      new: "विवाह बनाएँ"
+      signed_in_as: "%{email} के रूप में साइन इन हैं"
+      sign_out: "साइन आउट करें"
+    new:
+      title: "विवाह बनाएँ"
+      submit: "विवाह बनाएँ"
+    create:
+      created: "विवाह बन गया।"
+    edit:
+      title: "विवाह की सेटिंग"
+      submit: "सेटिंग सहेजें"
+    update:
+      updated: "विवाह की सेटिंग सहेज ली गई।"
+    form:
+      whatsapp_hint: "यह वह संदेश है जो आयोजक हर परिवार को WhatsApp पर भेजते हैं। खाली छोड़ने पर परिवार की भाषा में डिफ़ॉल्ट संदेश इस्तेमाल होगा।"
+      placeholders:
+        household: "परिवार का नाम"
+        wedding: "विवाह का शीर्षक"
+        link: "परिवार का अपना RSVP लिंक"
+    show:
+      back: "सभी विवाह"
+      back_to_wedding: "विवाह पर वापस जाएँ"
+      settings: "सेटिंग"
+      rsvp_deadline: "उत्तर देने की अंतिम तिथि: %{date}"
+      role: "आपकी भूमिका: %{role}"
+      dashboard: "डैशबोर्ड: अतिथि संख्या और गतिविधि"
+      guests: "अतिथि सूची"
+      members: "सदस्य"
+      events: "कार्यक्रम"
+      no_events: "अभी कोई कार्यक्रम नहीं है।"
+      manage_events: "कार्यक्रम प्रबंधित करें"
+    dashboards:
+      show:
+        title: "डैशबोर्ड"
+        back: "विवाह पर वापस जाएँ"
+        countdown:
+          zero: "विवाह आज है!"
+          one: "%{count} दिन बाकी"
+          other: "%{count} दिन बाकी"
+        overall: "कुल"
+        overall_hint: "हर अतिथि को सभी कार्यक्रमों में केवल एक बार गिना जाता है।"
+        attending: "आएँगे"
+        attending_hint: "वयस्क और बच्चे (खाने की प्लेटों के लिए)"
+        adults: "वयस्क"
+        children: "बच्चे"
+        infants: "शिशु"
+        pending: "उत्तर बाकी"
+        declined: "नहीं आ पाएँगे"
+        open_seats: "खाली सीटें"
+        households: "परिवार"
+        households_summary: "%{invited} आमंत्रित, %{responded} ने उत्तर दिया, %{partial} ने आंशिक उत्तर दिया"
+        by_side: "पक्ष के अनुसार आने वाले"
+        meals: "भोजन (आने वाले वयस्क और बच्चे)"
+        meal_names:
+          veg: "शाकाहारी"
+          non_veg: "मांसाहारी"
+          jain: "जैन"
+          no_onion_garlic: "बिना प्याज़-लहसुन"
+          other: "अन्य"
+          unspecified: "बताया नहीं गया"
+        no_events: "अभी कोई कार्यक्रम नहीं है।"
+        recent: "हाल की गतिविधि"
+        no_activity: "अभी कोई गतिविधि नहीं है।"
+        change: "%{old} से %{new}"
+        none: "कोई नहीं"
+        statuses:
+          pending: "उत्तर बाकी"
+          attending: "आएँगे"
+          declined: "नहीं आ पाएँगे"
+        kinds:
+          rsvp: "RSVP उत्तर बदला गया"
+          token_regenerated: "परिवार का लिंक नया बनाया गया"
+    events:
+      index:
+        title: "कार्यक्रम"
+        empty: "अभी कोई कार्यक्रम नहीं है।"
+        new: "कार्यक्रम जोड़ें"
+        hidden: "अतिथियों से छिपा हुआ"
+        edit: "बदलें"
+        duplicate: "प्रतिलिपि बनाएँ"
+        delete: "हटाएँ"
+        confirm_delete: "क्या आप यह कार्यक्रम हटाना चाहते हैं?"
+        move_up: "ऊपर ले जाएँ"
+        move_down: "नीचे ले जाएँ"
+      new:
+        title: "नया कार्यक्रम"
+      edit:
+        title: "कार्यक्रम बदलें"
+      form:
+        submit: "कार्यक्रम सहेजें"
+        time_zone_hint: "समय %{zone} में हैं।"
+      create:
+        created: "कार्यक्रम बन गया।"
+      update:
+        updated: "कार्यक्रम अपडेट हो गया।"
+      destroy:
+        destroyed: "कार्यक्रम हटा दिया गया।"
+      move:
+        moved: "कार्यक्रम की जगह बदल गई।"
+      duplicate:
+        duplicated: "कार्यक्रम की प्रतिलिपि बन गई। आप इसे बदलने तक यह अतिथियों से छिपी रहेगी।"
+    households:
+      back: "अतिथि सूची पर वापस जाएँ"
+      index:
+        title: "अतिथि सूची"
+        add: "परिवार जोड़ें"
+        import: "CSV आयात करें"
+        export: "CSV निर्यात करें"
+        quick_add: "सूची चिपकाएँ"
+        quick_add_hint: "हर परिवार एक समूह में लिखें और समूहों के बीच एक खाली पंक्ति छोड़ें। पहली पंक्ति परिवार का नाम है और उसके बाद की पंक्तियाँ अतिथि हैं। केवल एक पंक्ति हो तो उस एक अतिथि का परिवार बन जाएगा।"
+        quick_add_submit: "परिवार जोड़ें"
+        search: "नाम खोजें"
+        side: "पक्ष"
+        any_side: "कोई भी पक्ष"
+        event: "कार्यक्रम"
+        any_event: "कोई भी कार्यक्रम"
+        status: "RSVP की स्थिति"
+        any_status: "कोई भी स्थिति"
+        meal: "भोजन"
+        any_meal: "कोई भी भोजन"
+        unshared: "लिंक अभी साझा नहीं किया गया"
+        filter: "फ़िल्टर करें"
+        clear: "फ़िल्टर हटाएँ"
+        empty: "अभी कोई परिवार नहीं है। परिवार जोड़ें, सूची चिपकाएँ या CSV आयात करें।"
+        no_matches: "इन फ़िल्टरों से कोई परिवार नहीं मिला।"
+        guest_count:
+          one: "%{count} अतिथि"
+          other: "%{count} अतिथि"
+        event_count:
+          one: "%{count} कार्यक्रम"
+          other: "%{count} कार्यक्रम"
+        edit: "बदलें"
+        delete: "हटाएँ"
+        confirm_delete: "क्या आप %{name} और उनके सभी RSVP हटाना चाहते हैं?"
+      new:
+        title: "नया परिवार"
+      edit:
+        title: "परिवार की जानकारी बदलें"
+      form:
+        name: "परिवार का नाम"
+        side: "पक्ष"
+        phone: "फ़ोन"
+        locale: "भाषा"
+        seats: "अनुमत सीटें"
+        seats_hint: "डिफ़ॉल्ट रूप से अतिथियों की संख्या के बराबर"
+        events: "इनमें आमंत्रित"
+        guests: "अतिथि"
+        guest_name: "अतिथि का नाम"
+        age_group: "आयु वर्ग"
+        meal: "भोजन"
+        add_guest: "अतिथि जोड़ें"
+        remove_guest: "हटाएँ"
+        notes: "टिप्पणियाँ"
+        submit: "परिवार सहेजें"
+      row:
+        send: "WhatsApp पर भेजें"
+        copy: "लिंक कॉपी करें"
+        copied: "कॉपी हो गया"
+        copy_failed: "कॉपी नहीं हो सका"
+        mark_shared: "साझा किया हुआ चिह्नित करें"
+        new_link: "नया लिंक"
+        confirm_new_link: "क्या आप %{name} के लिए नया लिंक बनाना चाहते हैं? पुराना लिंक काम करना बंद कर देगा।"
+        shared: "%{time} पहले साझा किया गया"
+        not_shared: "साझा नहीं किया गया"
+        record_answers: "उत्तर दर्ज करें"
+      history:
+        title: "बदलावों का इतिहास"
+        empty: "अभी कोई बदलाव नहीं हुआ है।"
+        link_regenerated: "लिंक नया बनाया गया"
+        change: "%{guest}, %{event}: %{old} से %{new}"
+        removed_guest: "हटाए गए अतिथि"
+        removed_event: "हटाया गया कार्यक्रम"
+        time_format: "%-d %b %Y, %-I:%M %p"
+      create:
+        created: "परिवार जोड़ दिया गया।"
+      update:
+        updated: "परिवार की जानकारी अपडेट हो गई।"
+      destroy:
+        destroyed: "परिवार हटा दिया गया।"
+      quick_add:
+        added:
+          one: "%{count} परिवार जोड़ा गया।"
+          other: "%{count} परिवार जोड़े गए।"
+        empty: "परिवार जोड़ने के लिए कम से कम एक नाम चिपकाएँ।"
+    rsvp_entries:
+      edit:
+        title: "%{name} के उत्तर दर्ज करें"
+        back: "अतिथि सूची पर वापस जाएँ"
+        hint: "जब कोई परिवार फ़ोन पर या आमने-सामने उत्तर दे, तब इसका उपयोग करें। आप उन सभी कार्यक्रमों के उत्तर दर्ज कर सकते हैं जिनमें वे आमंत्रित हैं, उन कार्यक्रमों के भी जो अतिथि पृष्ठ पर छिपे हैं, और अंतिम तिथि के बाद भी।"
+        deadline_passed: "अतिथि लिंक %{date} को बंद हो गया था। आप यहाँ अब भी उत्तर दर्ज कर सकते हैं।"
+        nothing_yet: "इस परिवार में अभी उत्तर देने के लिए कोई अतिथि या कार्यक्रम नहीं है।"
+        save: "उत्तर सहेजें"
+      update:
+        saved: "उत्तर सहेज लिए गए।"
+    shares:
+      regenerate_link:
+        regenerated: "%{name} के लिए नया लिंक बन गया है। पुराना लिंक अब काम नहीं करेगा।"
+    imports:
+      new:
+        title: "अतिथि आयात करें"
+        hint: "household, guest, side, phone, age_group, meal और events कॉलम वाली CSV फ़ाइल अपलोड करें। events को अर्धविराम (;) से अलग करें; सभी कार्यक्रमों में आमंत्रित करने के लिए events खाली छोड़ें। एक ही household नाम वाली पंक्तियाँ एक परिवार बनाती हैं।"
+        template: "टेम्पलेट डाउनलोड करें"
+        file: "CSV फ़ाइल"
+        submit: "आयात का पूर्वावलोकन देखें"
+        back: "आयात पर वापस जाएँ"
+      preview:
+        title: "आयात का पूर्वावलोकन"
+        errors:
+          one: "%{count} समस्या मिली। कुछ भी आयात नहीं हुआ।"
+          other: "%{count} समस्याएँ मिलीं। कुछ भी आयात नहीं हुआ।"
+        line: "पंक्ति %{line}"
+        no_file: "आयात करने के लिए CSV फ़ाइल चुनें।"
+        fix_and_retry: "फ़ाइल ठीक करके दोबारा अपलोड करें।"
+        summary:
+          one: "%{count} परिवार बनाया जाएगा।"
+          other: "%{count} परिवार बनाए जाएँगे।"
+        confirm: "इन परिवारों को आयात करें"
+      create:
+        imported:
+          one: "%{count} परिवार आयात हो गया।"
+          other: "%{count} परिवार आयात हो गए।"
+    members:
+      last_owner: "विवाह में कम से कम एक स्वामी रहना ज़रूरी है।"
+      index:
+        title: "सदस्य"
+        pending: "लंबित आमंत्रण"
+        no_pending: "कोई लंबित आमंत्रण नहीं है।"
+        expires: "%{date} को समाप्त होगा"
+        invite: "किसी को आमंत्रित करें"
+        email: "ईमेल"
+        email_placeholder: "naam@example.com"
+        role: "भूमिका"
+        send: "आमंत्रण भेजें"
+        make_owner: "स्वामी बनाएँ"
+        make_organizer: "आयोजक बनाएँ"
+        remove: "हटाएँ"
+      update:
+        updated: "भूमिका अपडेट हो गई।"
+        invalid: "यह भूमिका मान्य नहीं है।"
+      destroy:
+        removed: "सदस्य को हटा दिया गया।"
+    member_invites:
+      create:
+        sent: "%{email} को आमंत्रण भेज दिया गया।"
+        invalid: "कृपया सही ईमेल पता और भूमिका चुनें।"
   whatsapp:
     default_template: "नमस्ते {household}! आप {wedding} में आमंत्रित हैं। कृपया बताइए कि आप आ सकेंगे या नहीं: {link}"
+  guest:
+    rsvps:
+      time_format: "%a %-d %b %Y, %-I:%M %p"
+      map: "नक्शा खोलें"
+      dress_code: "परिधान: %{value}"
+      meal: "भोजन की पसंद"
+      invalid:
+        title: "लिंक नहीं मिला"
+        body: "यह लिंक मान्य नहीं है। कृपया इसे जाँच लें, या मेज़बानों से संपर्क करें।"
+      privacy:
+        title: "हम क्या सहेजते हैं"
+        body: "यह पृष्ठ आपके परिवार के नाम और फ़ोन नंबर, आपके उत्तर और भोजन की पसंद सहेजता है। इन्हें केवल विवाह के आयोजक देख सकते हैं, और वे इन्हें कभी भी हटा सकते हैं।"
+      summary:
+        title: "धन्यवाद, आपके उत्तर सहेज लिए गए हैं।"
+      show:
+        for_household: "%{name} के लिए"
+        events: "कार्यक्रम"
+        nothing_yet: "अभी उत्तर देने के लिए कुछ नहीं है। कार्यक्रम तैयार होने पर मेज़बान इस पृष्ठ को अपडेट करेंगे, इसलिए कृपया कुछ समय बाद फिर देखें।"
+        dietary_notes: "एलर्जी या खान-पान संबंधी बातें"
+        add_person: "एक व्यक्ति जोड़ें"
+        seats_left:
+          one: "आप %{count} और व्यक्ति जोड़ सकते हैं।"
+          other: "आप %{count} और व्यक्ति तक जोड़ सकते हैं।"
+        name: "नाम"
+        age_group: "आयु वर्ग"
+        save: "मेरे उत्तर सहेजें"
+        closed: "RSVP %{date} को बंद हो गए। कोई बदलाव करने के लिए कृपया मेज़बानों से संपर्क करें।"
+    rate_limited:
+      title: "बहुत ज़्यादा अनुरोध"
+      body: "कृपया एक मिनट रुककर दोबारा कोशिश करें।"
+  guests:
+    submit:
+      seat_limit:
+        one: "आपके परिवार के लिए सीटों की सीमा तय है, इसलिए %{count} व्यक्ति को जोड़ा नहीं जा सका। और सीटें चाहिए हों तो कृपया मेज़बानों से संपर्क करें।"
+        other: "आपके परिवार के लिए सीटों की सीमा तय है, इसलिए %{count} व्यक्तियों को जोड़ा नहीं जा सका। और सीटें चाहिए हों तो कृपया मेज़बानों से संपर्क करें।"
+    age_groups:
+      adult: "वयस्क"
+      child: "बच्चा"
+      infant: "शिशु"
+    meals:
+      veg: "शाकाहारी"
+      non_veg: "मांसाहारी"
+      jain: "जैन"
+      no_onion_garlic: "बिना प्याज़-लहसुन"
+      other: "अन्य"
+      unspecified: "बताया नहीं गया"
+    statuses:
+      pending: "उत्तर बाकी"
+      attending: "आएँगे"
+      declined: "नहीं आ पाएँगे"
+    export:
+      rsvp_column: "RSVP %{event}"
+    import:
+      errors:
+        too_large: "फ़ाइल 1 MB से बड़ी है।"
+        too_many_rows: "फ़ाइल में %{max} से ज़्यादा पंक्तियाँ हैं।"
+        malformed: "फ़ाइल मान्य CSV नहीं है (%{detail})।"
+        missing_columns: "ज़रूरी कॉलम नहीं मिले: %{columns}।"
+        household_blank: "परिवार का नाम नहीं लिखा है।"
+        guest_blank: "अतिथि का नाम नहीं लिखा है।"
+        unknown_side: "अज्ञात पक्ष \"%{value}\"। bride, groom या both में से एक लिखें।"
+        unknown_age_group: "अज्ञात आयु वर्ग \"%{value}\"। adult, child या infant में से एक लिखें।"
+        unknown_meal: "अज्ञात भोजन \"%{value}\"। veg, non_veg, jain, no_onion_garlic या other में से एक लिखें।"
+        unknown_event: "अज्ञात कार्यक्रम \"%{name}\"।"
+        conflicting_side: "इस परिवार का पक्ष पहले से अलग दर्ज है। हर पंक्ति में एक ही पक्ष लिखें (मिला: \"%{value}\")।"
+        conflicting_phone: "इस परिवार का फ़ोन नंबर पहले से अलग दर्ज है (मिला: \"%{value}\")।"
+        conflicting_events: "इस पंक्ति में परिवार की पहली पंक्ति से अलग कार्यक्रम लिखे हैं। हर पंक्ति में वही कार्यक्रम लिखें, या यह खाना खाली छोड़ दें।"
+        invalid_phone: "\"%{value}\" सही फ़ोन नंबर नहीं है।"
+        household_exists: "इस विवाह में \"%{name}\" नाम का परिवार पहले से मौजूद है।"
+  events:
+    copy_name: "%{name} (प्रतिलिपि)"
+    kinds:
+      mehendi: "मेहंदी"
+      haldi: "हल्दी"
+      sangeet: "संगीत"
+      ceremony: "विवाह समारोह"
+      reception: "रिसेप्शन"
+      other: "अन्य"
+  activerecord:
+    attributes:
+      event:
+        name: "नाम"
+        kind: "प्रकार"
+        starts_at: "शुरू"
+        ends_at: "समाप्त"
+        venue_name: "स्थान"
+        address: "पता"
+        map_url: "नक्शे का लिंक"
+        dress_code: "परिधान"
+        notes: "टिप्पणियाँ"
+        visible_to_guests: "अतिथियों को दिखे"
+      wedding:
+        title: "शीर्षक"
+        starts_on: "शुरू होने की तिथि"
+        ends_on: "समाप्त होने की तिथि"
+        time_zone: "समय क्षेत्र"
+        default_locale: "डिफ़ॉल्ट भाषा"
+        bride_side_label: "वधू पक्ष का नाम"
+        groom_side_label: "वर पक्ष का नाम"
+        rsvp_deadline_on: "उत्तर देने की अंतिम तिथि"
+        cover_image: "कवर चित्र"
+        whatsapp_template: "WhatsApp संदेश"
+    errors:
+      messages:
+        invalid_phone: "सही फ़ोन नंबर नहीं है"
+      models:
+        event:
+          attributes:
+            ends_at:
+              on_or_after_start: "शुरू होने के समय से पहले का नहीं हो सकता"
+        wedding:
+          attributes:
+            ends_on:
+              on_or_after_start: "शुरू होने की तिथि के बराबर या उसके बाद की होनी चाहिए"
+  login_code_mailer:
+    code:
+      subject: "आपका %{app} साइन-इन कोड"
+      body: "आपका साइन-इन कोड %{code} है। यह %{minutes} मिनट में समाप्त हो जाएगा।"
+      ignore: "अगर आपने यह कोड नहीं माँगा था, तो आप इस ईमेल को अनदेखा कर सकते हैं।"
+  member_invites:
+    show:
+      title: "%{wedding} से जुड़ें"
+      role: "आपको इस भूमिका के लिए आमंत्रित किया गया है: %{role}"
+      accept: "आमंत्रण स्वीकार करें"
+    accept:
+      accepted: "आप %{wedding} से जुड़ गए हैं।"
+    errors:
+      not_found: "यह आमंत्रण लिंक मान्य नहीं है।"
+      used: "यह आमंत्रण पहले ही इस्तेमाल हो चुका है।"
+      expired: "यह आमंत्रण समाप्त हो चुका है। कृपया नया आमंत्रण माँगें।"
+      wrong_email: "यह आमंत्रण किसी दूसरे ईमेल पते पर भेजा गया था। कृपया आमंत्रित पते से साइन इन करें।"
+      already_member: "आप पहले से इस विवाह के सदस्य हैं।"
+  member_invite_mailer:
+    invitation:
+      subject: "%{wedding} का आयोजन सँभालने में मदद के लिए आपको आमंत्रित किया गया है"
+      body: "%{inviter} ने आपको %{wedding} के आयोजन में %{role} के रूप में मदद के लिए आमंत्रित किया है।"
+      cta: "आमंत्रण देखें"
+      expires: "यह लिंक %{days} दिन तक काम करेगा।"

@@ -12,7 +12,8 @@
             <span><%= t("weddings.households.history.link_regenerated") %></span>
           <% else %>
             <span><%= t("weddings.households.history.change",
-                        guest: change.rsvp&.guest&.name, event: change.rsvp&.event&.name,
+                        guest: change.rsvp&.guest&.name || t("weddings.households.history.removed_guest"),
+                        event: change.rsvp&.event&.name || t("weddings.households.history.removed_event"),
                         old: t("guests.statuses.#{change.old_value}", default: change.old_value.to_s),
                         new: t("guests.statuses.#{change.new_value}", default: change.new_value.to_s)) %></span>
           <% end %>
