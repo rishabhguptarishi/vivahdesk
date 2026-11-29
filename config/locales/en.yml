@@ -72,6 +72,31 @@ en:
       back: "All weddings"
       rsvp_deadline: "RSVP by %{date}"
       role: "Your role: %{role}"
+      members: "Members"
+    members:
+      last_owner: "A wedding must keep at least one owner."
+      index:
+        title: "Members"
+        pending: "Pending invites"
+        no_pending: "No pending invites."
+        expires: "expires %{date}"
+        invite: "Invite someone"
+        email: "Email"
+        email_placeholder: "name@example.com"
+        role: "Role"
+        send: "Send invite"
+        make_owner: "Make owner"
+        make_organizer: "Make organizer"
+        remove: "Remove"
+      update:
+        updated: "Role updated."
+        invalid: "That role is not valid."
+      destroy:
+        removed: "Member removed."
+    member_invites:
+      create:
+        sent: "Invite sent to %{email}."
+        invalid: "Please enter a valid email address and role."
   activerecord:
     attributes:
       wedding:
@@ -95,3 +120,22 @@ en:
       subject: "Your %{app} sign-in code"
       body: "Your sign-in code is %{code}. It expires in %{minutes} minutes."
       ignore: "If you did not ask for this code, you can ignore this email."
+  member_invites:
+    show:
+      title: "Join %{wedding}"
+      role: "You have been invited as: %{role}"
+      accept: "Accept invite"
+    accept:
+      accepted: "You have joined %{wedding}."
+    errors:
+      not_found: "This invite link is not valid."
+      used: "This invite has already been used."
+      expired: "This invite has expired. Ask for a new one."
+      wrong_email: "This invite was sent to a different email address. Sign in with the invited address."
+      already_member: "You are already a member of this wedding."
+  member_invite_mailer:
+    invitation:
+      subject: "You are invited to help run %{wedding}"
+      body: "%{inviter} invited you to help organize %{wedding} as %{role}."
+      cta: "View invite"
+      expires: "This link works for %{days} days."

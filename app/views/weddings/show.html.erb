@@ -1,3 +1,4 @@
+<%= render "shared/flash" %>
 <%= link_to t("weddings.show.back"), weddings_path, class: "text-sm text-gray-600 underline" %>
 <% if @wedding.cover_image.attached? %>
   <%= image_tag @wedding.cover_image, class: "mt-4 w-full rounded-md object-cover", alt: "" %>
@@ -8,3 +9,4 @@
   <p class="mt-2"><%= t("weddings.show.rsvp_deadline", date: l(@wedding.rsvp_deadline_on, format: :long)) %></p>
 <% end %>
 <p class="mt-2 text-sm text-gray-600"><%= t("weddings.show.role", role: t("weddings.roles.#{Current.membership.role}")) %></p>
+<%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "mt-4 inline-block underline" %>

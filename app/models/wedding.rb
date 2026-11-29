@@ -3,6 +3,7 @@ class Wedding < ApplicationRecord
 
   has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
+  has_many :member_invites, dependent: :destroy
   has_one_attached :cover_image
 
   attr_readonly :slug

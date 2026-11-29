@@ -2,7 +2,15 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy] do
     delete :pending, action: :clear_pending
   end
-  resources :weddings, only: %i[index show new create]
+  resources :weddings, only: %i[index show new create] do
+    scope module: :weddings do
+      resources :members, only: %i[index update destroy]
+      resources :member_invites, only: :create
+    end
+  end
+  resources :member_invites, only: :show, param: :token do
+    post :accept, on: :member
+  end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

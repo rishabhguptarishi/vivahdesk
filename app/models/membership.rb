@@ -8,4 +8,8 @@ class Membership < ApplicationRecord
   validates :user_id, uniqueness: { scope: :wedding_id }
 
   def owner? = role == "owner"
+
+  def last_owner?
+    owner? && !wedding.memberships.where(role: "owner").where.not(id: id).exists?
+  end
 end
