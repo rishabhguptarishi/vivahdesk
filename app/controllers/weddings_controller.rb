@@ -46,7 +46,7 @@ class WeddingsController < ApplicationController
 
   def destroy
     Current.wedding.soft_delete!
-    redirect_to weddings_path, notice: t(".deleted")
+    redirect_to weddings_path, notice: t(".deleted", days: Wedding::RESTORE_WINDOW.in_days.to_i)
   end
 
   # Looked up through the user's owner memberships: set_wedding only sees kept weddings.

@@ -42,6 +42,13 @@ RSpec.describe Weddings::Exporter do
     expect(entries["households.csv"]).not_to include(household.token)
   end
 
+  it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
+    wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
+    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "rsvps.csv",
+                                            "rsvp_changes.csv", "wedding.json", "cover.csv")
+    expect(entries["guests.csv"]).to include("राज शर्मा")
+  end
+
   it "omits the cover image when none is attached" do
     wedding.cover_image.purge
     expect(entries.keys).not_to include("cover.png")

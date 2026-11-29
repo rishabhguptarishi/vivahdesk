@@ -79,14 +79,14 @@ en:
       danger:
         title: "Danger zone"
         export: "Export all data"
-        export_hint: "We email you a link to a zip of all this wedding's data. The link works for 24 hours."
+        export_hint: "We email you a link to a zip of all this wedding's data. The link works for %{hours} hours."
         delete: "Delete wedding"
         delete_hint: "The wedding disappears at once and every guest link stops working. You can restore it for %{days} days; after that it is erased for good."
         confirm: "Delete this wedding? Guest links stop working now. You can restore it within %{days} days; after that everything is permanently erased."
     update:
       updated: "Wedding settings saved."
     destroy:
-      deleted: "Wedding deleted. You can restore it from the weddings list for 14 days."
+      deleted: "Wedding deleted. You can restore it from the weddings list for %{days} days."
     restore:
       restored: "Wedding restored."
       expired: "This wedding was deleted too long ago to restore."

@@ -27,7 +27,7 @@ class Wedding < ApplicationRecord
 
   scope :kept, -> { where(discarded_at: nil) }
   # Deleted, but still inside the window in which the owner can undo it.
-  scope :recently_deleted, -> { where(discarded_at: RESTORE_WINDOW.ago..) }
+  scope :recently_deleted, -> { where("weddings.discarded_at > ?", RESTORE_WINDOW.ago) }
   # Deleted long enough ago that the daily job removes it for good.
   scope :purgeable, -> { where(discarded_at: ..RESTORE_WINDOW.ago) }
 
@@ -61,7 +61,8 @@ class Wedding < ApplicationRecord
       WeddingExport.where(wedding_id: id).delete_all
       Wedding.where(id: id).delete_all
     end
-    blobs.each(&:purge)
+    # Async so Active Job runs each file's purge on its own; one failure can't strand the rest.
+    blobs.each { |blob| enqueue_purge(blob) }
   end
 
   # End of the RSVP deadline date (23:59:59) in the wedding's time zone.
@@ -84,6 +85,12 @@ class Wedding < ApplicationRecord
   end
 
   private
+
+  def enqueue_purge(blob)
+    blob.purge_later
+  rescue StandardError => e
+    Rails.logger.error("Wedding #{id}: could not enqueue purge of blob #{blob.id}: #{e.class}: #{e.message}")
+  end
 
   # The cover image and every export archive.
   def stored_blobs

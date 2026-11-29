@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe PurgeWeddingJob do
   include ActiveSupport::Testing::TimeHelpers
+  include ActiveJob::TestHelper
 
   def build_wedding(title)
     wedding = create(:wedding, title:)
@@ -43,7 +44,7 @@ RSpec.describe PurgeWeddingJob do
     before_other = counts(other).except(:exports)
     doomed.soft_delete!
 
-    travel_to(15.days.from_now) { described_class.perform_now }
+    travel_to(15.days.from_now) { perform_enqueued_jobs { described_class.perform_now } }
 
     expect(counts(doomed).values.uniq).to eq([ 0 ])
     expect(counts(other).except(:exports)).to eq(before_other)
@@ -71,7 +72,7 @@ RSpec.describe PurgeWeddingJob do
     end
     allow(Rails.logger).to receive(:error)
 
-    travel_to(15.days.from_now) { described_class.perform_now }
+    travel_to(15.days.from_now) { perform_enqueued_jobs { described_class.perform_now } }
 
     expect(Wedding.where(id: first.id)).to exist
     expect(Wedding.where(id: second.id)).not_to exist
@@ -86,12 +87,36 @@ RSpec.describe PurgeWeddingJob do
 
     travel_to(25.hours.from_now) do
       live.update_columns(expires_at: 1.hour.from_now)
-      described_class.perform_now
+      perform_enqueued_jobs { described_class.perform_now }
     end
 
     expect(WeddingExport.where(id: expired.id)).not_to exist
     expect(WeddingExport.where(id: live.id)).to exist
     expect(ActiveStorage::Blob.where(filename: "a.zip")).not_to exist
+  end
+
+  it "purges each stored file as its own job so one failure leaves the others gone and itself retryable" do
+    wedding = build_wedding("Files")
+    wedding.wedding_exports.first.update_columns(expires_at: 1.day.from_now)
+    second = WeddingExport.create!(wedding:, requested_by: wedding.users.first)
+    second.archive.attach(io: StringIO.new("zip2"), filename: "b.zip", content_type: "application/zip")
+    wedding.soft_delete!
+    failing = ActiveStorage::Blob.find_by!(filename: "a.zip")
+    allow_any_instance_of(ActiveStorage::Blob).to receive(:purge).and_wrap_original do |original, *args|
+      raise "storage down" if original.receiver.id == failing.id
+
+      original.call(*args)
+    end
+    keys = ActiveStorage::Blob.where.not(id: failing.id).map(&:key)
+
+    travel_to(15.days.from_now) { described_class.perform_now }
+    purge_jobs = queue_adapter.enqueued_jobs.select { |job| job["job_class"] == "ActiveStorage::PurgeJob" }
+    expect(purge_jobs.size).to eq(3)
+    purge_jobs.each { |job| ActiveJob::Base.execute(job) rescue nil }
+
+    # The failing job raised before touching its blob, so the row stays for a retry.
+    expect(ActiveStorage::Blob.pluck(:id)).to eq([ failing.id ])
+    keys.each { |key| expect(ActiveStorage::Blob.service.exist?(key)).to be(false) }
   end
 
   it "is scheduled daily in production" do

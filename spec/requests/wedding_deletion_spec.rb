@@ -41,6 +41,22 @@ RSpec.describe "Wedding deletion, restore and export", type: :request do
       expect(wedding.reload.discarded_at).to be_nil
     end
 
+    it "returns 404 to a non-member trying to delete" do
+      sign_in(create(:user))
+      delete wedding_path(wedding)
+      expect(response).to have_http_status(:not_found)
+      expect(wedding.reload.discarded_at).to be_nil
+    end
+
+    it "drops the deleted wedding's title from the main list" do
+      sign_in(owner)
+      delete wedding_path(wedding)
+      get weddings_path
+      main_list = response.body.split(I18n.t("weddings.index.recently_deleted")).first
+      expect(main_list).not_to include("Asha &amp; Ravi Deletable")
+      expect(response.body).to include("Asha &amp; Ravi Deletable")
+    end
+
     it "shows the recently deleted section to owners only" do
       wedding.soft_delete!
       sign_in(organizer)
@@ -79,6 +95,24 @@ RSpec.describe "Wedding deletion, restore and export", type: :request do
         expect(response).to redirect_to(weddings_path)
         expect(flash[:alert]).to eq(I18n.t("weddings.restore.expired"))
         expect(wedding.reload.discarded_at).to be_present
+      end
+    end
+
+    it "agrees at exactly 14 days: not listed, not restorable, purgeable" do
+      sign_in(owner)
+      # travel_to drops sub-second precision, so pin the deletion to a whole second.
+      wedding.update_columns(discarded_at: Time.current.change(usec: 0))
+      travel_to(wedding.discarded_at + 14.days) do
+        get weddings_path
+        expect(response.body).not_to include(I18n.t("weddings.index.restore"))
+        expect(Wedding.recently_deleted).not_to include(wedding)
+        expect(Wedding.purgeable).to include(wedding)
+        expect { wedding.restore! }.to raise_error(Wedding::RestoreExpired)
+      end
+      travel_to(wedding.discarded_at + 14.days - 1.second) do
+        expect(Wedding.recently_deleted).to include(wedding)
+        expect(Wedding.purgeable).not_to include(wedding)
+        expect { wedding.restore! }.not_to raise_error
       end
     end
 
@@ -132,6 +166,14 @@ RSpec.describe "Wedding deletion, restore and export", type: :request do
       it "requires sign in" do
         get download_wedding_export_path(wedding, export)
         expect(response).to redirect_to(new_session_path)
+      end
+
+      it "will not serve one wedding's export through another wedding's URL" do
+        other = create(:wedding)
+        create(:membership, user: owner, wedding: other, role: "owner")
+        sign_in(owner)
+        get download_wedding_export_path(other, export)
+        expect(response).to have_http_status(:not_found)
       end
 
       it "is 403 for a non-owner member and 404 for a non-member" do

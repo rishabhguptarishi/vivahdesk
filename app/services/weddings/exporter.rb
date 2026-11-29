@@ -25,7 +25,7 @@ module Weddings
         add(zip, "rsvps.csv", csv(*rsvps))
         add(zip, "rsvp_changes.csv", csv(*rsvp_changes))
         add(zip, "wedding.json", JSON.pretty_generate(wedding_json))
-        add(zip, @wedding.cover_image.filename.to_s, @wedding.cover_image.download) if @wedding.cover_image.attached?
+        add(zip, "cover#{File.extname(@wedding.cover_image.filename.to_s)}", @wedding.cover_image.download) if @wedding.cover_image.attached?
       end
       path
     end
