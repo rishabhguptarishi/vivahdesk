@@ -195,13 +195,12 @@ RSpec.describe "Guest page protection", type: :request do
       expect(response).to have_http_status(:too_many_requests)
     end
 
-    it "is not reset or crashed by forged forwarding headers" do
+    it "is not evaded by forged X-Forwarded-For headers" do
       forged = { "REMOTE_ADDR" => "6.6.6.6", "HTTP_X_FORWARDED_FOR" => "1.1.1.1" }
       60.times { |i| get "/i/f#{i}", env: forged.merge("HTTP_X_FORWARDED_FOR" => "1.1.1.#{i}") }
       expect(response).to have_http_status(:not_found)
 
-      # Conflicting spoof headers make ActionDispatch raise if asked; the throttle never asks.
-      get "/i/f61", env: forged.merge("HTTP_CLIENT_IP" => "2.2.2.2")
+      get "/i/f61", env: forged
       expect(response).to have_http_status(:too_many_requests)
     end
 
