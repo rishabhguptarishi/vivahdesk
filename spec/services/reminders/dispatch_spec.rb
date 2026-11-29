@@ -36,11 +36,37 @@ RSpec.describe Reminders::Dispatch do
   it "writes the push message in the household's language and the wedding's time zone" do
     household.update!(locale: "hi")
     dispatch
-    expect(Push::Sender).to have_received(:deliver).with(
-      anything, title: "Sangeet", body: I18n.t("reminders.message", event: "Sangeet", time: I18n.l((now + 30.minutes).in_time_zone("Asia/Kolkata"), format: I18n.t("reminders.time_format", locale: :hi), locale: :hi), venue: "Grand Hall", locale: :hi),
-                url: household.guest_url
-    )
-    expect(I18n.t("reminders.message", event: "A", time: "B", venue: "C", locale: :hi)).not_to eq(I18n.t("reminders.message", event: "A", time: "B", venue: "C", locale: :en))
+    expect(Push::Sender).to have_received(:deliver).with(anything, title: "Sangeet", body: "Sangeet शाम 6:00 बजे Grand Hall में शुरू होगा।", url: household.guest_url)
+  end
+
+  it "uses natural Hindi wording by time of day" do
+    household.update!(locale: "hi")
+    {
+      Time.utc(2027, 2, 10, 3, 30) => "सुबह 9:00 बजे",      # 09:00 IST
+      Time.utc(2027, 2, 10, 7, 0) => "दोपहर 12:30 बजे",     # 12:30 IST
+      Time.utc(2027, 2, 10, 15, 30) => "रात 9:00 बजे"       # 21:00 IST
+    }.each do |at, phrase|
+      event.update_columns(starts_at: at)
+      expect(Reminders::Message.new(event.reload, household, now: at - 30.minutes).text).to eq("Sangeet #{phrase} Grand Hall में शुरू होगा।")
+    end
+  end
+
+  it "adds the date when the event is on another local day than the send time" do
+    event.update_columns(starts_at: Time.utc(2027, 2, 12, 12, 30), remind_minutes_before: 3000)
+    household.update!(locale: "hi")
+    dispatch(Time.utc(2027, 2, 10, 12, 0))
+    expect(Push::Sender).to have_received(:deliver).with(anything, hash_including(body: "Sangeet 12 फर को शाम 6:00 बजे Grand Hall में शुरू होगा।"))
+    expect(provider).to have_received(:send_template).with(hash_including(params: [ "Sangeet", "12 फर, शाम 6:00 बजे", "Grand Hall", household.guest_url ]))
+    household.update!(locale: "en")
+    english = Reminders::Message.new(event.reload, household, now: Time.utc(2027, 2, 10, 12, 0))
+    expect(english.text).to eq("Sangeet starts on 12 Feb at 6:00 PM at Grand Hall.")
+  end
+
+  it "decides 'another day' in the wedding's time zone, not UTC" do
+    # 20:30 UTC on the 10th is 02:00 IST on the 11th; sending at 19:00 UTC (00:30 IST on the 11th) is the same local day.
+    event.update_columns(starts_at: Time.utc(2027, 2, 10, 20, 30))
+    same = Reminders::Message.new(event.reload, household, now: Time.utc(2027, 2, 10, 19, 0)).text
+    expect(same).to eq("Sangeet starts at 2:00 AM at Grand Hall.")
   end
 
   it "omits the venue when there is none" do
@@ -121,9 +147,43 @@ RSpec.describe Reminders::Dispatch do
     create(:guest, household: second, main_contact: true, phone: "+919822222222")
     allow(provider).to receive(:send_template).with(hash_including(to: "+919876543210")).and_raise("boom")
     allow(Rails.logger).to receive(:error)
-    expect(dispatch).to be >= 2
+    # household 1: push sent, WhatsApp raised; household 2: WhatsApp sent (no push device).
+    expect(dispatch).to eq(2)
     expect(provider).to have_received(:send_template).with(hash_including(to: "+919822222222"))
     expect(EventReminder.where(household: second, channel: "whatsapp")).to exist
+  end
+
+  it "counts only deliveries that succeeded" do
+    allow(Push::Sender).to receive(:deliver).and_return(:failed)
+    allow(provider).to receive(:send_template).and_return(false)
+    expect(dispatch).to eq(0)
+    EventReminder.delete_all
+    allow(Push::Sender).to receive(:deliver).and_return(:gone)
+    allow(provider).to receive(:send_template).and_return(true)
+    expect(dispatch).to eq(1)
+  end
+
+  it "skips WhatsApp, logging once and claiming nothing for it, when the provider class is missing" do
+    allow(Rails.configuration.x).to receive(:whatsapp_provider).and_return("Whatsapp::Nope")
+    second = create(:household, wedding:, response: "attending")
+    create(:guest, household: second, main_contact: true, phone: "+919822222222")
+    allow(Rails.logger).to receive(:error)
+
+    expect(dispatch).to eq(1)
+
+    expect(Rails.logger).to have_received(:error).with(/WhatsApp provider unavailable/).once
+    expect(EventReminder.where(channel: "whatsapp")).not_to exist
+    # Fixed config: the next run still sends the WhatsApp reminders.
+    allow(Rails.configuration.x).to receive(:whatsapp_provider).and_return("Whatsapp::LogOnly")
+    expect(dispatch).to eq(2)
+    expect(EventReminder.where(channel: "whatsapp").count).to eq(2)
+  end
+
+  it "builds the message before claiming, so a failure there burns nothing" do
+    allow(Reminders::Message).to receive(:new).and_raise("bad message")
+    allow(Rails.logger).to receive(:error)
+    expect(dispatch).to eq(0)
+    expect(EventReminder.count).to eq(0)
   end
 
   describe "two simultaneous dispatches", :aggregate_failures do

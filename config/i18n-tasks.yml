@@ -24,6 +24,7 @@ ignore_unused:
   - "guests.age_groups.*"          # Guest::AGE_GROUPS
   - "guests.import.errors.*"       # Guests::CsvImport error keys
   - "guests.statuses.*"            # Household::RESPONSES
+  - "reminders.clock.*"            # Reminders::Message#clock (by time of day)
   - "locales.*"                    # I18n.available_locales
   - "member_invites.errors.*"      # rejection reasons from MemberInvite
   - "weddings.dashboards.show.kinds.*"       # RsvpChange::KINDS

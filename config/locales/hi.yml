@@ -494,9 +494,17 @@ hi:
       jain: "जैन"
       vegan: "वीगन"
   reminders:
-    message: "%{event} %{time} बजे %{venue} में शुरू होगा।"
-    message_without_venue: "%{event} %{time} बजे शुरू होगा।"
-    time_format: "%-I:%M %p"
+    message: "%{event} %{when} %{venue} में शुरू होगा।"
+    message_without_venue: "%{event} %{when} शुरू होगा।"
+    when_same_day: "%{time}"
+    when_other_day: "%{date} को %{time}"
+    clock:
+      morning: "सुबह %{time} बजे"
+      afternoon: "दोपहर %{time} बजे"
+      evening: "शाम %{time} बजे"
+      night: "रात %{time} बजे"
+    time_format: "%-I:%M"
+    date_format: "%-d %b"
   events:
     copy_name: "%{name} (प्रतिलिपि)"
     kinds:

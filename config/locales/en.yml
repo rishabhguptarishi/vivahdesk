@@ -518,9 +518,17 @@ en:
       jain: "Jain"
       vegan: "Vegan"
   reminders:
-    message: "%{event} starts at %{time} at %{venue}."
-    message_without_venue: "%{event} starts at %{time}."
+    message: "%{event} starts %{when} at %{venue}."
+    message_without_venue: "%{event} starts %{when}."
+    when_same_day: "at %{time}"
+    when_other_day: "on %{date} at %{time}"
+    clock:
+      morning: "%{time}"
+      afternoon: "%{time}"
+      evening: "%{time}"
+      night: "%{time}"
     time_format: "%-I:%M %p"
+    date_format: "%-d %b"
   events:
     copy_name: "%{name} (copy)"
     kinds:
