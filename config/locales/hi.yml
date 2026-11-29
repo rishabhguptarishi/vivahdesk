@@ -504,7 +504,7 @@ hi:
       evening: "शाम %{time} बजे"
       night: "रात %{time} बजे"
     time_format: "%-I:%M"
-    date_format: "%-d %b"
+    date_format: "%-d %B"
   events:
     copy_name: "%{name} (प्रतिलिपि)"
     kinds:

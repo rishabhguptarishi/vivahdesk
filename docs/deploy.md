@@ -75,7 +75,7 @@ APP_HOST=rsvp.example.com bin/rails console
 
 Event-start reminders go out through Web Push and, for households that opted
 in, WhatsApp. A reminder is sent at most once per event, channel and household,
-only to attending households.
+only to attending households. A reminder is not retried if every push for it fails (at most once, by design).
 
 Generate the VAPID key pair once, with the `web-push` gem, and keep it: changing
 it later silently disconnects every guest's existing subscription.

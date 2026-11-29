@@ -44,7 +44,8 @@ RSpec.describe Reminders::Dispatch do
     {
       Time.utc(2027, 2, 10, 3, 30) => "सुबह 9:00 बजे",      # 09:00 IST
       Time.utc(2027, 2, 10, 7, 0) => "दोपहर 12:30 बजे",     # 12:30 IST
-      Time.utc(2027, 2, 10, 15, 30) => "रात 9:00 बजे"       # 21:00 IST
+      Time.utc(2027, 2, 10, 15, 30) => "रात 9:00 बजे",      # 21:00 IST
+      Time.utc(2027, 2, 9, 20, 30) => "रात 2:00 बजे"        # 02:00 IST
     }.each do |at, phrase|
       event.update_columns(starts_at: at)
       expect(Reminders::Message.new(event.reload, household, now: at - 30.minutes).text).to eq("Sangeet #{phrase} Grand Hall में शुरू होगा।")
@@ -55,8 +56,8 @@ RSpec.describe Reminders::Dispatch do
     event.update_columns(starts_at: Time.utc(2027, 2, 12, 12, 30), remind_minutes_before: 3000)
     household.update!(locale: "hi")
     dispatch(Time.utc(2027, 2, 10, 12, 0))
-    expect(Push::Sender).to have_received(:deliver).with(anything, hash_including(body: "Sangeet 12 फर को शाम 6:00 बजे Grand Hall में शुरू होगा।"))
-    expect(provider).to have_received(:send_template).with(hash_including(params: [ "Sangeet", "12 फर, शाम 6:00 बजे", "Grand Hall", household.guest_url ]))
+    expect(Push::Sender).to have_received(:deliver).with(anything, hash_including(body: "Sangeet 12 फरवरी को शाम 6:00 बजे Grand Hall में शुरू होगा।"))
+    expect(provider).to have_received(:send_template).with(hash_including(params: [ "Sangeet", "12 फरवरी, शाम 6:00 बजे", "Grand Hall", household.guest_url ]))
     household.update!(locale: "en")
     english = Reminders::Message.new(event.reload, household, now: Time.utc(2027, 2, 10, 12, 0))
     expect(english.text).to eq("Sangeet starts on 12 Feb at 6:00 PM at Grand Hall.")
