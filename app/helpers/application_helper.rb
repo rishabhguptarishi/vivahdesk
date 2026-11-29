@@ -1,4 +1,9 @@
 module ApplicationHelper
+  # DEMO_MODE=true marks a free-tier demo deployment (see docs/deploy.md).
+  def demo_mode?
+    ENV["DEMO_MODE"] == "true"
+  end
+
   # The event's map link, only when it is a plain http(s) url. Anything else
   # (javascript:, data:, garbage) is never rendered as a link.
   def safe_map_url(event)

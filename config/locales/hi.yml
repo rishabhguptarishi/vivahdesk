@@ -5,6 +5,7 @@
 # and framework error messages come from the rails-i18n gem.
 hi:
   app:
+    demo_banner: "डेमो डिप्लॉयमेंट। असली निमंत्रण न भेजें।"
     name: "वेडिंग मैनेजर"
   sessions:
     rate_limited: "बहुत ज़्यादा प्रयास हो गए हैं। कृपया एक मिनट रुककर दोबारा कोशिश करें।"

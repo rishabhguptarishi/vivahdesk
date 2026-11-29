@@ -29,6 +29,7 @@
 
 en:
   app:
+    demo_banner: "Demo deployment. Do not send real invitations."
     name: "Wedding Manager"
   sessions:
     rate_limited: "Too many attempts. Please wait a minute and try again."
