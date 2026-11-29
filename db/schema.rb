@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_114641) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_114641) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "events", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.string "name", null: false
+    t.string "kind", default: "other", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at"
+    t.string "venue_name"
+    t.text "address"
+    t.string "map_url"
+    t.string "dress_code"
+    t.text "notes"
+    t.integer "position", null: false
+    t.boolean "visible_to_guests", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wedding_id", "position"], name: "index_events_on_wedding_id_and_position"
+    t.index ["wedding_id"], name: "index_events_on_wedding_id"
   end
 
   create_table "login_codes", force: :cascade do |t|
@@ -120,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_114641) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "events", "weddings"
   add_foreign_key "member_invites", "users", column: "invited_by_id"
   add_foreign_key "member_invites", "weddings"
   add_foreign_key "memberships", "users"

@@ -73,6 +73,38 @@ en:
       rsvp_deadline: "RSVP by %{date}"
       role: "Your role: %{role}"
       members: "Members"
+      events: "Events"
+      no_events: "No events yet."
+      manage_events: "Manage events"
+    events:
+      index:
+        title: "Events"
+        empty: "No events yet."
+        new: "Add an event"
+        hidden: "Hidden from guests"
+        edit: "Edit"
+        duplicate: "Duplicate"
+        delete: "Delete"
+        confirm_delete: "Delete this event?"
+        move_up: "Move up"
+        move_down: "Move down"
+      new:
+        title: "New event"
+      edit:
+        title: "Edit event"
+      form:
+        submit: "Save event"
+        time_zone_hint: "Times are in %{zone}."
+      create:
+        created: "Event created."
+      update:
+        updated: "Event updated."
+      destroy:
+        destroyed: "Event deleted."
+      move:
+        moved: "Event moved."
+      duplicate:
+        duplicated: "Event duplicated. It is hidden from guests until you change that."
     members:
       last_owner: "A wedding must keep at least one owner."
       index:
@@ -97,8 +129,28 @@ en:
       create:
         sent: "Invite sent to %{email}."
         invalid: "Please enter a valid email address and role."
+  events:
+    copy_name: "%{name} (copy)"
+    kinds:
+      mehendi: "Mehendi"
+      haldi: "Haldi"
+      sangeet: "Sangeet"
+      ceremony: "Ceremony"
+      reception: "Reception"
+      other: "Other"
   activerecord:
     attributes:
+      event:
+        name: "Name"
+        kind: "Type"
+        starts_at: "Starts"
+        ends_at: "Ends"
+        venue_name: "Venue"
+        address: "Address"
+        map_url: "Map link"
+        dress_code: "Dress code"
+        notes: "Notes"
+        visible_to_guests: "Visible to guests"
       wedding:
         title: "Title"
         starts_on: "Starts on"
@@ -111,6 +163,10 @@ en:
         cover_image: "Cover image"
     errors:
       models:
+        event:
+          attributes:
+            ends_at:
+              on_or_after_start: "must not be before the start"
         wedding:
           attributes:
             ends_on:

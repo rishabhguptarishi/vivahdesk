@@ -1,0 +1,93 @@
+require "rails_helper"
+
+RSpec.describe Event do
+  let(:wedding) { create(:wedding) }
+
+  it "requires name and starts_at" do
+    event = wedding.events.build
+    expect(event).not_to be_valid
+    expect(event.errors).to include(:name, :starts_at)
+  end
+
+  it "requires ends_at not before starts_at" do
+    event = build(:event, wedding: wedding, ends_at: Time.utc(2027, 2, 10, 12, 0))
+    expect(event).not_to be_valid
+    expect(event.errors).to include(:ends_at)
+    event.ends_at = event.starts_at
+    expect(event).to be_valid
+  end
+
+  it "rejects an unknown kind and defaults visible_to_guests to true" do
+    expect(wedding.events.build(kind: "bogus", name: "x", starts_at: Time.current)).not_to be_valid
+    expect(wedding.events.build.visible_to_guests).to be(true)
+  end
+
+  it "only accepts http(s) map links" do
+    expect(build(:event, map_url: "javascript:alert(1)")).not_to be_valid
+    expect(build(:event, map_url: "https://maps.example.com/x")).to be_valid
+    expect(build(:event, map_url: "")).to be_valid
+  end
+
+  it "assigns max+1 positions per wedding" do
+    a = create(:event, wedding: wedding)
+    b = create(:event, wedding: wedding)
+    other = create(:event)
+    expect([ a.position, b.position, other.position ]).to eq([ 1, 2, 1 ])
+    expect(wedding.events.pluck(:id)).to eq([ a.id, b.id ])
+  end
+
+  describe "#move_to" do
+    let!(:events) { create_list(:event, 4, wedding: wedding) }
+
+    it "reorders without gaps" do
+      events[3].move_to(1)
+      expect(wedding.events.reload.map(&:id)).to eq([ events[3], events[0], events[1], events[2] ].map(&:id))
+      expect(wedding.events.pluck(:position)).to eq([ 1, 2, 3, 4 ])
+      events[0].reload.move_to(4)
+      expect(wedding.events.reload.last).to eq(events[0])
+      expect(wedding.events.pluck(:position)).to eq([ 1, 2, 3, 4 ])
+    end
+
+    it "clamps out-of-range positions" do
+      events[0].move_to(99)
+      expect(events[0].reload.position).to eq(4)
+      events[0].move_to(0)
+      expect(events[0].reload.position).to eq(1)
+    end
+  end
+
+  it "closes the gap when destroyed" do
+    events = create_list(:event, 3, wedding: wedding)
+    events[1].destroy
+    expect(wedding.events.pluck(:position)).to eq([ 1, 2 ])
+  end
+
+  it "duplicates as an unsaved hidden copy" do
+    event = create(:event, wedding: wedding, name: "Haldi", venue_name: "Garden")
+    copy = event.duplicate
+    expect(copy).to be_new_record
+    expect(copy).to have_attributes(name: "Haldi (copy)", visible_to_guests: false, venue_name: "Garden", wedding: wedding)
+    expect(copy.save).to be(true)
+    expect(copy.position).to eq(2)
+  end
+
+  describe "#local_starts_on" do
+    let(:instant) { Time.utc(2027, 2, 9, 17, 30) }
+
+    it "uses the wedding time zone" do
+      event = build(:event, wedding: build(:wedding, time_zone: "Asia/Kolkata"), starts_at: instant)
+      expect(event.local_starts_on).to eq(Date.new(2027, 2, 9))
+      ny = build(:event, wedding: build(:wedding, time_zone: "America/New_York"), starts_at: instant)
+      expect(ny.local_starts_on).to eq(Date.new(2027, 2, 9))
+      expect(ny.starts_at.in_time_zone("America/New_York").strftime("%H:%M")).to eq("12:30")
+    end
+
+    it "does not use the IST date for a late-night event in another zone" do
+      late = Time.utc(2027, 2, 9, 23, 0)
+      ny = build(:event, wedding: build(:wedding, time_zone: "America/New_York"), starts_at: late)
+      expect(ny.local_starts_on).to eq(Date.new(2027, 2, 9))
+      kolkata = build(:event, wedding: build(:wedding, time_zone: "Asia/Kolkata"), starts_at: late)
+      expect(kolkata.local_starts_on).to eq(Date.new(2027, 2, 10))
+    end
+  end
+end

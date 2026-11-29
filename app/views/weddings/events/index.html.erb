@@ -1,0 +1,29 @@
+<%= render "shared/flash" %>
+<%= link_to t("weddings.show.back"), wedding_path(Current.wedding), class: "text-sm text-gray-600 underline" %>
+<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
+<% if @events.empty? %>
+  <p class="mt-4 text-gray-600"><%= t(".empty") %></p>
+<% else %>
+  <ul class="mt-4 space-y-2">
+    <% @events.each_with_index do |event, index| %>
+      <li class="rounded-md border border-gray-200 p-4">
+        <span class="font-semibold"><%= event.name %></span>
+        <span class="block text-sm text-gray-600"><%= t("events.kinds.#{event.kind}") %> &middot; <%= l(event.starts_at.in_time_zone(Current.wedding.time_zone), format: :short) %><% if event.venue_name.present? %> &middot; <%= event.venue_name %><% end %></span>
+        <% unless event.visible_to_guests %><span class="block text-sm text-gray-500"><%= t(".hidden") %></span><% end %>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <% if index > 0 %>
+            <%= button_to t(".move_up"), move_wedding_event_path(Current.wedding, event), params: { position: event.position - 1 }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+          <% end %>
+          <% if index < @events.size - 1 %>
+            <%= button_to t(".move_down"), move_wedding_event_path(Current.wedding, event), params: { position: event.position + 1 }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+          <% end %>
+          <%= link_to t(".edit"), edit_wedding_event_path(Current.wedding, event), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+          <%= button_to t(".duplicate"), duplicate_wedding_event_path(Current.wedding, event), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+          <%= button_to t(".delete"), wedding_event_path(Current.wedding, event), method: :delete,
+                form: { data: { turbo_confirm: t(".confirm_delete") } }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<%= link_to t(".new"), new_wedding_event_path(Current.wedding), class: "mt-4 inline-block underline" %>

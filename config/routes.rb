@@ -6,6 +6,12 @@ Rails.application.routes.draw do
     scope module: :weddings do
       resources :members, only: %i[index update destroy]
       resources :member_invites, only: :create
+      resources :events, except: :show do
+        member do
+          post :move
+          post :duplicate
+        end
+      end
     end
   end
   resources :member_invites, only: :show, param: :token do

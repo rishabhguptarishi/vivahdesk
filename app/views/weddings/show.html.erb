@@ -10,3 +10,14 @@
 <% end %>
 <p class="mt-2 text-sm text-gray-600"><%= t("weddings.show.role", role: t("weddings.roles.#{Current.membership.role}")) %></p>
 <%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "mt-4 inline-block underline" %>
+<h2 class="mt-6 text-lg font-semibold"><%= t("weddings.show.events") %></h2>
+<% if @wedding.events.empty? %>
+  <p class="mt-2 text-gray-600"><%= t("weddings.show.no_events") %></p>
+<% else %>
+  <ul class="mt-2 space-y-1">
+    <% @wedding.events.each do |event| %>
+      <li><span class="font-medium"><%= event.name %></span> <span class="text-sm text-gray-600">&middot; <%= l(event.starts_at.in_time_zone(@wedding.time_zone), format: :short) %></span></li>
+    <% end %>
+  </ul>
+<% end %>
+<%= link_to t("weddings.show.manage_events"), wedding_events_path(@wedding), class: "mt-2 inline-block underline" %>
