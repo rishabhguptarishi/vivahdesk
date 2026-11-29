@@ -2,17 +2,22 @@ class Household < ApplicationRecord
   include NormalizesPhone
 
   SIDES = %w[bride groom both].freeze
+  RESPONSES = %w[pending attending declined].freeze
 
   belongs_to :wedding
   has_many :guests, dependent: :destroy
   has_many :event_invitations, dependent: :destroy
   has_many :events, through: :event_invitations
   has_many :rsvp_changes, dependent: :delete_all
+  has_many :travel_plans, dependent: :destroy
+  has_one :family_travel_plan, -> { where(guest_id: nil) }, class_name: "TravelPlan", inverse_of: :household
 
   accepts_nested_attributes_for :guests, allow_destroy: true,
                                 reject_if: ->(attrs) { attrs["id"].blank? && attrs["name"].blank? }
 
   enum :side, SIDES.index_with(&:itself), default: "both", validate: true
+
+  enum :response, RESPONSES.index_with(&:itself), default: "pending", prefix: :response, validate: true
 
   before_validation :assign_locale, on: :create
   before_validation :default_seats, on: :create
@@ -21,6 +26,7 @@ class Household < ApplicationRecord
   validates :name, presence: true
   validates :seats_allowed, numericality: { only_integer: true, greater_than_or_equal_to: 1 }
   validates :token, presence: true, uniqueness: true
+  validates :dietary_note, length: { maximum: 500 }
 
   scope :kept, -> { where(discarded_at: nil) }
 
@@ -31,6 +37,8 @@ class Household < ApplicationRecord
 
     "#{config.app_protocol}://#{config.app_host}/i/#{token}"
   end
+
+  def main_contact = guests.find_by(main_contact: true)
 
   def open_seats = [ seats_allowed - guests.count, 0 ].max
 

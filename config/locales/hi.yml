@@ -129,6 +129,10 @@ hi:
         kinds:
           rsvp: "RSVP उत्तर बदला गया"
           token_regenerated: "परिवार का लिंक नया बनाया गया"
+          response: "परिवार का उत्तर बदला गया"
+          member_added: "परिवार का सदस्य जोड़ा गया"
+          member_removed: "परिवार का सदस्य हटाया गया"
+          travel_changed: "यात्रा योजना बदली गई"
     events:
       index:
         title: "कार्यक्रम"
@@ -410,6 +414,16 @@ hi:
       messages:
         invalid_phone: "सही फ़ोन नंबर नहीं है"
       models:
+        guest:
+          attributes:
+            main_contact:
+              taken: "इस परिवार के किसी दूसरे सदस्य के लिए पहले से तय है"
+        travel_plan:
+          attributes:
+            departure_on:
+              on_or_after_arrival: "आगमन की तिथि के बराबर या उसके बाद की होनी चाहिए"
+            guest:
+              not_in_household: "इसी परिवार का सदस्य होना चाहिए"
         event:
           attributes:
             ends_at:

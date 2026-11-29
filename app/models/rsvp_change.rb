@@ -1,6 +1,6 @@
 # Append-only log of RSVP answers and household-link rotations.
 class RsvpChange < ApplicationRecord
-  KINDS = %w[rsvp token_regenerated].freeze
+  KINDS = %w[rsvp token_regenerated response member_added member_removed travel_changed].freeze
 
   belongs_to :wedding
   belongs_to :household

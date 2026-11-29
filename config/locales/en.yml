@@ -153,6 +153,10 @@ en:
         kinds:
           rsvp: "RSVP answer changed"
           token_regenerated: "Household link renewed"
+          response: "Family response changed"
+          member_added: "Family member added"
+          member_removed: "Family member removed"
+          travel_changed: "Travel plan changed"
     events:
       index:
         title: "Events"
@@ -434,6 +438,16 @@ en:
       messages:
         invalid_phone: "is not a valid phone number"
       models:
+        guest:
+          attributes:
+            main_contact:
+              taken: "is already set for another member of this household"
+        travel_plan:
+          attributes:
+            departure_on:
+              on_or_after_arrival: "must be on or after the arrival date"
+            guest:
+              not_in_household: "must belong to this household"
         event:
           attributes:
             ends_at:

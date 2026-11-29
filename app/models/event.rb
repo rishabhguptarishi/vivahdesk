@@ -8,6 +8,7 @@ class Event < ApplicationRecord
   enum :kind, KINDS.index_with(&:itself), default: "other", validate: true
 
   validates :name, :starts_at, presence: true
+  validates :remind_minutes_before, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :map_url, format: { with: %r{\Ahttps?://\S+\z}i }, allow_blank: true
   validate :ends_at_not_before_starts_at
 

@@ -21,6 +21,24 @@ RSpec.describe Household do
     expect(household.reload.token).to eq(fresh)
   end
 
+  it "has a pending response, reminders on and no responded_at by default" do
+    household = create(:household)
+    expect(household).to be_response_pending
+    expect(household.whatsapp_reminders).to be(true)
+    expect(household.responded_at).to be_nil
+  end
+
+  it "has prefixed response predicates" do
+    expect(build(:household, response: "attending")).to be_response_attending
+    expect(build(:household, response: "declined")).to be_response_declined
+    expect(build(:household, response: "maybe")).not_to be_valid
+  end
+
+  it "limits the dietary note to 500 characters" do
+    expect(build(:household, dietary_note: "a" * 501)).not_to be_valid
+    expect(build(:household, dietary_note: "a" * 500)).to be_valid
+  end
+
   it "defaults locale to the wedding's default locale" do
     wedding = create(:wedding, default_locale: "hi")
     expect(create(:household, wedding:).locale).to eq("hi")

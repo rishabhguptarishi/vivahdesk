@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,6 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.boolean "visible_to_guests", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "remind_minutes_before", default: 30, null: false
     t.index ["wedding_id", "position"], name: "index_events_on_wedding_id_and_position"
     t.index ["wedding_id"], name: "index_events_on_wedding_id"
   end
@@ -80,7 +81,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.string "phone"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "relation"
+    t.boolean "added_by_guest", default: false, null: false
+    t.datetime "reviewed_at"
+    t.boolean "main_contact", default: false, null: false
     t.index ["household_id"], name: "index_guests_on_household_id"
+    t.index ["household_id"], name: "index_guests_one_main_contact_per_household", unique: true, where: "main_contact"
   end
 
   create_table "households", force: :cascade do |t|
@@ -96,6 +102,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.datetime "discarded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "response", default: "pending", null: false
+    t.datetime "responded_at"
+    t.text "dietary_note"
+    t.boolean "whatsapp_reminders", default: true, null: false
     t.index ["token"], name: "index_households_on_token", unique: true
     t.index ["wedding_id", "discarded_at"], name: "index_households_on_wedding_id_and_discarded_at"
     t.index ["wedding_id"], name: "index_households_on_wedding_id"
@@ -178,6 +188,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "travel_plans", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "guest_id"
+    t.date "arrival_on"
+    t.time "arrival_time"
+    t.date "departure_on"
+    t.time "departure_time"
+    t.string "transport_mode"
+    t.string "transport_number"
+    t.string "station"
+    t.boolean "needs_parking", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["guest_id"], name: "index_travel_plans_on_guest_id", unique: true
+    t.index ["household_id"], name: "index_travel_plans_on_household_id"
+    t.index ["household_id"], name: "index_travel_plans_one_family_plan_per_household", unique: true, where: "(guest_id IS NULL)"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", null: false
     t.string "name"
@@ -234,6 +262,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   add_foreign_key "rsvps", "events"
   add_foreign_key "rsvps", "guests"
   add_foreign_key "sessions", "users"
+  add_foreign_key "travel_plans", "guests"
+  add_foreign_key "travel_plans", "households"
   add_foreign_key "wedding_exports", "users", column: "requested_by_id"
   add_foreign_key "wedding_exports", "weddings"
 end

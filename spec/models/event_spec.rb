@@ -91,3 +91,11 @@ RSpec.describe Event do
     end
   end
 end
+
+RSpec.describe Event, "reminder lead time" do
+  it "defaults to 30 minutes and rejects a negative value" do
+    expect(create(:event).remind_minutes_before).to eq(30)
+    expect(build(:event, remind_minutes_before: -1)).not_to be_valid
+    expect(build(:event, remind_minutes_before: 0)).to be_valid
+  end
+end
