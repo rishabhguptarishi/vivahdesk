@@ -34,4 +34,41 @@ RSpec.describe AskQuestion do
     user.destroy!
     expect(question.reload.user_id).to be_nil
   end
+
+  describe "#expire_if_stale!" do
+    it "fails a pending question older than the window and leaves fresh ones alone" do
+      old = described_class.create!(wedding:, user:, question: "q", created_at: 4.minutes.ago)
+      fresh = described_class.create!(wedding:, user:, question: "q")
+      old.expire_if_stale!
+      fresh.expire_if_stale!
+      expect(old).to have_attributes(status: "failed", answer: I18n.t("ask.fallback.stale"))
+      expect(fresh.status).to eq("pending")
+    end
+
+    it "does not overwrite an answer that landed after this copy was loaded" do
+      question = described_class.create!(wedding:, user:, question: "q", created_at: 4.minutes.ago)
+      loaded = described_class.find(question.id)
+      described_class.where(id: question.id).update_all(status: "answered", answer: "Real answer") # rubocop:disable Rails/SkipsModelValidations
+
+      loaded.expire_if_stale!
+
+      expect(question.reload).to have_attributes(status: "answered", answer: "Real answer")
+      expect(loaded).to have_attributes(status: "answered", answer: "Real answer")
+    end
+
+    it "issues one conditional update" do
+      question = described_class.create!(wedding:, user:, question: "q", created_at: 4.minutes.ago)
+      sql = []
+      callback = ->(*, payload) { sql << payload[:sql] if payload[:sql].start_with?("UPDATE") }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { question.expire_if_stale! }
+      expect(sql.sole).to match(/WHERE .*"status" = 'pending'|"status" = \$\d/)
+    end
+  end
+
+  it "is polled for longer than the stale window (70 tries of 3 seconds)" do
+    js = Rails.root.join("app/javascript/controllers/ask_poll_controller.js").read
+    tries = js[/MAX_TRIES = (\d+)/, 1].to_i
+    interval = js[/INTERVAL = (\d+)/, 1].to_i
+    expect(tries * interval / 1000.0).to be > described_class::STALE_AFTER.to_i
+  end
 end

@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Backs up the live stream: while a question is pending, asks the server every
-// 3 seconds (40 times at most) and swaps in the finished question. Stops as soon
-// as the element is replaced by the stream, which disconnects the controller.
+// 3 seconds and swaps in the finished question. 70 tries (3.5 minutes) outlast
+// the 3-minute stale window (AskQuestion::STALE_AFTER), so by the time polling
+// stops the server has answered or expired the question. Stops as soon as the
+// element is replaced by the stream, which disconnects the controller.
 export default class extends Controller {
   static values = { url: String }
-  static MAX_TRIES = 40
+  static MAX_TRIES = 70
   static INTERVAL = 3000
 
   connect() {

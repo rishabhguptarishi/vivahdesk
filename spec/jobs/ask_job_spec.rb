@@ -63,6 +63,23 @@ RSpec.describe AskJob do
     expect(guest_question.reload).to have_attributes(status: "answered", answer: "Soon.")
   end
 
+  it "saves and broadcasts the real answer when the row was expired while the engine was working" do
+    question.update_columns(created_at: 4.minutes.ago) # rubocop:disable Rails/SkipsModelValidations
+    client = fake_client(final_message("Raj is coming."))
+    expired_status = nil
+    allow(client).to receive(:create).and_wrap_original do |original, *args, **kwargs|
+      expired_status = AskQuestion.find(question.id).expire_if_stale!.status
+      original.call(*args, **kwargs)
+    end
+
+    messages = capture_broadcasts(question.to_gid_param) { run_with(client) }
+
+    expect(expired_status).to eq("failed") # the row really was expired mid-run
+    expect(question.reload).to have_attributes(status: "answered", answer: "Raj is coming.")
+    expect(messages.sole).to include("Raj is coming.")
+    expect(messages.sole).not_to include(I18n.t("ask.fallback.stale"))
+  end
+
   it "does nothing for a question that is gone or already finished" do
     done = create(:ask_question, wedding:, user:, status: "answered", answer: "Done")
     expect { described_class.perform_now(done.id, "en") }.not_to have_broadcasted_to(done.to_gid_param)

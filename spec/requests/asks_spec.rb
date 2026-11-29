@@ -104,6 +104,13 @@ RSpec.describe "Organizer Ask", type: :request, ask: true do
       expect(response).to have_http_status(:accepted)
     end
 
+    it "is never cached, whether pending or finished" do
+      status(create(:ask_question, wedding:, user: organizer))
+      expect(response.headers["Cache-Control"]).to include("no-store")
+      status(create(:ask_question, wedding:, user: organizer, answer: "x", status: "answered"))
+      expect(response.headers["Cache-Control"]).to include("no-store")
+    end
+
     it "treats a stale pending question as failed" do
       question = create(:ask_question, wedding:, user: organizer, created_at: 4.minutes.ago)
       status(question)

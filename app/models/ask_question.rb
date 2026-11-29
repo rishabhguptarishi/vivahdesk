@@ -21,11 +21,13 @@ class AskQuestion < ApplicationRecord
 
   def stale_pending? = pending? && created_at < STALE_AFTER.ago
 
+  # One conditional UPDATE: an answer that landed since this copy was loaded is
+  # never overwritten. Either way the copy reflects the stored row afterwards.
   def expire_if_stale!
     return self unless stale_pending?
 
-    update_columns(status: "failed", answer: I18n.t("ask.fallback.stale")) # rubocop:disable Rails/SkipsModelValidations
-    self
+    self.class.where(id:, status: "pending").update_all(status: "failed", answer: I18n.t("ask.fallback.stale")) # rubocop:disable Rails/SkipsModelValidations
+    reload
   end
 
   def asker_type = user_id ? "organizer" : "guest"

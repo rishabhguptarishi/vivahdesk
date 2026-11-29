@@ -28,7 +28,9 @@ module AskSubmission
   end
 
   # Polled by pending questions: 202 while still waiting, the final partial once done.
+  # Never cached: a stored "pending" must not outlive the answer.
   def render_ask_status(ask_question)
+    response.headers["Cache-Control"] = "no-store"
     ask_question.expire_if_stale!
     return head(:accepted) if ask_question.pending?
 

@@ -89,6 +89,13 @@ RSpec.describe "Guest Ask", type: :request, ask: true do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "is never cached, whether pending or finished" do
+      get guest_ask_path(token: household.token, id: create(:ask_question, wedding:, household:).id)
+      expect(response.headers["Cache-Control"]).to include("no-store")
+      get guest_ask_path(token: household.token, id: create(:ask_question, wedding:, household:, answer: "x", status: "answered").id)
+      expect(response.headers["Cache-Control"]).to include("no-store")
+    end
+
     it "treats a stale pending question as failed" do
       question = create(:ask_question, wedding:, household:, created_at: 4.minutes.ago)
       get guest_ask_path(token: household.token, id: question.id)
