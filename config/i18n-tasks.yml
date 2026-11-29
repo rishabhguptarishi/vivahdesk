@@ -1,0 +1,19 @@
+base_locale: en
+locales: [en, hi]
+
+data:
+  read:
+    - config/locales/%{locale}.yml
+    - config/locales/**/*.%{locale}.yml
+  write:
+    - config/locales/%{locale}.yml
+
+search:
+  paths:
+    - app/
+  exclude:
+    - app/assets
+
+ignore_unused:
+  - "activerecord.*"
+  - "helpers.*"
