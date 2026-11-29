@@ -15,6 +15,19 @@ class AskQuestion < ApplicationRecord
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
 
+  # A question still pending this long after it was asked will never be answered
+  # (a lost job, a crashed worker): it is shown, and polled, as failed.
+  STALE_AFTER = 3.minutes
+
+  def stale_pending? = pending? && created_at < STALE_AFTER.ago
+
+  def expire_if_stale!
+    return self unless stale_pending?
+
+    update_columns(status: "failed", answer: I18n.t("ask.fallback.stale")) # rubocop:disable Rails/SkipsModelValidations
+    self
+  end
+
   def asker_type = user_id ? "organizer" : "guest"
 
   private

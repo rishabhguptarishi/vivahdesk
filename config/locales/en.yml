@@ -614,6 +614,7 @@ en:
     rate_limited: "You have asked a lot of questions. Please try again in a while."
   ask:
     fallback:
+      stale: "No answer arrived. Please ask again."
       failed: "Sorry, I could not answer that just now. Please try again in a moment."
       refused: "Sorry, I am not able to help with that question."
   login_code_mailer:

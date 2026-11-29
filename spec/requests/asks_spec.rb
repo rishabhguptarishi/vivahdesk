@@ -79,6 +79,64 @@ RSpec.describe "Organizer Ask", type: :request, ask: true do
     expect(response).to redirect_to(new_session_path)
   end
 
+  it "does not count an invalid question against the rate limit" do
+    expect(Ask::RateLimiter).not_to receive(:allow?)
+    ask("  ")
+    ask("x" * 501)
+  end
+
+  describe "the status endpoint" do
+    def status(question, as: organizer)
+      sign_in(as)
+      get wedding_ask_path(wedding, question)
+    end
+
+    it "returns the final partial for an answered question" do
+      question = create(:ask_question, wedding:, user: organizer, question: "Q1", answer: "The answer", status: "answered")
+      status(question)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("The answer", %(id="#{ActionView::RecordIdentifier.dom_id(question)}"))
+      expect(response.body).not_to include("ask-poll")
+    end
+
+    it "answers 202 while the question is still pending" do
+      status(create(:ask_question, wedding:, user: organizer))
+      expect(response).to have_http_status(:accepted)
+    end
+
+    it "treats a stale pending question as failed" do
+      question = create(:ask_question, wedding:, user: organizer, created_at: 4.minutes.ago)
+      status(question)
+      expect(response.body).to include(I18n.t("ask.fallback.stale"))
+      expect(question.reload.status).to eq("failed")
+    end
+
+    it "is a 404 for another user's question or another wedding's" do
+      theirs = create(:ask_question, wedding:, user: owner, answer: "x", status: "answered")
+      status(theirs)
+      expect(response).to have_http_status(:not_found)
+      status(create(:ask_question, wedding: create(:wedding), user: organizer))
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "pending questions in the box" do
+    it "poll for their status and subscribe to their stream" do
+      pending = create(:ask_question, wedding:, user: organizer)
+      sign_in(organizer)
+      get wedding_dashboard_path(wedding)
+      expect(response.body).to include('data-controller="ask-poll"', %(data-ask-poll-url-value="#{wedding_ask_path(wedding, pending)}"), "turbo-cable-stream-source")
+    end
+
+    it "show a stale pending question as failed and no longer subscribe" do
+      create(:ask_question, wedding:, user: organizer, created_at: 4.minutes.ago)
+      sign_in(organizer)
+      get wedding_dashboard_path(wedding)
+      expect(response.body).to include(I18n.t("ask.fallback.stale"))
+      expect(response.body).not_to include("turbo-cable-stream-source", "ask-poll")
+    end
+  end
+
   describe "the box" do
     it "shows on organizer pages with only this user's last 5 questions in this wedding" do
       6.times { |i| create(:ask_question, wedding:, user: organizer, question: "Mine #{i}", answer: "Answer #{i}", status: "answered") }

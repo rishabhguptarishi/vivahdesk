@@ -12,6 +12,10 @@ class Weddings::AsksController < ApplicationController
     @ask_questions = Current.wedding.ask_questions.includes(:user, :household).recent.limit(200)
   end
 
+  def show
+    render_ask_status(AskQuestion.where(wedding: Current.wedding, user: Current.user).find(params[:id]))
+  end
+
   def create
     engine = Ask::Engine.new(wedding: Current.wedding, user: Current.user)
     submit_ask(engine, rate_key: "ask:user:#{Current.user.id}", fallback_url: wedding_path(Current.wedding))

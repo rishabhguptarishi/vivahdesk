@@ -1,5 +1,5 @@
 <%# locals: (ask_question:) %>
-<li id="<%= dom_id(ask_question) %>">
+<li id="<%= dom_id(ask_question) %>"<% if ask_question.pending? %> data-controller="ask-poll" data-ask-poll-url-value="<%= ask_poll_path(ask_question) %>"<% end %>>
   <p class="font-medium"><%= ask_question.question %></p>
   <% if ask_question.pending? %>
     <%= turbo_stream_from ask_question %>

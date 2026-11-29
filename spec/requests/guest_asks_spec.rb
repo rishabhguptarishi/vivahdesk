@@ -67,6 +67,35 @@ RSpec.describe "Guest Ask", type: :request, ask: true do
     expect(AskQuestion.last).to have_attributes(household:, wedding:)
   end
 
+  it "does not count an invalid question against the rate limit" do
+    expect(Ask::RateLimiter).not_to receive(:allow?)
+    ask("")
+  end
+
+  describe "the status endpoint" do
+    it "returns the final partial for the household's answered question" do
+      question = create(:ask_question, wedding:, household:, answer: "Haldi is on the 10th", status: "answered")
+      get guest_ask_path(token: household.token, id: question.id)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Haldi is on the 10th")
+      expect(response.headers["Referrer-Policy"]).to eq("no-referrer")
+    end
+
+    it "is a 404 for another household's question and for an unknown token" do
+      other = create(:ask_question, wedding:, household: create(:household, wedding:), answer: "x", status: "answered")
+      get guest_ask_path(token: household.token, id: other.id)
+      expect(response).to have_http_status(:not_found)
+      get guest_ask_path(token: "nope", id: other.id)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "treats a stale pending question as failed" do
+      question = create(:ask_question, wedding:, household:, created_at: 4.minutes.ago)
+      get guest_ask_path(token: household.token, id: question.id)
+      expect(response.body).to include(I18n.t("ask.fallback.stale"))
+    end
+  end
+
   describe "the box on the guest page" do
     it "shows only this household's last 5 questions" do
       6.times { |i| create(:ask_question, wedding:, household:, question: "Ours #{i}", answer: "Answer #{i}", status: "answered") }
