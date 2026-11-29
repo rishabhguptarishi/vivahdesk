@@ -1,0 +1,30 @@
+<div class="mx-auto w-full md:w-2/3">
+  <% if alert %>
+    <p class="mb-5 inline-block rounded-lg bg-red-50 px-3 py-2 font-medium text-red-600" id="alert"><%= alert %></p>
+  <% end %>
+
+  <% if @pending_email %>
+    <h1 class="text-3xl font-bold"><%= t("sessions.code.title") %></h1>
+    <p class="mt-2 text-gray-600"><%= t("sessions.code.hint", email: @pending_email) %></p>
+    <%= form_with url: session_path, class: "contents" do |form| %>
+      <%= form.hidden_field :email, value: @pending_email %>
+      <div class="my-5">
+        <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code",
+              maxlength: 6, pattern: "[0-9]{6}", placeholder: t("sessions.code.placeholder"),
+              class: "mt-2 block w-full rounded-md border border-gray-400 px-3 py-2 text-2xl tracking-widest" %>
+      </div>
+      <%= form.submit t("sessions.code.submit"), class: "w-full cursor-pointer rounded-md bg-gray-900 px-4 py-2.5 font-medium text-white sm:w-auto" %>
+    <% end %>
+  <% else %>
+    <h1 class="text-3xl font-bold"><%= t("sessions.new.title") %></h1>
+    <p class="mt-2 text-gray-600"><%= t("sessions.new.hint") %></p>
+    <%= form_with url: session_path, class: "contents" do |form| %>
+      <div class="my-5">
+        <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username",
+              placeholder: t("sessions.new.email_placeholder"),
+              class: "mt-2 block w-full rounded-md border border-gray-400 px-3 py-2" %>
+      </div>
+      <%= form.submit t("sessions.new.submit"), class: "w-full cursor-pointer rounded-md bg-gray-900 px-4 py-2.5 font-medium text-white sm:w-auto" %>
+    <% end %>
+  <% end %>
+</div>

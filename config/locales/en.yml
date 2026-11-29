@@ -30,3 +30,26 @@
 en:
   app:
     name: "Wedding Manager"
+  sessions:
+    rate_limited: "Too many attempts. Please wait a minute and try again."
+    invalid_email: "Please enter a valid email address."
+    invalid_code: "That code is wrong or has expired. Please try again."
+    new:
+      title: "Sign in"
+      hint: "Enter your email and we will send you a 6-digit code. No password needed."
+      email_placeholder: "you@example.com"
+      submit: "Send code"
+    code:
+      title: "Check your email"
+      hint: "We sent a 6-digit code to %{email}. It works for 10 minutes."
+      placeholder: "123456"
+      submit: "Sign in"
+  home:
+    show:
+      signed_in_as: "Signed in as %{email}"
+      sign_out: "Sign out"
+  login_code_mailer:
+    code:
+      subject: "Your %{app} sign-in code"
+      body: "Your sign-in code is %{code}. It expires in %{minutes} minutes."
+      ignore: "If you did not ask for this code, you can ignore this email."

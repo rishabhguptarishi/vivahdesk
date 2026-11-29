@@ -1,0 +1,93 @@
+require "rails_helper"
+
+RSpec.describe "Sessions", type: :request do
+  let(:email) { "asha@example.com" }
+
+  def last_code
+    ActionMailer::Base.deliveries.last.text_part.body.to_s[/\b\d{6}\b/]
+  end
+
+  describe "GET /session/new" do
+    it "renders the email form" do
+      get new_session_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t("sessions.new.title"))
+    end
+  end
+
+  describe "POST /session with an email" do
+    it "sends exactly one mail containing the code" do
+      expect { post session_path, params: { email: email } }
+        .to change { ActionMailer::Base.deliveries.size }.by(1)
+      mail = ActionMailer::Base.deliveries.last
+      expect(mail.to).to eq([ email ])
+      expect(last_code).to match(/\A\d{6}\z/)
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "shows the code step afterwards" do
+      post session_path, params: { email: email }
+      follow_redirect!
+      expect(response.body).to include(I18n.t("sessions.code.title"))
+    end
+
+    it "rejects an invalid email without sending mail" do
+      expect { post session_path, params: { email: "nope" } }
+        .not_to(change { ActionMailer::Base.deliveries.size })
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe "POST /session with email and code" do
+    it "starts a session and lets the user into protected pages" do
+      post session_path, params: { email: email }
+      post session_path, params: { email: email, code: last_code }
+      expect(response).to redirect_to(root_url)
+      expect(Session.count).to eq(1)
+      expect(Session.last.user.email).to eq(email)
+      expect(cookies[:session_id]).to be_present
+    end
+
+    it "does not start a session for a wrong code" do
+      post session_path, params: { email: email }
+      post session_path, params: { email: email, code: "000000" }
+      expect(response).to redirect_to(new_session_path)
+      expect(Session.count).to eq(0)
+    end
+  end
+
+  describe "protected pages" do
+    it "redirects anonymous visitors to sign in" do
+      get root_path
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  describe "DELETE /session" do
+    it "ends the session" do
+      post session_path, params: { email: email }
+      post session_path, params: { email: email, code: last_code }
+      delete session_path
+      expect(response).to redirect_to(new_session_path)
+      expect(Session.count).to eq(0)
+    end
+  end
+
+  describe "rate limiting" do
+    around do |example|
+      original = Rails.cache
+      Rails.cache = ActiveSupport::Cache::MemoryStore.new
+      example.run
+    ensure
+      Rails.cache = original
+    end
+
+    it "limits create to 5 per minute" do
+      5.times { post session_path, params: { email: email } }
+      expect(response).to redirect_to(new_session_path)
+      expect { post session_path, params: { email: email } }
+        .not_to(change { ActionMailer::Base.deliveries.size })
+      expect(flash[:alert]).to eq(I18n.t("sessions.rate_limited"))
+    end
+  end
+end

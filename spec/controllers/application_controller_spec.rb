@@ -2,6 +2,8 @@ require "rails_helper"
 
 RSpec.describe ApplicationController, type: :controller do
   controller do
+    allow_unauthenticated_access
+
     def index
       render plain: I18n.locale.to_s
     end
@@ -27,5 +29,38 @@ RSpec.describe ApplicationController, type: :controller do
       "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/59.0.3071.125 Mobile Safari/537.36"
     get :index
     expect(response).to have_http_status(:ok)
+  end
+end
+
+RSpec.describe ApplicationController, "user locale", type: :controller do
+  controller do
+    allow_unauthenticated_access
+
+    def index
+      render plain: I18n.locale.to_s
+    end
+  end
+
+  let(:user) { create(:user, locale: "hi") }
+
+  before do
+    session_record = user.sessions.create!
+    cookies.signed[:session_id] = session_record.id
+  end
+
+  it "uses the signed-in user's locale when no param is given" do
+    get :index
+    expect(response.body).to eq("hi")
+  end
+
+  it "prefers params[:locale] over the user's locale" do
+    get :index, params: { locale: "en" }
+    expect(response.body).to eq("en")
+  end
+
+  it "falls back to the default when the user's locale is blank" do
+    user.update!(locale: nil)
+    get :index
+    expect(response.body).to eq("en")
   end
 end
