@@ -7,6 +7,7 @@ class Household < ApplicationRecord
   belongs_to :wedding
   has_many :guests, dependent: :destroy
   has_many :rsvp_changes, dependent: :delete_all
+  has_many :ask_questions, dependent: :delete_all
   has_many :travel_plans, dependent: :destroy
   has_many :push_subscriptions, dependent: :delete_all
   has_many :event_reminders, dependent: :delete_all

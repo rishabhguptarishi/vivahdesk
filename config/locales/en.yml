@@ -555,6 +555,10 @@ en:
       messages:
         invalid_phone: "is not a valid phone number"
       models:
+        ask_question:
+          attributes:
+            base:
+              exactly_one_asker: "must be asked by one organizer or one household"
         push_subscription:
           attributes:
             endpoint:
@@ -580,6 +584,10 @@ en:
           attributes:
             ends_on:
               on_or_after_start: "must be on or after the start date"
+  ask:
+    fallback:
+      failed: "Sorry, I could not answer that just now. Please try again in a moment."
+      refused: "Sorry, I am not able to help with that question."
   login_code_mailer:
     code:
       subject: "Your %{app} sign-in code"

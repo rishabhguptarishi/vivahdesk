@@ -24,7 +24,7 @@ RSpec.describe Weddings::Exporter do
 
   it "returns a zip with every data file and the cover image" do
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "wedding.json", "cover.png")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "wedding.json", "cover.png")
   end
 
   it "exports push subscriptions with the endpoint host only, never keys or the full endpoint" do
@@ -77,6 +77,16 @@ RSpec.describe Weddings::Exporter do
     expect(rows.first.to_h).to include("event_id" => event.id.to_s, "course" => "starters", "name" => "'=SUM(1)", "diet" => "jain")
   end
 
+  it "exports the Ask log with asker type, question, answer and status, guarding formulas" do
+    AskQuestion.create!(wedding:, household:, question: "=SUM(A1) when is haldi?", answer: "On the 10th.", status: "answered")
+    AskQuestion.create!(wedding:, user: create(:user), question: "Who is coming?", answer: "+cmd", status: "failed")
+    rows = CSV.parse(entries["ask_questions.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(rows.headers).to eq(%w[created_at asker_type question answer status])
+    expect(rows.map { |r| r.to_h.slice("asker_type", "status") }).to eq([ { "asker_type" => "guest", "status" => "answered" }, { "asker_type" => "organizer", "status" => "failed" } ])
+    expect(rows[0]["question"]).to start_with("'=")
+    expect(rows[1]["answer"]).to start_with("'+")
+  end
+
   it "describes the wedding as JSON without guest link tokens" do
     json = JSON.parse(entries["wedding.json"])
     expect(json).to include("title" => "Asha & Ravi", "slug" => wedding.slug)
@@ -86,7 +96,7 @@ RSpec.describe Weddings::Exporter do
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "wedding.json", "cover.csv")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "wedding.json", "cover.csv")
     expect(entries["guests.csv"]).to include("राज शर्मा")
   end
 

@@ -531,6 +531,10 @@ hi:
       messages:
         invalid_phone: "सही फ़ोन नंबर नहीं है"
       models:
+        ask_question:
+          attributes:
+            base:
+              exactly_one_asker: "एक आयोजक या एक परिवार द्वारा पूछा जाना चाहिए"
         push_subscription:
           attributes:
             endpoint:
@@ -556,6 +560,10 @@ hi:
           attributes:
             ends_on:
               on_or_after_start: "शुरू होने की तिथि के बराबर या उसके बाद की होनी चाहिए"
+  ask:
+    fallback:
+      failed: "क्षमा करें, मैं अभी इसका उत्तर नहीं दे सका। कृपया थोड़ी देर में फिर कोशिश करें।"
+      refused: "क्षमा करें, मैं इस प्रश्न में मदद नहीं कर सकता।"
   login_code_mailer:
     code:
       subject: "आपका %{app} साइन-इन कोड"

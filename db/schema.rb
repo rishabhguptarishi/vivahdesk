@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100006) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100006) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "ask_questions", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.bigint "user_id"
+    t.bigint "household_id"
+    t.string "question", limit: 500, null: false
+    t.text "answer"
+    t.jsonb "tools_used", default: [], null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_ask_questions_on_household_id"
+    t.index ["user_id"], name: "index_ask_questions_on_user_id"
+    t.index ["wedding_id"], name: "index_ask_questions_on_wedding_id"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'answered'::character varying, 'failed'::character varying, 'refused'::character varying]::text[])", name: "ask_questions_status_check"
+  end
+
   create_table "event_reminders", force: :cascade do |t|
     t.bigint "event_id", null: false
     t.bigint "household_id", null: false
@@ -52,7 +70,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100006) do
     t.index ["event_id", "household_id", "channel"], name: "index_event_reminders_uniqueness", unique: true
     t.index ["event_id"], name: "index_event_reminders_on_event_id"
     t.index ["household_id"], name: "index_event_reminders_on_household_id"
-    t.check_constraint "channel::text = ANY (ARRAY['push'::character varying, 'whatsapp'::character varying]::text[])", name: "event_reminders_channel_check"
+    t.check_constraint "channel::text = ANY (ARRAY['push'::character varying::text, 'whatsapp'::character varying::text])", name: "event_reminders_channel_check"
   end
 
   create_table "events", force: :cascade do |t|
@@ -254,6 +272,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100006) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "ask_questions", "households"
+  add_foreign_key "ask_questions", "users"
+  add_foreign_key "ask_questions", "weddings"
   add_foreign_key "event_reminders", "events"
   add_foreign_key "event_reminders", "households"
   add_foreign_key "events", "weddings"

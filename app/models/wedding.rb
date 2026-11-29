@@ -8,6 +8,7 @@ class Wedding < ApplicationRecord
   has_many :users, through: :memberships
   has_many :member_invites, dependent: :destroy
   has_many :events, -> { order(:position, :id) }, dependent: :destroy
+  has_many :ask_questions, dependent: :delete_all
   has_many :households, dependent: :destroy
   has_many :wedding_exports, dependent: :destroy
   has_one_attached :cover_image
@@ -49,6 +50,7 @@ class Wedding < ApplicationRecord
     blobs = stored_blobs.to_a
     transaction do
       households = Household.where(wedding_id: id).select(:id)
+      AskQuestion.where(wedding_id: id).delete_all
       RsvpChange.where(wedding_id: id).delete_all
       EventReminder.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
       PushSubscription.where(household_id: households).delete_all
