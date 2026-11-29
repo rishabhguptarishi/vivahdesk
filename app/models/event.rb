@@ -2,6 +2,7 @@ class Event < ApplicationRecord
   KINDS = %w[mehendi haldi sangeet ceremony reception other].freeze
 
   belongs_to :wedding
+  has_many :menu_items, -> { order(:position, :id) }, dependent: :destroy
 
   enum :kind, KINDS.index_with(&:itself), default: "other", validate: true
 

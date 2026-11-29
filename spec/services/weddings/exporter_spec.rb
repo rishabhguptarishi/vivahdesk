@@ -9,6 +9,7 @@ RSpec.describe Weddings::Exporter do
 
   before do
     event
+    create(:menu_item, event:, name: "=SUM(1)", course: "starters", diet: "jain")
     household.update!(response: "attending", dietary_note: "=nuts")
     create(:travel_plan, household:, guest:, station: "=cmd|calc")
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "cover.png", content_type: "image/png")
@@ -22,7 +23,7 @@ RSpec.describe Weddings::Exporter do
   end
 
   it "returns a zip with every data file and the cover image" do
-    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "travel_plans.csv",
+    expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
                                             "rsvp_changes.csv", "wedding.json", "cover.png")
   end
 
@@ -53,6 +54,12 @@ RSpec.describe Weddings::Exporter do
     expect(entries["travel_plans.csv"]).to include("'=cmd|calc")
   end
 
+  it "exports menu items with the formula guard" do
+    rows = CSV.parse(entries["menu_items.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(rows.headers).to eq(%w[id event_id course name diet position])
+    expect(rows.first.to_h).to include("event_id" => event.id.to_s, "course" => "starters", "name" => "'=SUM(1)", "diet" => "jain")
+  end
+
   it "describes the wedding as JSON without guest link tokens" do
     json = JSON.parse(entries["wedding.json"])
     expect(json).to include("title" => "Asha & Ravi", "slug" => wedding.slug)
@@ -61,7 +68,7 @@ RSpec.describe Weddings::Exporter do
 
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
-    expect(entries.keys).to contain_exactly("events.csv", "households.csv", "guests.csv", "travel_plans.csv",
+    expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
                                             "rsvp_changes.csv", "wedding.json", "cover.csv")
     expect(entries["guests.csv"]).to include("राज शर्मा")
   end

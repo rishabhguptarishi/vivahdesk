@@ -25,6 +25,13 @@ class Guest::RsvpsController < ApplicationController
     redirect_to guest_rsvp_path(token: @household.token, done: 1, locale: chosen_locale), status: :see_other
   end
 
+  # One .ics with every visible event; the same lookup and protections as the page.
+  def calendar
+    events = @household.wedding.events.where(visible_to_guests: true).merge(Event.ordered).includes(:wedding).to_a
+    response.headers["Content-Disposition"] = %(attachment; filename="#{@household.wedding.slug}.ics")
+    render plain: Calendar::Ics.for(@household.wedding, events), content_type: "text/calendar"
+  end
+
   private
 
   # Search engines and referrers must never see a household link.
@@ -56,7 +63,7 @@ class Guest::RsvpsController < ApplicationController
 
   def render_page(status: :ok, submitted: nil)
     @wedding = @household.wedding
-    @events = @wedding.events.where(visible_to_guests: true).merge(Event.ordered).to_a
+    @events = @wedding.events.where(visible_to_guests: true).merge(Event.ordered).includes(:menu_items).to_a
     @open = @wedding.rsvp_open?
     load_response_form(submitted:)
     render :show, status:

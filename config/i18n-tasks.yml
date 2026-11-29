@@ -19,6 +19,7 @@ ignore_unused:
   - "activerecord.*"
   - "helpers.*"
   - "events.kinds.*"               # Event::KINDS
+  - "menu_items.{courses,diets}.*" # MenuItem::COURSES, MenuItem::DIETS
   - "guest.rate_limited.*"         # Rack::Attack throttled page (config/initializers)
   - "guests.age_groups.*"          # Guest::AGE_GROUPS
   - "guests.import.errors.*"       # Guests::CsvImport error keys

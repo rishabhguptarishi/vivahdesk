@@ -15,6 +15,7 @@
   <ul class="mt-2 space-y-2">
     <%= render partial: "event", collection: @events, locals: { wedding: @wedding } %>
   </ul>
+  <p class="mt-3 text-sm"><%= link_to t(".add_all"), guest_calendar_path(token: @household.token, locale: chosen_locale), class: "text-blue-700 underline" %></p>
 
   <% if @open %>
     <%= render "response_form", url: guest_rsvp_path(token: @household.token, locale: chosen_locale), method: :patch, household: @household,

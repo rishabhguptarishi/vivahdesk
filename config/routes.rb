@@ -34,12 +34,17 @@ Rails.application.routes.draw do
           post :move
           post :duplicate
         end
+        resources :menu_items, except: %i[index show new] do
+          post :move, on: :member
+        end
       end
     end
   end
   # The personal household link; Household#guest_url builds the same path.
   get "i/:token", to: "guest/rsvps#show", as: :guest_rsvp, format: false
   patch "i/:token", to: "guest/rsvps#update", format: false
+  # Under /i/:token/ so the guest-link throttles count it.
+  get "i/:token/calendar.ics", to: "guest/rsvps#calendar", as: :guest_calendar, format: false
 
   resources :member_invites, only: :show, param: :token do
     post :accept, on: :member

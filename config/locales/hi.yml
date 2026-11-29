@@ -166,6 +166,30 @@ hi:
         moved: "कार्यक्रम की जगह बदल गई।"
       duplicate:
         duplicated: "कार्यक्रम की प्रतिलिपि बन गई। आप इसे बदलने तक यह अतिथियों से छिपी रहेगी।"
+    menu_items:
+      section:
+        title: "मेनू"
+        hint: "अतिथि यह मेनू अपने पेज पर देखते हैं। वे व्यंजन नहीं चुनते।"
+        empty: "अभी कोई व्यंजन नहीं है।"
+        add: "व्यंजन जोड़ें"
+        submit: "व्यंजन जोड़ें"
+        edit: "बदलें"
+        delete: "हटाएँ"
+        confirm_delete: "क्या आप यह व्यंजन हटाना चाहते हैं?"
+        move_up: "ऊपर ले जाएँ"
+        move_down: "नीचे ले जाएँ"
+      edit:
+        title: "व्यंजन बदलें"
+        back: "कार्यक्रम पर वापस जाएँ"
+        submit: "व्यंजन सहेजें"
+      create:
+        created: "व्यंजन जुड़ गया।"
+      update:
+        updated: "व्यंजन अपडेट हो गया।"
+      destroy:
+        destroyed: "व्यंजन हटा दिया गया।"
+      move:
+        moved: "व्यंजन की जगह बदल गई।"
     households:
       back: "अतिथि सूची पर वापस जाएँ"
       index:
@@ -325,6 +349,9 @@ hi:
       time_format: "%a %-d %b %Y, %-I:%M %p"
       map: "नक्शा खोलें"
       dress_code: "परिधान: %{value}"
+      add_google: "Google Calendar में जोड़ें"
+      menu:
+        title: "मेनू"
       invalid:
         title: "लिंक नहीं मिला"
         body: "यह लिंक मान्य नहीं है। कृपया इसे जाँच लें, या मेज़बानों से संपर्क करें।"
@@ -390,6 +417,7 @@ hi:
       show:
         for_household: "%{name} के लिए"
         events: "कार्यक्रम"
+        add_all: "सभी कार्यक्रम जोड़ें (.ics)"
         nothing_yet: "अभी उत्तर देने के लिए कुछ नहीं है। कार्यक्रम तैयार होने पर मेज़बान इस पृष्ठ को अपडेट करेंगे, इसलिए कृपया कुछ समय बाद फिर देखें।"
         save: "मेरे उत्तर सहेजें"
         closed: "RSVP %{date} को बंद हो गए। कोई बदलाव करने के लिए कृपया मेज़बानों से संपर्क करें।"
@@ -421,6 +449,23 @@ hi:
         conflicting_phone: "इस परिवार का फ़ोन नंबर पहले से अलग दर्ज है (मिला: \"%{value}\")।"
         invalid_phone: "\"%{value}\" सही फ़ोन नंबर नहीं है।"
         household_exists: "इस विवाह में \"%{name}\" नाम का परिवार पहले से मौजूद है।"
+  calendar:
+    dress_code: "परिधान: %{value}"
+  menu_items:
+    courses:
+      starters: "शुरुआती व्यंजन"
+      mains: "मुख्य भोजन"
+      breads: "रोटी और ब्रेड"
+      rice: "चावल"
+      desserts: "मिठाई"
+      drinks: "पेय"
+      live_counter: "लाइव काउंटर"
+      other: "अन्य"
+    diets:
+      veg: "शाकाहारी"
+      non_veg: "मांसाहारी"
+      jain: "जैन"
+      vegan: "वीगन"
   events:
     copy_name: "%{name} (प्रतिलिपि)"
     kinds:
@@ -443,6 +488,10 @@ hi:
         departure_on: "लौटने की तिथि"
         transport_number: "यात्रा की संख्या"
         station: "स्टेशन या हवाई अड्डा"
+      menu_item:
+        course: "कोर्स"
+        name: "व्यंजन"
+        diet: "आहार"
       event:
         name: "नाम"
         kind: "प्रकार"

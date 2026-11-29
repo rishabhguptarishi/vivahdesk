@@ -53,6 +53,7 @@ class Wedding < ApplicationRecord
       TravelPlan.where(household_id: households).delete_all
       Guest.where(household_id: households).delete_all
       Household.where(wedding_id: id).delete_all
+      MenuItem.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
       Event.where(wedding_id: id).delete_all
       MemberInvite.where(wedding_id: id).delete_all
       Membership.where(wedding_id: id).delete_all

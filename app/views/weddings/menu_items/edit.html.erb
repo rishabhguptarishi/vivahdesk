@@ -1,0 +1,4 @@
+<%= render "shared/flash" %>
+<%= link_to t(".back"), edit_wedding_event_path(Current.wedding, @event), class: "text-sm text-gray-600 underline" %>
+<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
+<%= render "weddings/menu_items/form", menu_item: @menu_item, url: wedding_event_menu_item_path(Current.wedding, @event, @menu_item), method: :patch, submit: t(".submit") %>

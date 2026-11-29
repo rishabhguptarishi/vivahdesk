@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -137,6 +137,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100003) do
     t.index ["wedding_id"], name: "index_memberships_on_wedding_id"
   end
 
+  create_table "menu_items", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.string "course", null: false
+    t.string "name", limit: 100, null: false
+    t.string "diet", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "position"], name: "index_menu_items_on_event_id_and_position"
+  end
+
   create_table "rsvp_changes", force: :cascade do |t|
     t.bigint "wedding_id", null: false
     t.bigint "household_id", null: false
@@ -225,6 +236,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100003) do
   add_foreign_key "member_invites", "weddings"
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
+  add_foreign_key "menu_items", "events"
   add_foreign_key "rsvp_changes", "households"
   add_foreign_key "rsvp_changes", "weddings"
   add_foreign_key "sessions", "users"

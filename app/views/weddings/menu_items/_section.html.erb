@@ -1,0 +1,30 @@
+<% items = event.menu_items.reject(&:new_record?) %>
+<section class="mt-8 border-t border-gray-200 pt-6">
+  <h2 class="text-xl font-semibold"><%= t(".title") %></h2>
+  <p class="mt-1 text-sm text-gray-600"><%= t(".hint") %></p>
+  <% if items.empty? %>
+    <p class="mt-3 text-gray-600"><%= t(".empty") %></p>
+  <% else %>
+    <ul class="mt-3 space-y-2">
+      <% items.each_with_index do |item, index| %>
+        <li class="rounded-md border border-gray-200 p-3">
+          <span class="font-medium"><%= item.name %></span>
+          <span class="block text-sm text-gray-600"><%= t("menu_items.courses.#{item.course}") %> &middot; <%= t("menu_items.diets.#{item.diet}") %></span>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <% if index > 0 %>
+              <%= button_to t(".move_up"), move_wedding_event_menu_item_path(Current.wedding, event, item), params: { position: item.position - 1 }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+            <% end %>
+            <% if index < items.size - 1 %>
+              <%= button_to t(".move_down"), move_wedding_event_menu_item_path(Current.wedding, event, item), params: { position: item.position + 1 }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+            <% end %>
+            <%= link_to t(".edit"), edit_wedding_event_menu_item_path(Current.wedding, event, item), class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+            <%= button_to t(".delete"), wedding_event_menu_item_path(Current.wedding, event, item), method: :delete,
+                  form: { data: { turbo_confirm: t(".confirm_delete") } }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <h3 class="mt-6 font-semibold"><%= t(".add") %></h3>
+  <%= render "weddings/menu_items/form", menu_item: menu_item, url: wedding_event_menu_items_path(Current.wedding, event), method: :post, submit: t(".submit") %>
+</section>

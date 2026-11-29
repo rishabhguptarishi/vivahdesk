@@ -10,4 +10,6 @@
   <% if event.dress_code.present? %>
     <p class="text-sm text-gray-700"><%= t("guest.rsvps.dress_code", value: event.dress_code) %></p>
   <% end %>
+  <%= render "menu", event: event %>
+  <p class="mt-2 text-sm"><a href="<%= Calendar::GoogleLink.for(event) %>" rel="noopener noreferrer" target="_blank" class="text-blue-700 underline"><%= t("guest.rsvps.add_google") %></a></p>
 </li>

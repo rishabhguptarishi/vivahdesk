@@ -20,6 +20,7 @@ module Weddings
       path = Pathname(Dir.mktmpdir("wedding-export")).join("#{@wedding.slug}.zip")
       Zip::OutputStream.open(path.to_s) do |zip|
         add(zip, "events.csv", csv(*events))
+        add(zip, "menu_items.csv", csv(*menu_items))
         add(zip, "households.csv", csv(*households))
         add(zip, "guests.csv", csv(*guests))
         add(zip, "travel_plans.csv", csv(*travel_plans))
@@ -47,6 +48,12 @@ module Weddings
     def events
       cols = %w[id name kind starts_at ends_at venue_name address map_url dress_code notes position visible_to_guests]
       [ cols, Event.where(wedding_id: @wedding.id).order(:position, :id).map { |e| cols.map { |c| e[c] } } ]
+    end
+
+    def menu_items
+      cols = %w[id event_id course name diet position]
+      scope = MenuItem.where(event_id: Event.where(wedding_id: @wedding.id).select(:id))
+      [ cols, scope.order(:id).map { |item| cols.map { |c| item[c] } } ]
     end
 
     def households

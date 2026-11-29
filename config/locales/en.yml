@@ -190,6 +190,30 @@ en:
         moved: "Event moved."
       duplicate:
         duplicated: "Event duplicated. It is hidden from guests until you change that."
+    menu_items:
+      section:
+        title: "Menu"
+        hint: "Guests see this menu on their page. They do not choose dishes."
+        empty: "No dishes yet."
+        add: "Add a dish"
+        submit: "Add dish"
+        edit: "Edit"
+        delete: "Delete"
+        confirm_delete: "Delete this dish?"
+        move_up: "Move up"
+        move_down: "Move down"
+      edit:
+        title: "Edit dish"
+        back: "Back to event"
+        submit: "Save dish"
+      create:
+        created: "Dish added."
+      update:
+        updated: "Dish updated."
+      destroy:
+        destroyed: "Dish deleted."
+      move:
+        moved: "Dish moved."
     households:
       back: "Back to guest list"
       index:
@@ -349,6 +373,9 @@ en:
       time_format: "%a %-d %b %Y, %-I:%M %p"
       map: "Open map"
       dress_code: "Dress code: %{value}"
+      add_google: "Add to Google Calendar"
+      menu:
+        title: "Menu"
       invalid:
         title: "Link not found"
         body: "This link is not valid. Please check it, or contact the hosts."
@@ -414,6 +441,7 @@ en:
       show:
         for_household: "For %{name}"
         events: "The events"
+        add_all: "Add all events (.ics)"
         nothing_yet: "There is nothing to answer yet. The hosts will update this page when events are ready, so please check back soon."
         save: "Save my answers"
         closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."
@@ -445,6 +473,23 @@ en:
         conflicting_phone: "This household already has a different phone number (got \"%{value}\")."
         invalid_phone: "\"%{value}\" is not a valid phone number."
         household_exists: "A household named \"%{name}\" already exists in this wedding."
+  calendar:
+    dress_code: "Dress code: %{value}"
+  menu_items:
+    courses:
+      starters: "Starters"
+      mains: "Mains"
+      breads: "Breads"
+      rice: "Rice"
+      desserts: "Desserts"
+      drinks: "Drinks"
+      live_counter: "Live counters"
+      other: "Other"
+    diets:
+      veg: "Vegetarian"
+      non_veg: "Non-vegetarian"
+      jain: "Jain"
+      vegan: "Vegan"
   events:
     copy_name: "%{name} (copy)"
     kinds:
@@ -467,6 +512,10 @@ en:
         departure_on: "Departure date"
         transport_number: "Transport number"
         station: "Station or airport"
+      menu_item:
+        course: "Course"
+        name: "Dish"
+        diet: "Diet"
       event:
         name: "Name"
         kind: "Type"

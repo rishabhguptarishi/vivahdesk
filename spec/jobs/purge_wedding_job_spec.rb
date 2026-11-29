@@ -10,8 +10,8 @@ RSpec.describe PurgeWeddingJob do
     create(:membership, user:, wedding:)
     MemberInvite.create!(wedding:, invited_by: user, email: "x@example.com", role: "organizer",
                          token_digest: SecureRandom.hex(8), expires_at: 1.day.from_now)
-    create(:event, wedding:)
-    create(:event, wedding:)
+    create(:menu_item, event: create(:event, wedding:))
+    create(:menu_item, event: create(:event, wedding:))
     household = create(:household, wedding:)
     guest = create(:guest, household:)
     create(:travel_plan, household:)
@@ -29,6 +29,7 @@ RSpec.describe PurgeWeddingJob do
     { memberships: Membership.where(wedding_id: wedding.id).count,
       invites: MemberInvite.where(wedding_id: wedding.id).count,
       events: Event.where(wedding_id: wedding.id).count,
+      menu_items: MenuItem.joins(:event).where(events: { wedding_id: wedding.id }).count,
       households: Household.where(wedding_id: wedding.id).count,
       guests: Guest.joins(:household).where(households: { wedding_id: wedding.id }).count,
       travel_plans: TravelPlan.joins(:household).where(households: { wedding_id: wedding.id }).count,
