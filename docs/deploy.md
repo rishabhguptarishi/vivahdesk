@@ -42,6 +42,12 @@ values). Never commit real values.
 | `R2_SECRET_ACCESS_KEY` | yes (secret) | The matching secret. | |
 | `R2_BUCKET` | yes | Bucket for uploads and `backups/`. | `wedding-manager` |
 | `R2_ENDPOINT` | yes | The account's S3 endpoint. | `https://<account-id>.r2.cloudflarestorage.com` |
+| `ANTHROPIC_API_KEY` | no (secret) | Turns on Ask (organizers and guests), which calls the Anthropic API with model `claude-opus-5-5`. Ask is hidden everywhere while this is empty. See [Ask](#ask-anthropic). | |
+| `VAPID_PUBLIC_KEY` | no | Public half of the push key pair. Push reminders are off unless all three `VAPID_*` values are set. See [Push reminders](#push-reminders-and-whatsapp). | |
+| `VAPID_PRIVATE_KEY` | no (secret) | Private half of the pair. | |
+| `VAPID_SUBJECT` | no | Contact for push services, a `mailto:` or `https:` URL. | `mailto:ops@example.com` |
+| `WHATSAPP_PROVIDER` | no (default `Whatsapp::LogOnly`) | Class name of the WhatsApp driver (see `app/services/whatsapp/provider.rb`). The default sends nothing and only logs a redacted line. | `Whatsapp::LogOnly` |
+| `WHATSAPP_REMINDER_TEMPLATE` | no (default `event_reminder`) | Name of the approved WhatsApp template the reminder uses. Its four values are: event, time, venue, guest link. | `event_reminder` |
 | `TRUSTED_PROXIES` | no | Comma-separated IPs or CIDR ranges of your reverse proxy when it has public addresses. See [Trusted proxies](#trusted-proxies). | `203.0.113.0/24,2001:db8::/32` |
 | `RAILS_LOG_LEVEL` | no (default `info`) | Log verbosity. | `info` |
 | `RAILS_MAX_THREADS` | no (default `3`) | Threads per process and database pool size. | `3` |
@@ -64,6 +70,39 @@ the Docker build sets `SECRET_KEY_BASE_DUMMY=1` and skips the check.)
 ```sh
 APP_HOST=rsvp.example.com bin/rails console
 ```
+
+## Push reminders and WhatsApp
+
+Event-start reminders go out through Web Push and, for households that opted
+in, WhatsApp. A reminder is sent at most once per event, channel and household,
+only to attending households.
+
+Generate the VAPID key pair once, with the `web-push` gem, and keep it: changing
+it later silently disconnects every guest's existing subscription.
+
+```sh
+APP_HOST=rsvp.example.com bin/rails runner 'k = WebPush.generate_key; puts k.public_key, k.private_key'
+```
+
+The first line is `VAPID_PUBLIC_KEY`, the second `VAPID_PRIVATE_KEY`. Set
+`VAPID_SUBJECT` to `mailto:you@example.com`. All three are set in the hosting
+dashboard (`sync: false` in `render.yaml`).
+
+WhatsApp: the default driver only logs. To send for real, add a driver class
+that implements `send_template(to:, template:, params:, locale:)`, register and
+approve the template (with the four values above, in English and Hindi) with the
+provider, then set `WHATSAPP_PROVIDER` and `WHATSAPP_REMINDER_TEMPLATE`. A
+misspelled class name is logged once per run and WhatsApp is skipped; nothing
+is marked as sent.
+
+## Ask (Anthropic)
+
+Ask answers organizers' and guests' questions from the wedding's own data. A
+guest only ever sees answers about their own household. Set `ANTHROPIC_API_KEY`
+to enable it; it is never called in tests. **Before launch, do one real smoke
+test with a real key**: ask one organizer question and one guest question
+(for example "Who has not replied yet?" and "When does the haldi start?") and
+confirm the answers arrive, in both English and Hindi.
 
 ## Render free-tier demo
 
@@ -159,10 +198,30 @@ Do this before the first real wedding, and before any real guest link is sent.
 4. Confirm a backup runs and appears in `backups/`, and that you can restore it.
 5. Send a test login code and an invite to yourself.
 
+## Export and import limits
+
+The wedding export (a zip of CSV files) is for safekeeping and spreadsheets, not
+a full restore. The guest CSV import reads only the columns it understands:
+
+- `main_contact` and `response` are exported but not imported (set them in the
+  app after import).
+- Member phone numbers are not in the CSV; only the household phone is.
+- Push subscriptions are exported as household, created time and endpoint host
+  only (never keys or full endpoints); reminders and Ask questions are exported
+  for reference and are not importable.
+
 ## Pre-launch checklist
 
 - [ ] Hindi copy reviewed by a native speaker (the Hindi locale file is marked
-      as needing owner review).
+      as needing owner review), including the reminder wording ("शाम 6:00 बजे")
+      and the Ask messages.
+- [ ] Owner decision pending: whether guests may see answers about other
+      guests (guest-to-guest Ask visibility). Today a guest's Ask sees only
+      their own household.
+- [ ] One real Ask smoke test with `ANTHROPIC_API_KEY` set (see
+      [Ask](#ask-anthropic)).
+- [ ] VAPID keys generated and set; a real push reminder received on Android
+      and on an iPhone with the page added to the Home Screen.
 - [ ] Legal review of how guest personal data is handled under India's Digital
       Personal Data Protection (DPDP) Act: notice and consent wording, retention
       (deleted weddings are purged after 14 days), and who may access exports.

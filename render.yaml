@@ -44,6 +44,19 @@ services:
         sync: false
       - key: R2_ENDPOINT
         sync: false
+      # Ask (optional: hidden while the key is empty), push reminders and WhatsApp.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: WHATSAPP_PROVIDER
+        sync: false
+      - key: WHATSAPP_REMINDER_TEMPLATE
+        sync: false
 
 databases:
   - name: wedding-manager-db

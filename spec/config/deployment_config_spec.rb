@@ -29,6 +29,9 @@ RSpec.describe "Deployment config" do
     expect(env["SOLID_QUEUE_IN_PUMA"]["value"]).to eq("true")
     expect(env["RAILS_MASTER_KEY"]).to include("sync" => false)
     expect(env["SECRET_KEY_BASE"]).to include("sync" => false)
+    %w[ANTHROPIC_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT WHATSAPP_PROVIDER WHATSAPP_REMINDER_TEMPLATE].each do |key|
+      expect(env[key]).to eq("key" => key, "sync" => false)
+    end
     expect(env["DATABASE_URL"]["fromDatabase"]).to include("property" => "connectionString")
   end
 end
