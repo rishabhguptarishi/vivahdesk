@@ -289,6 +289,9 @@ en:
         unknown_age_group: "Unknown age group \"%{value}\". Use adult, child or infant."
         unknown_meal: "Unknown meal \"%{value}\". Use veg, non_veg, jain, no_onion_garlic or other."
         unknown_event: "Unknown event \"%{name}\"."
+        conflicting_side: "This household already has a different side. Use the same side on every row (got \"%{value}\")."
+        conflicting_phone: "This household already has a different phone number (got \"%{value}\")."
+        conflicting_events: "This row names different events from the household's first row. Use the same events on every row, or leave the cell blank."
         household_exists: "A household named \"%{name}\" already exists in this wedding."
   events:
     copy_name: "%{name} (copy)"

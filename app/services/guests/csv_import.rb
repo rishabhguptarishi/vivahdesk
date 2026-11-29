@@ -61,7 +61,7 @@ module Guests
       @existing = @wedding.households.kept.pluck(:name).to_set { |name| name.strip.downcase }
       @events = @wedding.events.to_a
       read_rows
-      Result.new(rows: @errors.empty? ? @groups.values : [], errors: @errors.sort_by(&:line))
+      Result.new(rows: @errors.empty? ? @groups.values.map { |row| row.with(side: row.side || "both") } : [], errors: @errors.sort_by(&:line))
     rescue CSV::MalformedCSVError => e
       failure(e.line_number || 1, :malformed, detail: e.message)
     end
@@ -87,18 +87,32 @@ module Guests
       return @errors << error(line, :household_blank) if household.blank?
       return @errors << error(line, :guest_blank) if guest.blank?
 
-      side = choice(row, "side", Household::SIDES, line, :unknown_side) || "both"
+      side = choice(row, "side", Household::SIDES, line, :unknown_side)
       age = choice(row, "age_group", Guest::AGE_GROUPS, line, :unknown_age_group) || "adult"
       meal = choice(row, "meal", Guest::MEAL_PREFERENCES, line, :unknown_meal)
-      events = events_for(cell(row, "events"), line)
+      phone = cell(row, "phone").presence
+      events_cell = cell(row, "events")
+      events = events_for(events_cell, line)
+      guest_row = GuestRow.new(guest, age, meal)
 
       key = household.downcase
       if (group = @groups[key])
-        @groups[key] = group.with(guests: group.guests + [ GuestRow.new(guest, age, meal) ])
+        @groups[key] = merge(group, line, side:, phone:, events:, events_given: events_cell.present?, guest_row:)
       else
         @errors << error(line, :household_exists, name: household) if @existing.include?(key)
-        @groups[key] = HouseholdRow.new(line, household, side, cell(row, "phone").presence, events, [ GuestRow.new(guest, age, meal) ])
+        @groups[key] = HouseholdRow.new(line, household, side, phone, events, [ guest_row ])
       end
+    end
+
+    # Later rows may add a missing side or phone and may repeat the household's
+    # values; a different non-blank value is an error rather than silently dropped.
+    def merge(group, line, side:, phone:, events:, events_given:, guest_row:)
+      @errors << error(line, :conflicting_side, value: side) if side && group.side && side != group.side
+      if phone && group.phone && phone.delete(" -") != group.phone.delete(" -")
+        @errors << error(line, :conflicting_phone, value: phone)
+      end
+      @errors << error(line, :conflicting_events) if events_given && events.to_set != group.events.to_set
+      group.with(side: group.side || side, phone: group.phone || phone, guests: group.guests + [ guest_row ])
     end
 
     # Stripped cell text; undoes the leading quote the export adds to formulas.

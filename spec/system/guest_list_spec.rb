@@ -39,6 +39,24 @@ RSpec.describe "Guest list", type: :system do
     expect(Household.last.guests.pluck(:name)).to eq([ "Meena" ])
   end
 
+  it "removes a saved guest from the edit form", js: true do
+    household = create(:household, wedding: wedding, name: "Sharma family")
+    create(:event_invitation, household: household, event: sangeet)
+    raj = create(:guest, household: household, name: "Raj")
+    sita = create(:guest, household: household, name: "Sita")
+
+    sign_in(user)
+    visit edit_wedding_household_path(wedding, household)
+    row = all("[data-guest-row]").find { |r| r.find("input[type=text]").value == "Sita" }
+    row.click_button "Remove"
+    click_button "Save household"
+
+    expect(page).to have_content("Sharma family")
+    expect(household.guests.reload.pluck(:name)).to eq([ "Raj" ])
+    expect(Rsvp.where(guest_id: sita.id)).to be_empty
+    expect(Rsvp.where(guest_id: raj.id).count).to eq(1)
+  end
+
   it "asks for confirmation, then deletes a household and its rsvp rows", js: true do
     household = create(:household, wedding: wedding, name: "Sharma family")
     create(:event_invitation, household: household, event: sangeet)

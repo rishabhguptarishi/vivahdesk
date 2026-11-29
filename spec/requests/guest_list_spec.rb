@@ -337,6 +337,16 @@ RSpec.describe "Guest list", type: :request do
       expect(other_household.reload.name).not_to eq("Hijacked")
     end
 
+    it "404s when a guest id from another wedding's household is sent with _destroy" do
+      sign_in(user)
+      mine = household("Sharma")
+      foreign = create(:guest, household: other_household, name: "Foreign")
+      patch wedding_household_path(wedding, mine),
+            params: { household: { name: "Sharma", guests_attributes: { "0" => { id: foreign.id, _destroy: "1" } } } }
+      expect(response).to have_http_status(:not_found)
+      expect(Guest.exists?(foreign.id)).to be(true)
+    end
+
     it "404s for a discarded household" do
       sign_in(user)
       gone = household("Gone").tap { |h| h.update!(discarded_at: Time.current) }

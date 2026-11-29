@@ -130,6 +130,41 @@ RSpec.describe Guests::CsvImport do
     expect(result.rows.first.phone).to eq("+919876543210")
   end
 
+  describe "rows of one household" do
+    it "errors when a later row names different events than the first" do
+      result = import(header + "Sharma,Raj,,,,,Mehendi\nSharma,Sita,,,,,Sangeet\n").preview
+      expect(result.errors.map(&:line)).to eq([ 3 ])
+    end
+
+    it "errors when the first row means all events and a later row names one" do
+      result = import(header + "Sharma,Raj,,,,,\nSharma,Sita,,,,,Sangeet\n").preview
+      expect(result.errors.map(&:line)).to eq([ 3 ])
+    end
+
+    it "lets later rows inherit or repeat the events" do
+      result = import(header + "Sharma,Raj,,,,,Mehendi\nSharma,Sita,,,,,\nSharma,Om,,,,,mehendi\n").preview
+      expect(result.errors).to be_empty
+      expect(result.rows.first.events).to eq([ mehendi ])
+    end
+
+    it "errors on a conflicting side, case-insensitively otherwise equal" do
+      expect(import(header + "Sharma,Raj,bride,,,,\nSharma,Sita,groom,,,,\n").preview.errors.map(&:line)).to eq([ 3 ])
+      expect(import(header + "Sharma,Raj,bride,,,,\nSharma,Sita,BRIDE,,,,\n").preview.errors).to be_empty
+    end
+
+    it "errors on a conflicting phone but ignores spaces and dashes" do
+      expect(import(header + "Sharma,Raj,,98765 43210,,,\nSharma,Sita,,9123456789,,,\n").preview.errors.map(&:line)).to eq([ 3 ])
+      expect(import(header + "Sharma,Raj,,+91 98765-43210,,,\nSharma,Sita,,+919876543210,,,\n").preview.errors).to be_empty
+    end
+
+    it "uses a side and phone given only on a later row" do
+      result = import(header + "Sharma,Raj,,,,,\nSharma,Sita,groom,9876543210,,,\n").preview
+      expect(result.errors).to be_empty
+      expect(result.rows.first.side).to eq("groom")
+      expect(result.rows.first.phone).to eq("9876543210")
+    end
+  end
+
   it "builds a template listing the wedding's events" do
     template = described_class.template(wedding)
     expect(template.lines.first.strip).to eq("household,guest,side,phone,age_group,meal,events")
