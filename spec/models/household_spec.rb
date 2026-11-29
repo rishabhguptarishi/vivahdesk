@@ -132,3 +132,18 @@ RSpec.describe Guest, "phone" do
     expect(guest.errors[:phone]).to include("is not a valid phone number")
   end
 end
+
+RSpec.describe Household, "#regenerate_token!" do
+  it "logs only a short fingerprint of each token and retires the old one" do
+    household = create(:household)
+    old = household.token
+    household.regenerate_token!(actor: create(:user, name: "Asha Rao"))
+
+    change = household.rsvp_changes.last
+    expect(change).to have_attributes(kind: "token_regenerated", actor_label: "Asha Rao",
+                                      old_value: old.first(6), new_value: household.token.first(6))
+    expect(change.old_value.length).to eq(6)
+    expect(described_class.find_by(token: old)).to be_nil
+    expect(described_class.find_by(token: household.token)).to eq(household)
+  end
+end
