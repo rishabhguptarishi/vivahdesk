@@ -16,6 +16,7 @@ class Wedding < ApplicationRecord
 
   validates :title, :starts_on, :ends_on, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :whatsapp_template, length: { maximum: 1000 }
   validate :time_zone_known
   validates :default_locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }
   validate :ends_on_not_before_starts_on

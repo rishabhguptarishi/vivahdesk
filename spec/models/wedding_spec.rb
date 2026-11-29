@@ -82,4 +82,9 @@ RSpec.describe Wedding, type: :model do
       expect(wedding).to be_rsvp_open
     end
   end
+
+  it "limits the WhatsApp template to 1000 characters" do
+    expect(build(:wedding, whatsapp_template: "a" * 1000)).to be_valid
+    expect(build(:wedding, whatsapp_template: "a" * 1001)).not_to be_valid
+  end
 end
