@@ -15,6 +15,8 @@ RSpec.describe PurgeWeddingJob do
     household = create(:household, wedding:)
     guest = create(:guest, household:)
     create(:event_invitation, household:, event:)
+    create(:travel_plan, household:)
+    create(:travel_plan, household:, guest:)
     Rsvps::Record.call(guest:, event:, status: "attending", source: "organizer", actor: user)
     RsvpChange.create!(wedding:, household:, kind: "token_regenerated", actor_label: "x")
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "c.png", content_type: "image/png")
@@ -32,6 +34,7 @@ RSpec.describe PurgeWeddingJob do
       guests: Guest.joins(:household).where(households: { wedding_id: wedding.id }).count,
       invitations: EventInvitation.joins(:household).where(households: { wedding_id: wedding.id }).count,
       rsvps: Rsvp.joins(:event).where(events: { wedding_id: wedding.id }).count,
+      travel_plans: TravelPlan.joins(:household).where(households: { wedding_id: wedding.id }).count,
       changes: RsvpChange.where(wedding_id: wedding.id).count,
       exports: WeddingExport.where(wedding_id: wedding.id).count,
       wedding: Wedding.where(id: wedding.id).count }

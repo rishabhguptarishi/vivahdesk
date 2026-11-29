@@ -51,6 +51,7 @@ class Wedding < ApplicationRecord
       households = Household.where(wedding_id: id).select(:id)
       RsvpChange.where(wedding_id: id).delete_all
       Rsvp.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
+      TravelPlan.where(household_id: households).delete_all
       Guest.where(household_id: households).delete_all
       EventInvitation.where(household_id: households).delete_all
       Household.where(wedding_id: id).delete_all
