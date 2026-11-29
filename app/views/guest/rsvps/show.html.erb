@@ -17,7 +17,7 @@
   </ul>
 
   <% if @open %>
-    <%= render "form", url: guest_rsvp_path(token: @household.token), method: :patch, guests: @guests, events: @events,
+    <%= render "form", url: guest_rsvp_path(token: @household.token, locale: chosen_locale), method: :patch, guests: @guests, events: @events,
           rsvps: @rsvps, new_rows: @new_rows, submit_label: t(".save") %>
   <% else %>
     <p class="mt-6 rounded-md bg-amber-50 p-4 text-amber-900"><%= t(".closed", date: l(@wedding.rsvp_deadline_on, format: :long)) %></p>

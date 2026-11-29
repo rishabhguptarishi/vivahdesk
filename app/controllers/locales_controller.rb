@@ -14,11 +14,11 @@ class LocalesController < ApplicationController
   # over the language just saved). Same-host paths only.
   def return_path
     referer = URI.parse(request.referer.to_s)
-    return root_path unless referer.host == request.host && referer.path.match?(%r{\A/[^/\\]*})
+    return root_path unless referer.host == request.host && referer.path.match?(%r{\A/(?![/\\])})
 
     query = Rack::Utils.parse_nested_query(referer.query).except("locale")
     query.empty? ? referer.path : "#{referer.path}?#{query.to_query}"
-  rescue URI::InvalidURIError
+  rescue URI::InvalidURIError, Rack::QueryParser::ParameterTypeError, Rack::QueryParser::InvalidParameterError, ArgumentError
     root_path
   end
 end

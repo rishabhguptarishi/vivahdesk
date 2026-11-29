@@ -3,6 +3,7 @@ class Guest::RsvpsController < ApplicationController
   prepend_before_action :load_household
   prepend_before_action :set_private_headers
   layout "guest"
+  helper_method :chosen_locale
 
   def show
     @summary = params[:done].present?
@@ -19,7 +20,7 @@ class Guest::RsvpsController < ApplicationController
     end
 
     flash[:alert] = result.errors.to_sentence if result.errors.any?
-    redirect_to guest_rsvp_path(token: @household.token, done: 1), status: :see_other
+    redirect_to guest_rsvp_path(token: @household.token, done: 1, locale: chosen_locale), status: :see_other
   end
 
   private
@@ -46,6 +47,10 @@ class Guest::RsvpsController < ApplicationController
     locale = requested_locale || available_locale(@household&.locale) || I18n.default_locale
     I18n.with_locale(locale, &action)
   end
+
+  # The language picked with the toggle, so saving does not fall back to the
+  # household's; nil (omitted from urls) when the link had no ?locale=.
+  def chosen_locale = (I18n.locale if params[:locale].present?)
 
   def answers_param = params.fetch(:answers, {}).then { |value| value.respond_to?(:to_unsafe_h) ? value.to_unsafe_h : {} }
 

@@ -37,11 +37,25 @@ RSpec.describe "Languages", type: :system do
       expect(page).to have_css("html[lang=hi]")
     end
 
-    it "keeps the language when the answers are saved" do
-      visit guest_rsvp_path(token: household.token, locale: "hi")
+    it "keeps a guest's toggled language when the answers are saved (hi household switched to English)" do
+      visit guest_rsvp_path(token: household.token)
+      click_link "English"
       choose "answers_#{@guest.id}_events_#{event.id}_attending"
+      click_button "Save my answers"
+
+      expect(page).to have_css("html[lang=en]")
+      expect(page).to have_content("Thank you")
+    end
+
+    it "keeps a guest's toggled language when the answers are saved (en household viewed in Hindi)" do
+      english = create(:household, wedding:, name: "Gupta family", locale: "en")
+      create(:event_invitation, household: english, event:)
+      guest = create(:guest, household: english, name: "Ravi")
+      visit guest_rsvp_path(token: english.token, locale: "hi")
+      choose "answers_#{guest.id}_events_#{event.id}_attending"
       click_button "मेरे उत्तर सहेजें"
 
+      expect(page).to have_css("html[lang=hi]")
       expect(page).to have_content("धन्यवाद")
     end
 

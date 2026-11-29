@@ -31,6 +31,17 @@ RSpec.describe "Organizer language switch", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
+  it "ignores a same-host referer whose path starts with //" do
+    patch locale_path, params: { locale: "hi" }, headers: { "HTTP_REFERER" => "http://www.example.com//evil.com/x" }
+    expect(response).to redirect_to(root_path)
+  end
+
+  it "falls back to the default path when the referer query is malformed" do
+    patch locale_path, params: { locale: "hi" }, headers: { "HTTP_REFERER" => "http://www.example.com/weddings?a[b=1&a[]=2&a[b]=3" }
+    expect(response).to redirect_to(root_path)
+    expect(user.reload.locale).to eq("hi")
+  end
+
   it "requires CSRF protection" do
     ActionController::Base.allow_forgery_protection = true
     patch locale_path, params: { locale: "hi" }
