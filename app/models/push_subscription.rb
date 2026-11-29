@@ -14,12 +14,12 @@ class PushSubscription < ApplicationRecord
   validates :auth, presence: true, length: { maximum: 50 }
   validate :endpoint_is_allowed
 
-  after_create :trim_household_subscriptions
+  after_save :trim_household_subscriptions, if: :saved_change_to_household_id?
 
   def self.allowed_endpoint?(endpoint)
     uri = URI.parse(endpoint.to_s)
     host = uri.host.to_s.downcase
-    return false unless uri.is_a?(URI::HTTPS) && uri.port == 443 && uri.userinfo.nil?
+    return false unless uri.is_a?(URI::HTTPS) && uri.port == 443 && uri.userinfo.nil? && host.match?(/\A[a-z0-9.-]+\z/)
 
     ALLOWED_HOSTS.include?(host) || ALLOWED_HOST_SUFFIXES.any? { |suffix| host.end_with?(suffix) && host.length > suffix.length }
   rescue URI::InvalidURIError
@@ -38,9 +38,9 @@ class PushSubscription < ApplicationRecord
     errors.add(:endpoint, :not_allowed) unless self.class.allowed_endpoint?(endpoint)
   end
 
-  # A household keeps its newest devices only.
+  # A household keeps its newest devices only (a device that just moved here counts as newest).
   def trim_household_subscriptions
-    stale = household.push_subscriptions.order(created_at: :desc, id: :desc).offset(MAX_PER_HOUSEHOLD).pluck(:id)
+    stale = household.push_subscriptions.order(updated_at: :desc, id: :desc).offset(MAX_PER_HOUSEHOLD).pluck(:id)
     PushSubscription.where(id: stale).delete_all if stale.any?
   end
 end

@@ -17,6 +17,10 @@ production:
     class: PurgeWeddingJob
     queue: default
     schedule: every day at 3am
+  event_reminders:
+    class: EventRemindersJob
+    queue: default
+    schedule: every 5 minutes
   database_backup:
     class: DatabaseBackupJob
     queue: default

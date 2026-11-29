@@ -36,6 +36,14 @@ RSpec.describe "Events", type: :request do
         expect(event.reload).to have_attributes(name: "Renamed", starts_at: Time.utc(2027, 2, 10, 4, 30))
       end
 
+      it "lets the organizer set how many minutes before the start guests are reminded" do
+        event = create(:event, wedding: wedding)
+        get edit_wedding_event_path(wedding, event)
+        expect(response.body).to include("event[remind_minutes_before]")
+        patch wedding_event_path(wedding, event), params: { event: { remind_minutes_before: "90" } }
+        expect(event.reload.remind_minutes_before).to eq(90)
+      end
+
       it "destroys" do
         event = create(:event, wedding: wedding)
         expect { delete wedding_event_path(wedding, event) }.to change(Event, :count).by(-1)

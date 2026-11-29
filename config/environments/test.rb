@@ -7,6 +7,8 @@ Rails.application.configure do
   # Host and protocol used to build guest links (Household#guest_url).
   config.x.app_host = ENV.fetch("APP_HOST", "www.example.com")
   config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "http")
+  config.x.whatsapp_provider = ENV.fetch("WHATSAPP_PROVIDER", "Whatsapp::LogOnly")
+  config.x.whatsapp_reminder_template = ENV.fetch("WHATSAPP_REMINDER_TEMPLATE", "event_reminder")
 
   # Settings specified here will take precedence over those in config/application.rb.
 

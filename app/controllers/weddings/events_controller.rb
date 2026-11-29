@@ -58,6 +58,6 @@ class Weddings::EventsController < ApplicationController
   end
 
   def event_params
-    params.expect(event: %i[name kind starts_at ends_at venue_name address map_url dress_code notes visible_to_guests])
+    params.expect(event: %i[name kind starts_at ends_at venue_name address map_url dress_code notes visible_to_guests remind_minutes_before])
   end
 end

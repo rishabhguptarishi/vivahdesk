@@ -17,7 +17,8 @@ RSpec.describe PushSubscription do
     end
     %w[https://10.0.0.1/x https://localhost/x https://fcm.googleapis.com:8443/x https://evil.example/x
        https://fcm.googleapis.com.evil.example/x https://push.example.com/abc https://push.apple.com/x
-       https://evil.example/.push.apple.com https://user@fcm.googleapis.com/x https://[::1]/x].each do |url|
+       https://evil.example/.push.apple.com https://user@fcm.googleapis.com/x https://[::1]/x
+       https://evil.com%2f.push.apple.com/x https://evil.com%2f.notify.windows.com/x].each do |url|
       subscription = described_class.new(attrs.merge(endpoint: url))
       expect(subscription).not_to be_valid, url
       expect(subscription.errors[:endpoint]).to eq([ "is not a supported push service" ])
@@ -27,6 +28,15 @@ RSpec.describe PushSubscription do
   it "keeps only the newest 10 subscriptions per household" do
     11.times { |i| described_class.create!(attrs.merge(endpoint: "https://fcm.googleapis.com/fcm/send/#{i}")) }
     expect(household.push_subscriptions.count).to eq(10)
+    expect(household.push_subscriptions.pluck(:endpoint)).not_to include("https://fcm.googleapis.com/fcm/send/0")
+  end
+
+  it "keeps the 10-device cap when an endpoint moves to a household via update" do
+    moving = described_class.create!(attrs.merge(household: create(:household), endpoint: "https://fcm.googleapis.com/fcm/send/mover"))
+    10.times { |i| described_class.create!(attrs.merge(endpoint: "https://fcm.googleapis.com/fcm/send/#{i}")) }
+    moving.update!(household:)
+    expect(household.push_subscriptions.count).to eq(10)
+    expect(household.push_subscriptions.pluck(:endpoint)).to include("https://fcm.googleapis.com/fcm/send/mover")
     expect(household.push_subscriptions.pluck(:endpoint)).not_to include("https://fcm.googleapis.com/fcm/send/0")
   end
 

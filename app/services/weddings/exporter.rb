@@ -26,6 +26,7 @@ module Weddings
         add(zip, "travel_plans.csv", csv(*travel_plans))
         add(zip, "rsvp_changes.csv", csv(*rsvp_changes))
         add(zip, "push_subscriptions.csv", csv(*push_subscriptions))
+        add(zip, "event_reminders.csv", csv(*event_reminders))
         add(zip, "wedding.json", JSON.pretty_generate(wedding_json))
         add(zip, "cover#{File.extname(@wedding.cover_image.filename.to_s)}", @wedding.cover_image.download) if @wedding.cover_image.attached?
       end
@@ -91,6 +92,12 @@ module Weddings
       cols = %w[household_name created_at endpoint_host]
       scope = PushSubscription.joins(:household).where(households: { wedding_id: @wedding.id }).includes(:household)
       [ cols, scope.order(:id).map { |s| [ s.household.name, s.created_at, s.endpoint_host ] } ]
+    end
+
+    def event_reminders
+      cols = %w[event_name household_name channel sent_at]
+      scope = EventReminder.joins(:event, :household).where(events: { wedding_id: @wedding.id }).includes(:event, :household)
+      [ cols, scope.order(:id).map { |r| [ r.event.name, r.household.name, r.channel, r.sent_at ] } ]
     end
 
     def wedding_json

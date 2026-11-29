@@ -156,6 +156,7 @@ hi:
       form:
         submit: "कार्यक्रम सहेजें"
         time_zone_hint: "समय %{zone} में हैं।"
+        remind_hint: "आने वाले परिवारों को कार्यक्रम शुरू होने से इतने मिनट पहले याद दिलाया जाता है। 0 रखने पर याद दिलाना बंद रहेगा।"
       create:
         created: "कार्यक्रम बन गया।"
       update:
@@ -473,6 +474,10 @@ hi:
       non_veg: "मांसाहारी"
       jain: "जैन"
       vegan: "वीगन"
+  reminders:
+    message: "%{event} %{time} बजे %{venue} में शुरू होगा।"
+    message_without_venue: "%{event} %{time} बजे शुरू होगा।"
+    time_format: "%-I:%M %p"
   events:
     copy_name: "%{name} (प्रतिलिपि)"
     kinds:
@@ -509,6 +514,7 @@ hi:
         map_url: "नक्शे का लिंक"
         dress_code: "परिधान"
         notes: "टिप्पणियाँ"
+        remind_minutes_before: "अतिथियों को याद दिलाएँ (कितने मिनट पहले)"
         visible_to_guests: "अतिथियों को दिखे"
       wedding:
         title: "शीर्षक"

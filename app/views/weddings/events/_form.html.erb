@@ -16,6 +16,7 @@
   <div><%= f.label :map_url, class: "font-medium" %><%= f.url_field :map_url, class: field %></div>
   <div><%= f.label :dress_code, class: "font-medium" %><%= f.text_field :dress_code, class: field %></div>
   <div><%= f.label :notes, class: "font-medium" %><%= f.text_area :notes, rows: 3, class: field %></div>
+  <div><%= f.label :remind_minutes_before, class: "font-medium" %><%= f.number_field :remind_minutes_before, min: 0, step: 1, class: field %><p class="text-sm text-gray-600"><%= t("weddings.events.form.remind_hint") %></p></div>
   <div class="flex items-center gap-2"><%= f.check_box :visible_to_guests %><%= f.label :visible_to_guests %></div>
   <%= f.submit t("weddings.events.form.submit"), class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
 <% end %>

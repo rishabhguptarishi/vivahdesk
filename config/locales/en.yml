@@ -180,6 +180,7 @@ en:
       form:
         submit: "Save event"
         time_zone_hint: "Times are in %{zone}."
+        remind_hint: "Attending families are reminded this many minutes before the event starts. 0 turns reminders off."
       create:
         created: "Event created."
       update:
@@ -497,6 +498,10 @@ en:
       non_veg: "Non-vegetarian"
       jain: "Jain"
       vegan: "Vegan"
+  reminders:
+    message: "%{event} starts at %{time} at %{venue}."
+    message_without_venue: "%{event} starts at %{time}."
+    time_format: "%-I:%M %p"
   events:
     copy_name: "%{name} (copy)"
     kinds:
@@ -533,6 +538,7 @@ en:
         map_url: "Map link"
         dress_code: "Dress code"
         notes: "Notes"
+        remind_minutes_before: "Remind guests (minutes before)"
         visible_to_guests: "Visible to guests"
       wedding:
         title: "Title"
