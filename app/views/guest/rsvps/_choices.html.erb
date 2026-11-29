@@ -1,0 +1,13 @@
+<%# Attending/declined radios for one person and event; `prefix` is the param path, e.g. answers[12]. %>
+<fieldset class="mt-2">
+  <legend class="text-sm font-medium"><%= event.name %></legend>
+  <div class="mt-1 flex gap-4">
+    <% %w[attending declined].each do |status| %>
+      <% id = "#{prefix.tr('[]', '_').squeeze('_').chomp('_')}_events_#{event.id}_#{status}" %>
+      <label for="<%= id %>" class="flex min-h-11 items-center gap-2">
+        <%= radio_button_tag "#{prefix}[events][#{event.id}]", status, current == status, id: id %>
+        <%= t("guests.statuses.#{status}") %>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

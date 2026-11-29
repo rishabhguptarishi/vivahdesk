@@ -287,7 +287,35 @@ en:
         invalid: "Please enter a valid email address and role."
   whatsapp:
     default_template: "Hi {household}! You are invited to {wedding}. Please let us know if you can come: {link}"
+  guest:
+    rsvps:
+      time_format: "%a %-d %b %Y, %-I:%M %p"
+      map: "Open map"
+      dress_code: "Dress code: %{value}"
+      meal: "Meal preference"
+      not_found:
+        title: "Link not found"
+        body: "This link is not valid. Please check it, or contact the hosts."
+      summary:
+        title: "Thank you, your answers are saved."
+      show:
+        for_household: "For %{name}"
+        events: "The events"
+        nothing_yet: "There is nothing to answer yet. The hosts will update this page when events are ready, so please check back soon."
+        dietary_notes: "Allergies or dietary notes"
+        add_person: "Add a person"
+        seats_left:
+          one: "You can add 1 more person."
+          other: "You can add up to %{count} more people."
+        name: "Name"
+        age_group: "Age group"
+        save: "Save my answers"
+        closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."
   guests:
+    submit:
+      seat_limit:
+        one: "Your household has a seat limit, so 1 person could not be added. Please contact the hosts if you need more seats."
+        other: "Your household has a seat limit, so %{count} people could not be added. Please contact the hosts if you need more seats."
     age_groups:
       adult: "Adult"
       child: "Child"

@@ -28,6 +28,10 @@ Rails.application.routes.draw do
       end
     end
   end
+  # The personal household link; Household#guest_url builds the same path.
+  get "i/:token", to: "guest/rsvps#show", as: :guest_rsvp
+  patch "i/:token", to: "guest/rsvps#update"
+
   resources :member_invites, only: :show, param: :token do
     post :accept, on: :member
   end

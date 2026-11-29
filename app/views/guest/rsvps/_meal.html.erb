@@ -1,0 +1,8 @@
+<% field = "mt-1 block min-h-11 w-full rounded-md border border-gray-300 px-3" %>
+<% id = prefix.tr("[]", "_").squeeze("_").chomp("_") %>
+<div class="mt-3">
+  <label for="<%= id %>_meal_preference" class="text-sm font-medium"><%= t("guest.rsvps.meal") %></label>
+  <%= select_tag "#{prefix}[meal_preference]",
+        options_for_select(Guest::MEAL_PREFERENCES.map { |m| [ t("guests.meals.#{m}"), m ] }, meal),
+        include_blank: t("guests.meals.unspecified"), id: "#{id}_meal_preference", class: field %>
+</div>

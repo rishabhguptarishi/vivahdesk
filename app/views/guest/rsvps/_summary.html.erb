@@ -1,0 +1,11 @@
+<section id="confirmation" class="mb-6 rounded-md bg-green-50 p-4" aria-live="polite">
+  <h2 class="font-semibold text-green-900"><%= t("guest.rsvps.summary.title") %></h2>
+  <% @guests.each do |guest| %>
+    <p class="mt-2 font-medium"><%= guest.name %></p>
+    <ul class="text-sm text-gray-800">
+      <% @events.each do |event| %>
+        <li><%= event.name %>: <%= t("guests.statuses.#{@rsvps[[ guest.id, event.id ]]&.status || 'pending'}") %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
