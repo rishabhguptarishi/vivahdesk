@@ -21,18 +21,18 @@ RSpec.describe Guests::CsvExport do
     expect(rows[2]).to eq([ "Sharma", "Sita", "bride", "'+919876543210", "child", nil, "Mehendi", "pending", nil ])
   end
 
-  it "follows with a blank row and a meal summary per event from Headcount" do
-    household = create(:household, wedding: wedding, name: "Sharma")
-    create(:event_invitation, household: household, event: mehendi)
-    raj = create(:guest, household: household, name: "Raj", meal_preference: "jain")
-    Rsvps::Record.call(guest: raj, event: mehendi, status: "attending", source: "organizer", actor: create(:user))
+  it "follows with a blank row and a meal summary of people in attending households" do
+    household = create(:household, wedding: wedding, name: "Sharma", response: "attending")
+    create(:guest, household: household, name: "Raj", meal_preference: "jain")
+    create(:guest, household: household, name: "Baby", age_group: "infant")
+    declined = create(:household, wedding: wedding, name: "Gupta", response: "declined")
+    create(:guest, household: declined, meal_preference: "veg")
 
     rows = export
     blank = rows.index([])
-    expect(blank).to eq(2)
+    expect(blank).to eq(4)
     summary = rows[(blank + 1)..]
-    expect(summary).to include([ "Mehendi" ], [ "Jain", "1" ], [ "Vegetarian", "0" ], [ "Sangeet" ])
-    expect(summary.index([ "Mehendi" ])).to be < summary.index([ "Sangeet" ])
+    expect(summary).to include([ "Meals of people coming" ], [ "Jain", "1" ], [ "Vegetarian", "0" ], [ "Not specified", "1" ])
   end
 
   it "keeps a household with no guests visible" do

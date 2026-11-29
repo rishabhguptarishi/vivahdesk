@@ -1,7 +1,7 @@
 require "csv"
 
 module Guests
-  # One CSV row per guest, then a blank row and a meal summary per event.
+  # One CSV row per guest, then a blank row and a meal summary of the people coming.
   # Every cell is guarded against spreadsheet formula injection.
   class CsvExport
     FORMULA_START = /\A[=+\-@\t\r]/
@@ -56,12 +56,12 @@ module Guests
       guest&.rsvps&.find { |rsvp| rsvp.event_id == event.id }&.status
     end
 
+    # Meals of the people in attending households (infants included: they come too).
     def meal_summary
-      headcount = Headcount.new(@wedding)
-      events.flat_map do |event|
-        meals = headcount.for(event).meals
-        [ [ event.name ], *MEALS.map { |meal| [ I18n.t("guests.meals.#{meal}"), meals[meal] ] } ]
-      end
+      counts = Guest.joins(:household).merge(@wedding.households.kept.where(response: "attending"))
+                    .group(:meal_preference).count
+      [ [ I18n.t("guests.export.meals_attending") ],
+        *MEALS.map { |meal| [ I18n.t("guests.meals.#{meal}"), counts.fetch(meal == :unspecified ? nil : meal.to_s, 0) ] } ]
     end
 
     def safe(row) = self.class.guard(row)

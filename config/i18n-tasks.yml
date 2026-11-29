@@ -27,9 +27,9 @@ ignore_unused:
   - "locales.*"                    # I18n.available_locales
   - "member_invites.errors.*"      # rejection reasons from MemberInvite
   - "weddings.dashboards.show.kinds.*"       # RsvpChange::KINDS
-  - "weddings.dashboards.show.meal_names.*"  # meal preferences
   - "weddings.dashboards.show.statuses.*"    # Rsvp::STATUSES
-  - "weddings.dashboards.show.{adults,children,infants,pending,declined,open_seats}"  # _headcount partial
+  - "weddings.arrivals.index.{arrivals,departures}"  # kind tabs
+  - "weddings.dashboards.show.{adults,children,infants,families_attending,families_declined,families_pending,new_members}"  # headcount tiles
   - "weddings.members.index.make_*"  # button label per target role
   - "weddings.roles.*"             # Membership::ROLES
   - "weddings.sides.*"             # Household sides

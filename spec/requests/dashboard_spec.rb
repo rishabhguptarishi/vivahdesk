@@ -5,19 +5,22 @@ RSpec.describe "Dashboard", type: :request do
   let(:user) { create(:user) }
 
   %w[owner organizer].each do |role|
-    it "shows headcounts, countdown and recent activity to an #{role}" do
+    it "shows family headcount, arrivals per day, countdown and recent activity to an #{role}" do
       create(:membership, user: user, wedding: wedding, role: role)
-      event = create(:event, wedding: wedding, name: "Sangeet night")
-      household = create(:household, wedding: wedding, name: "Mehta family")
-      create(:event_invitation, household: household, event: event)
-      guest = create(:guest, household: household, name: "Priya Mehta")
-      Rsvps::Record.call(guest: guest, event: event, status: "attending", source: "organizer", actor: user)
+      household = create(:household, wedding: wedding, name: "Mehta family", response: "attending")
+      create(:guest, household: household, name: "Priya Mehta")
+      create(:guest, household: household, name: "Little Mehta", age_group: "infant")
+      create(:travel_plan, household: household, arrival_on: wedding.starts_on - 1)
+      RsvpChange.create!(wedding: wedding, household: household, kind: "response", actor_label: user.name)
       sign_in(user)
 
       get wedding_dashboard_path(wedding)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Sangeet night", "10 days to go", "Recent activity", "Priya Mehta", "Pending to Attending", user.name)
+      expect(response.body).to include("10 days to go", "Recent activity", "Mehta family", "Family response changed",
+                                       I18n.t("weddings.dashboards.show.arrivals_per_day"), wedding_arrivals_path(wedding),
+                                       I18n.l(wedding.starts_on - 1, format: :long))
+      expect(response.body).not_to include("Sangeet")
     end
   end
 

@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     post :restore, on: :member
     scope module: :weddings do
       resource :dashboard, only: :show
+      resources :arrivals, only: :index
       resources :members, only: %i[index update destroy]
       resources :member_invites, only: :create
       resources :households, except: :show do
