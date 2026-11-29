@@ -95,28 +95,45 @@ RSpec.describe PurgeWeddingJob do
     expect(ActiveStorage::Blob.where(filename: "a.zip")).not_to exist
   end
 
-  it "purges each stored file as its own job so one failure leaves the others gone and itself retryable" do
+  it "purges each stored file as its own job: a failing one stays findable, the others go" do
     wedding = build_wedding("Files")
     wedding.wedding_exports.first.update_columns(expires_at: 1.day.from_now)
     second = WeddingExport.create!(wedding:, requested_by: wedding.users.first)
     second.archive.attach(io: StringIO.new("zip2"), filename: "b.zip", content_type: "application/zip")
     wedding.soft_delete!
     failing = ActiveStorage::Blob.find_by!(filename: "a.zip")
-    allow_any_instance_of(ActiveStorage::Blob).to receive(:purge).and_wrap_original do |original, *args|
+    keys = ActiveStorage::Blob.where.not(id: failing.id).map(&:key)
+    allow_any_instance_of(ActiveStorage::Blob).to receive(:delete).and_wrap_original do |original, *args|
       raise "storage down" if original.receiver.id == failing.id
 
       original.call(*args)
     end
-    keys = ActiveStorage::Blob.where.not(id: failing.id).map(&:key)
 
     travel_to(15.days.from_now) { described_class.perform_now }
-    purge_jobs = queue_adapter.enqueued_jobs.select { |job| job["job_class"] == "ActiveStorage::PurgeJob" }
-    expect(purge_jobs.size).to eq(3)
-    purge_jobs.each { |job| ActiveJob::Base.execute(job) rescue nil }
+    jobs = queue_adapter.enqueued_jobs.select { |job| job["job_class"] == "PurgeStoredFileJob" }
+    # The sweep (blobs are 15 days old by then) may enqueue the same blobs again; that is harmless.
+    expect(jobs.flat_map { |job| job["arguments"] }.uniq.size).to eq(3)
+    queue_adapter.enqueued_jobs.clear
+    jobs.each { |job| ActiveJob::Base.execute(job) }
 
-    # The failing job raised before touching its blob, so the row stays for a retry.
     expect(ActiveStorage::Blob.pluck(:id)).to eq([ failing.id ])
     keys.each { |key| expect(ActiveStorage::Blob.service.exist?(key)).to be(false) }
+    expect(PurgeStoredFileJob).to have_been_enqueued.with(failing.id).at_least(:once)
+  end
+
+  it "sweeps unattached blobs older than 2 days, never fresh or attached ones" do
+    wedding = create(:wedding)
+    wedding.cover_image.attach(io: StringIO.new("img"), filename: "c.png", content_type: "image/png")
+    old = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("old"), filename: "old.txt")
+    fresh = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("new"), filename: "new.txt")
+    old.update_columns(created_at: 3.days.ago)
+    wedding.cover_image.blob.update_columns(created_at: 3.days.ago)
+
+    perform_enqueued_jobs { described_class.perform_now }
+
+    expect(ActiveStorage::Blob.where(id: old.id)).not_to exist
+    expect(ActiveStorage::Blob.where(id: fresh.id)).to exist
+    expect(wedding.reload.cover_image).to be_attached
   end
 
   it "is scheduled daily in production" do

@@ -61,7 +61,8 @@ class Wedding < ApplicationRecord
       WeddingExport.where(wedding_id: id).delete_all
       Wedding.where(id: id).delete_all
     end
-    # Async so Active Job runs each file's purge on its own; one failure can't strand the rest.
+    # One retried job per file; one failure can't strand the rest, and the daily
+    # sweep (PurgeWeddingJob) catches any blob whose enqueue or retries failed.
     blobs.each { |blob| enqueue_purge(blob) }
   end
 
@@ -87,7 +88,7 @@ class Wedding < ApplicationRecord
   private
 
   def enqueue_purge(blob)
-    blob.purge_later
+    PurgeStoredFileJob.perform_later(blob.id)
   rescue StandardError => e
     Rails.logger.error("Wedding #{id}: could not enqueue purge of blob #{blob.id}: #{e.class}: #{e.message}")
   end
