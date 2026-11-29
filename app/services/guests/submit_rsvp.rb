@@ -52,7 +52,9 @@ module Guests
       seats = @household.open_seats
       dropped = 0
       @new_guests.each do |attrs|
-        attrs = attrs.to_h.stringify_keys
+        next unless attrs.is_a?(Hash)
+
+        attrs = attrs.stringify_keys
         key = name_key(attrs["name"])
         next if key.blank?
 
@@ -79,16 +81,18 @@ module Guests
 
     def merge_answers(guest, attrs)
       mine = (@answers[guest.id.to_s] ||= {})
-      mine["events"] = (mine["events"] || {}).to_h.merge(attrs["events"].to_h)
+      mine["events"] = mine["events"].to_h.merge(attrs["events"].is_a?(Hash) ? attrs["events"] : {})
       %w[meal_preference dietary_notes].each { |field| mine[field] = attrs[field] if attrs.key?(field) }
     end
 
     def apply_answers
       @answers.each do |guest_id, answer|
-        guest = @guests[guest_id] or next
+        guest = @guests[guest_id]
+        next if guest.nil? || !answer.is_a?(Hash)
+
         answer = answer.to_h.stringify_keys
         update_details(guest, answer)
-        record_statuses(guest, answer["events"].to_h)
+        record_statuses(guest, answer["events"].is_a?(Hash) ? answer["events"] : {})
       end
     end
 
