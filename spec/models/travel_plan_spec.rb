@@ -80,3 +80,17 @@ RSpec.describe TravelPlan, "date window" do
     expect(build(:travel_plan, household:, arrival_on: Date.current + 4.years, departure_on: nil)).not_to be_valid
   end
 end
+
+RSpec.describe TravelPlan, "stored out-of-window dates" do
+  let(:wedding) { create(:wedding, starts_on: Date.new(2027, 2, 12), ends_on: Date.new(2027, 2, 14)) }
+  let(:household) { create(:household, wedding:) }
+
+  it "still saves when an unrelated field changes, but not when the date changes to another bad one" do
+    plan = build(:travel_plan, household:, arrival_on: Date.new(2027, 2, 12), departure_on: nil)
+    plan.save!
+    wedding.update_columns(starts_on: Date.new(2027, 6, 1), ends_on: Date.new(2027, 6, 3))
+    plan = TravelPlan.find(plan.id)
+    expect(plan.update(station: "Pune")).to be(true)
+    expect(plan.update(arrival_on: Date.new(2027, 2, 13))).to be(false)
+  end
+end

@@ -80,6 +80,17 @@ RSpec.describe "Guest RSVP page", type: :request do
     expect(household.travel_plans).to be_empty
   end
 
+  it "lets a family re-submit unchanged travel dates that later fell outside the window" do
+    patch guest_rsvp_path(token: household.token), params: { response: "attending", travel:, members: { "0" => { id: asha.id, name: "Asha" } } }
+    wedding.update_columns(starts_on: Date.new(2027, 6, 1), ends_on: Date.new(2027, 6, 3))
+
+    patch guest_rsvp_path(token: household.token),
+          params: { response: "attending", travel: travel.merge(station: "Pune"), members: { "0" => { id: asha.id, name: "Asha" } } }
+
+    expect(response).to have_http_status(:see_other)
+    expect(household.reload.family_travel_plan).to have_attributes(station: "Pune", arrival_on: Date.new(2027, 2, 10))
+  end
+
   it "re-renders with the error when the arrival date is missing" do
     patch guest_rsvp_path(token: household.token), params: { response: "attending", members: { "0" => { name: "Meera" } } }
 

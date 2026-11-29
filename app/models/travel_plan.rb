@@ -31,6 +31,8 @@ class TravelPlan < ApplicationRecord
     return unless window
 
     %i[arrival_on departure_on].each do |attr|
+      next unless will_save_change_to_attribute?(attr)
+
       date = public_send(attr)
       errors.add(attr, :out_of_window) if date && !window.cover?(date)
     end
