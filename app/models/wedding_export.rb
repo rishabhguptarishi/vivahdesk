@@ -13,10 +13,16 @@ class WeddingExport < ApplicationRecord
 
   def expired? = expires_at <= Time.current
 
-  # Removes the row and its stored file.
+  # Removes the row and its attachment, then hands the file to PurgeStoredFileJob
+  # (file first, retried). A failure leaves the blob row behind for the daily
+  # unattached-blob sweep, never a file without a row.
   def purge_now!
-    archive.purge
-    destroy!
+    blob = archive.blob
+    transaction do
+      archive.detach
+      destroy!
+    end
+    PurgeStoredFileJob.perform_later(blob.id) if blob
   end
 
   private

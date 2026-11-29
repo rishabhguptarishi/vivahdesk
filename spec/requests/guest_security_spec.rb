@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Guest page protection", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:wedding) { create(:wedding, title: "Asha & Ravi") }
   let(:household) { create(:household, wedding:, name: "Secret Family") }
   let!(:event) { create(:event, wedding:, name: "Sangeet") }
@@ -145,10 +147,12 @@ RSpec.describe "Guest page protection", type: :request do
   end
 
   describe "rate limiting" do
+    # Throttle windows are aligned to the clock minute; freezing at the start of
+    # one keeps a slow example from straddling a boundary and resetting a counter.
     around do |example|
       original = Rack::Attack.cache.store
       Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
-      example.run
+      travel_to(Time.current.beginning_of_minute) { example.run }
     ensure
       Rack::Attack.cache.store = original
     end

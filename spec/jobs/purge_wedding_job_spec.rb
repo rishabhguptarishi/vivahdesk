@@ -29,6 +29,14 @@ RSpec.describe PurgeWeddingJob do
     wedding
   end
 
+  # One table per count below. Keep in step with `counts`.
+  COUNTED_TABLES = {
+    memberships: "memberships", invites: "member_invites", events: "events", menu_items: "menu_items",
+    households: "households", guests: "guests", travel_plans: "travel_plans",
+    push_subscriptions: "push_subscriptions", event_reminders: "event_reminders",
+    ask_questions: "ask_questions", changes: "rsvp_changes", exports: "wedding_exports"
+  }.freeze
+
   def counts(wedding)
     { memberships: Membership.where(wedding_id: wedding.id).count,
       invites: MemberInvite.where(wedding_id: wedding.id).count,
@@ -43,6 +51,16 @@ RSpec.describe PurgeWeddingJob do
       changes: RsvpChange.where(wedding_id: wedding.id).count,
       exports: WeddingExport.where(wedding_id: wedding.id).count,
       wedding: Wedding.where(id: wedding.id).count }
+  end
+
+  it "counts every table that holds wedding data, so a new table cannot be forgotten" do
+    connection = ActiveRecord::Base.connection
+    owned = connection.tables.select do |table|
+      (connection.columns(table).map(&:name) & %w[wedding_id household_id event_id guest_id]).any?
+    end
+    expect(owned - COUNTED_TABLES.values).to be_empty,
+      "Add these tables to Wedding#purge_now! and this spec's counts: #{(owned - COUNTED_TABLES.values).join(', ')}"
+    expect(COUNTED_TABLES.keys).to match_array(counts(create(:wedding)).keys - %i[wedding])
   end
 
   it "purges a wedding discarded 15 days ago: every row and stored file, nothing else" do
