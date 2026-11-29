@@ -73,3 +73,5 @@ group :development do
 end
 
 gem "rack-attack", "~> 6.8"
+
+gem "rubyzip", "~> 3.7"

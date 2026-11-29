@@ -3,7 +3,8 @@ Rails.application.routes.draw do
     delete :pending, action: :clear_pending
   end
   resource :locale, only: :update, path: "profile/locale"
-  resources :weddings, only: %i[index show new create edit update] do
+  resources :weddings, only: %i[index show new create edit update destroy] do
+    post :restore, on: :member
     scope module: :weddings do
       resource :dashboard, only: :show
       resources :members, only: %i[index update destroy]
@@ -21,6 +22,10 @@ Rails.application.routes.draw do
       end
       resources :exports, only: :index do
         get :template, on: :collection
+      end
+      # Whole-wedding data export (owner only); distinct from the guest CSV above.
+      resources :exports, only: :create, controller: "wedding_exports" do
+        get :download, on: :member
       end
       resources :events, except: :show do
         member do

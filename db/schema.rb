@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -188,6 +188,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "wedding_exports", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.bigint "requested_by_id", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_wedding_exports_on_expires_at"
+    t.index ["requested_by_id"], name: "index_wedding_exports_on_requested_by_id"
+    t.index ["wedding_id"], name: "index_wedding_exports_on_wedding_id"
+  end
+
   create_table "weddings", force: :cascade do |t|
     t.string "title", null: false
     t.string "slug", null: false
@@ -223,4 +234,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
   add_foreign_key "rsvps", "events"
   add_foreign_key "rsvps", "guests"
   add_foreign_key "sessions", "users"
+  add_foreign_key "wedding_exports", "users", column: "requested_by_id"
+  add_foreign_key "wedding_exports", "weddings"
 end

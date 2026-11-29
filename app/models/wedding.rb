@@ -1,11 +1,15 @@
 class Wedding < ApplicationRecord
   SIDES = %i[bride groom both].freeze
+  RESTORE_WINDOW = 14.days
+
+  class RestoreExpired < StandardError; end
 
   has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
   has_many :member_invites, dependent: :destroy
   has_many :events, -> { order(:position, :id) }, dependent: :destroy
   has_many :households, dependent: :destroy
+  has_many :wedding_exports, dependent: :destroy
   has_one_attached :cover_image
 
   attr_readonly :slug
@@ -22,6 +26,43 @@ class Wedding < ApplicationRecord
   validate :ends_on_not_before_starts_on
 
   scope :kept, -> { where(discarded_at: nil) }
+  # Deleted, but still inside the window in which the owner can undo it.
+  scope :recently_deleted, -> { where(discarded_at: RESTORE_WINDOW.ago..) }
+  # Deleted long enough ago that the daily job removes it for good.
+  scope :purgeable, -> { where(discarded_at: ..RESTORE_WINDOW.ago) }
+
+  # Hides the wedding at once (its guest links stop resolving with it).
+  def soft_delete!
+    update!(discarded_at: Time.current)
+  end
+
+  def restore!
+    raise RestoreExpired unless discarded_at && discarded_at > RESTORE_WINDOW.ago
+
+    update!(discarded_at: nil)
+  end
+
+  # Permanently removes the wedding, every row it owns and its stored files.
+  # Rows go with delete_all in foreign-key order: no per-record callbacks (Event
+  # renumbering) and no readonly RsvpChange. Files are purged after commit.
+  def purge_now!
+    blobs = stored_blobs.to_a
+    transaction do
+      households = Household.where(wedding_id: id).select(:id)
+      RsvpChange.where(wedding_id: id).delete_all
+      Rsvp.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
+      Guest.where(household_id: households).delete_all
+      EventInvitation.where(household_id: households).delete_all
+      Household.where(wedding_id: id).delete_all
+      Event.where(wedding_id: id).delete_all
+      MemberInvite.where(wedding_id: id).delete_all
+      Membership.where(wedding_id: id).delete_all
+      ActiveStorage::Attachment.where(blob_id: blobs.map(&:id)).delete_all
+      WeddingExport.where(wedding_id: id).delete_all
+      Wedding.where(id: id).delete_all
+    end
+    blobs.each(&:purge)
+  end
 
   # End of the RSVP deadline date (23:59:59) in the wedding's time zone.
   def deadline_at
@@ -43,6 +84,15 @@ class Wedding < ApplicationRecord
   end
 
   private
+
+  # The cover image and every export archive.
+  def stored_blobs
+    export_ids = WeddingExport.where(wedding_id: id).select(:id)
+    ActiveStorage::Blob.where(id: ActiveStorage::Attachment
+      .where(record_type: "Wedding", record_id: id)
+      .or(ActiveStorage::Attachment.where(record_type: "WeddingExport", record_id: export_ids))
+      .select(:blob_id))
+  end
 
   def generate_slug
     return if slug.present?

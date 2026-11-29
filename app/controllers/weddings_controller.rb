@@ -3,10 +3,12 @@ class WeddingsController < ApplicationController
 
   SETTINGS_FIELDS = %i[whatsapp_template].freeze
 
-  skip_before_action :set_wedding, except: %i[show edit update]
+  skip_before_action :set_wedding, except: %i[show edit update destroy]
+  before_action :require_owner!, only: :destroy
 
   def index
     @weddings = Current.user.weddings.kept.order(:starts_on)
+    @recently_deleted = owned_deleted_weddings.recently_deleted.order(discarded_at: :desc)
   end
 
   def show
@@ -42,7 +44,25 @@ class WeddingsController < ApplicationController
     end
   end
 
+  def destroy
+    Current.wedding.soft_delete!
+    redirect_to weddings_path, notice: t(".deleted")
+  end
+
+  # Looked up through the user's owner memberships: set_wedding only sees kept weddings.
+  def restore
+    wedding = owned_deleted_weddings.find(params[:id])
+    wedding.restore!
+    redirect_to wedding_path(wedding), notice: t(".restored")
+  rescue Wedding::RestoreExpired
+    redirect_to weddings_path, alert: t("weddings.restore.expired")
+  end
+
   private
+
+  def owned_deleted_weddings
+    Wedding.where.not(discarded_at: nil).where(id: Current.user.memberships.where(role: "owner").select(:wedding_id))
+  end
 
   # The create form's fields; the edit form adds the settings below.
   def wedding_params(*extra)

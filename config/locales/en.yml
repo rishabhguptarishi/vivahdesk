@@ -65,6 +65,9 @@ en:
       new: "Create a wedding"
       signed_in_as: "Signed in as %{email}"
       sign_out: "Sign out"
+      recently_deleted: "Recently deleted"
+      recently_deleted_hint: "Weddings you deleted stay here for %{days} days. Restore one to get everything back."
+      restore: "Restore"
     new:
       title: "Create a wedding"
       submit: "Create wedding"
@@ -73,8 +76,23 @@ en:
     edit:
       title: "Wedding settings"
       submit: "Save settings"
+      danger:
+        title: "Danger zone"
+        export: "Export all data"
+        export_hint: "We email you a link to a zip of all this wedding's data. The link works for 24 hours."
+        delete: "Delete wedding"
+        delete_hint: "The wedding disappears at once and every guest link stops working. You can restore it for %{days} days; after that it is erased for good."
+        confirm: "Delete this wedding? Guest links stop working now. You can restore it within %{days} days; after that everything is permanently erased."
     update:
       updated: "Wedding settings saved."
+    destroy:
+      deleted: "Wedding deleted. You can restore it from the weddings list for 14 days."
+    restore:
+      restored: "Wedding restored."
+      expired: "This wedding was deleted too long ago to restore."
+    wedding_exports:
+      create:
+        queued: "Your export is being prepared. We will email you a download link shortly."
     form:
       whatsapp_hint: "The message organizers send to each household on WhatsApp. Leave blank to use the default message in the household's language."
       placeholders:
@@ -441,6 +459,12 @@ en:
       expired: "This invite has expired. Ask for a new one."
       wrong_email: "This invite was sent to a different email address. Sign in with the invited address."
       already_member: "You are already a member of this wedding."
+  wedding_export_mailer:
+    ready:
+      subject: "Your export of %{wedding} is ready"
+      body: "The export of all data for %{wedding} is ready to download. Sign in to download it."
+      cta: "Download export"
+      expires: "This link works for %{hours} hours."
   member_invite_mailer:
     invitation:
       subject: "You are invited to help run %{wedding}"

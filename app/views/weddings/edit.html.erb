@@ -1,3 +1,15 @@
+<%= render "shared/flash" %>
 <%= link_to t("weddings.show.back_to_wedding"), wedding_path(@wedding), class: "text-sm text-gray-600 underline" %>
 <h1 class="mt-4 text-2xl font-bold"><%= t("weddings.edit.title") %></h1>
 <%= render "form", wedding: @wedding, submit: t("weddings.edit.submit") %>
+<% if Current.membership.owner? %>
+  <section class="mt-10 rounded-md border border-red-200 p-4">
+    <h2 class="text-lg font-semibold text-red-800"><%= t("weddings.edit.danger.title") %></h2>
+    <%= button_to t("weddings.edit.danger.export"), wedding_exports_path(@wedding), class: "mt-3 rounded-md border border-gray-300 px-4 py-2" %>
+    <p class="mt-1 text-sm text-gray-600"><%= t("weddings.edit.danger.export_hint") %></p>
+    <%= button_to t("weddings.edit.danger.delete"), wedding_path(@wedding), method: :delete,
+          form: { data: { turbo_confirm: t("weddings.edit.danger.confirm", days: Wedding::RESTORE_WINDOW.in_days.to_i) } },
+          class: "mt-4 rounded-md bg-red-700 px-4 py-2 text-white" %>
+    <p class="mt-1 text-sm text-gray-600"><%= t("weddings.edit.danger.delete_hint", days: Wedding::RESTORE_WINDOW.in_days.to_i) %></p>
+  </section>
+<% end %>

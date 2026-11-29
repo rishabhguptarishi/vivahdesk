@@ -9,6 +9,9 @@ module Guests
 
     def self.call(wedding, households) = new(wedding, households).call
 
+    # Prefixes any text a spreadsheet would run as a formula.
+    def self.guard(row) = row.map { |value| value.is_a?(String) && value.match?(FORMULA_START) ? "'#{value}" : value }
+
     def initialize(wedding, households)
       @wedding = wedding
       @households = households.to_a
@@ -61,6 +64,6 @@ module Guests
       end
     end
 
-    def safe(row) = row.map { |value| value.is_a?(String) && value.match?(FORMULA_START) ? "'#{value}" : value }
+    def safe(row) = self.class.guard(row)
   end
 end

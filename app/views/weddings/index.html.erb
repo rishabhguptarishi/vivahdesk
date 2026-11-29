@@ -1,3 +1,4 @@
+<%= render "shared/flash" %>
 <h1 class="text-2xl font-bold"><%= t("weddings.index.title") %></h1>
 <% if @weddings.empty? %>
   <p class="mt-4 text-gray-600"><%= t("weddings.index.empty") %></p>
@@ -9,6 +10,18 @@
           <span class="font-semibold"><%= wedding.title %></span>
           <span class="block text-sm text-gray-600"><%= l(wedding.starts_on, format: :long) %></span>
         <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<% if @recently_deleted.any? %>
+  <h2 class="mt-8 text-lg font-semibold"><%= t("weddings.index.recently_deleted") %></h2>
+  <p class="text-sm text-gray-600"><%= t("weddings.index.recently_deleted_hint", days: Wedding::RESTORE_WINDOW.in_days.to_i) %></p>
+  <ul class="mt-2 space-y-2">
+    <% @recently_deleted.each do |wedding| %>
+      <li class="flex items-center justify-between rounded-md border border-gray-200 p-4">
+        <span class="font-semibold"><%= wedding.title %></span>
+        <%= button_to t("weddings.index.restore"), restore_wedding_path(wedding), class: "rounded-md border border-gray-300 px-3 py-1" %>
       </li>
     <% end %>
   </ul>
