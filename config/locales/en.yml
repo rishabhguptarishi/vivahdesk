@@ -160,7 +160,9 @@ en:
         download: "Download CSV"
         empty: "No families to show for these dates."
         time_unknown: "Time not known"
-        count: "%{count} people"
+        count:
+          one: "1 person"
+          other: "%{count} people"
         transport: "Transport"
         station: "Station or airport"
         parking: "Needs parking"
@@ -519,8 +521,11 @@ en:
               taken: "is already set for another member of this household"
         travel_plan:
           attributes:
+            arrival_on:
+              out_of_window: "is too far from the wedding dates"
             departure_on:
               on_or_after_arrival: "must be on or after the arrival date"
+              out_of_window: "is too far from the wedding dates"
             guest:
               not_in_household: "must belong to this household"
         event:

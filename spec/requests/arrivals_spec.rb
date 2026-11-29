@@ -40,6 +40,14 @@ RSpec.describe "Arrivals and departures", type: :request do
     expect(response.body).to include("Mehta family")
   end
 
+  it "does not 500 on garbage or over-long date params" do
+    plan_for("Mehta family")
+    sign_in(user)
+    get wedding_arrivals_path(wedding, from: "2" * 300, to: "not-a-date")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Mehta family")
+  end
+
   it "exports CSV with the formula guard and a slug and kind filename" do
     plan_for("=cmd|' /C calc'!A0", transport_mode: "train")
     sign_in(user)

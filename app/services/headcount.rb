@@ -5,7 +5,7 @@
 #   households add to their household counts but never to people.
 # * `new_members` are family-added members an organizer has not reviewed yet,
 #   in attending households.
-# Two grouped queries run regardless of how many households there are.
+# Three grouped queries run regardless of how many households there are.
 class Headcount
   SIDES = %i[bride groom both].freeze
   MEALS = %i[veg non_veg jain no_onion_garlic other unspecified].freeze

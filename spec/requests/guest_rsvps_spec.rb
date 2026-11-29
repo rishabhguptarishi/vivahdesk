@@ -70,6 +70,16 @@ RSpec.describe "Guest RSVP page", type: :request do
     expect(response).to redirect_to(guest_rsvp_path(token: household.token, done: 1, locale: "hi"))
   end
 
+  it "rejects an outlier arrival date and saves nothing" do
+    patch guest_rsvp_path(token: household.token),
+          params: { response: "attending", travel: { arrival_on: "0001-01-01" }, members: { "0" => { id: asha.id, name: "Asha" } } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("too far from the wedding dates")
+    expect(household.reload.response).to eq("pending")
+    expect(household.travel_plans).to be_empty
+  end
+
   it "re-renders with the error when the arrival date is missing" do
     patch guest_rsvp_path(token: household.token), params: { response: "attending", members: { "0" => { name: "Meera" } } }
 

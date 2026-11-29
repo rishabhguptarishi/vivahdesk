@@ -15,7 +15,7 @@ RSpec.describe Travel::Schedule do
 
   it "gives a separately travelling member their own row" do
     h = attending
-    a, b, c, d = Array.new(4) { |i| create(:guest, household: h, name: "M#{i}") }
+    _a, _b, _c, d = Array.new(4) { |i| create(:guest, household: h, name: "M#{i}") }
     create(:travel_plan, household: h, arrival_on: feb10, arrival_time: "09:30", transport_mode: "train",
                          transport_number: "12951", station: "Mumbai Central", needs_parking: true)
     create(:travel_plan, household: h, guest: d, arrival_on: feb10 + 1, arrival_time: nil, transport_mode: "flight")
@@ -26,7 +26,6 @@ RSpec.describe Travel::Schedule do
                                           station: "Mumbai Central", needs_parking: true)
     expect(rows.first.time.strftime("%H:%M")).to eq("09:30")
     expect(rows.last.time).to be_nil
-    expect([ a, b, c ].size).to eq(3)
   end
 
   it "sorts by date, then time with unknown last, then household name" do

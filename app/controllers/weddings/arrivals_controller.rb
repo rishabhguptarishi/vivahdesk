@@ -21,7 +21,7 @@ class Weddings::ArrivalsController < ApplicationController
 
   def parse_date(value)
     Date.iso8601(value.to_s)
-  rescue Date::Error
+  rescue ArgumentError # Date::Error, and over-long strings
     nil
   end
 

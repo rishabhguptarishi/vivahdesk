@@ -136,7 +136,9 @@ hi:
         download: "CSV डाउनलोड करें"
         empty: "इन तारीख़ों के लिए कोई परिवार नहीं है।"
         time_unknown: "समय पता नहीं"
-        count: "%{count} लोग"
+        count:
+          one: "%{count} व्यक्ति"
+          other: "%{count} लोग"
         transport: "यात्रा का साधन"
         station: "स्टेशन या हवाई अड्डा"
         parking: "पार्किंग चाहिए"
@@ -495,8 +497,11 @@ hi:
               taken: "इस परिवार के किसी दूसरे सदस्य के लिए पहले से तय है"
         travel_plan:
           attributes:
+            arrival_on:
+              out_of_window: "विवाह की तिथियों से बहुत दूर है"
             departure_on:
               on_or_after_arrival: "आगमन की तिथि के बराबर या उसके बाद की होनी चाहिए"
+              out_of_window: "विवाह की तिथियों से बहुत दूर है"
             guest:
               not_in_household: "इसी परिवार का सदस्य होना चाहिए"
         event:
