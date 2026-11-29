@@ -8,8 +8,6 @@ class Household < ApplicationRecord
 
   enum :side, SIDES.index_with(&:itself), default: "both", validate: true
 
-  attr_readonly :token
-
   before_validation :assign_locale, on: :create
   before_validation :generate_token, on: :create
 

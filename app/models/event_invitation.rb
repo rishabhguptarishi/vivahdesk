@@ -15,5 +15,5 @@ class EventInvitation < ApplicationRecord
     errors.add(:event, :invalid)
   end
 
-  def sync_rsvps = Rsvps::Sync.call(household)
+  def sync_rsvps = Rsvps::Sync.call(Household.find_by(id: household_id))
 end

@@ -14,6 +14,13 @@ RSpec.describe Household do
     expect(household.token).not_to eq("x")
   end
 
+  it "allows the token to be replaced on a persisted household" do
+    household = create(:household)
+    fresh = SecureRandom.urlsafe_base64(16)
+    expect { household.update!(token: fresh) }.not_to raise_error
+    expect(household.reload.token).to eq(fresh)
+  end
+
   it "defaults locale to the wedding's default locale" do
     wedding = create(:wedding, default_locale: "hi")
     expect(create(:household, wedding:).locale).to eq("hi")
@@ -31,6 +38,15 @@ RSpec.describe Household do
     expect(household.open_seats).to eq(2)
     household.update!(seats_allowed: 1)
     expect(household.open_seats).to eq(0)
+  end
+
+  it "lets a wedding with events, guests and rsvps be destroyed" do
+    household = create(:household)
+    event = create(:event, wedding: household.wedding)
+    create(:event_invitation, household:, event:)
+    create(:guest, household:)
+    expect { household.wedding.destroy! }.not_to raise_error
+    expect([ described_class, Guest, EventInvitation, Rsvp ].map(&:count)).to eq([ 0, 0, 0, 0 ])
   end
 
   it "has a kept scope" do

@@ -10,7 +10,7 @@ module Rsvps
     end
 
     def call
-      return unless Household.exists?(@household.id)
+      return if @household.nil? || !Household.exists?(@household.id)
 
       Rsvp.transaction do
         remove_stale
