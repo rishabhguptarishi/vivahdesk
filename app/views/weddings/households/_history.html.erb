@@ -8,8 +8,19 @@
         <li class="py-2">
           <span class="text-gray-600"><%= l(change.created_at.in_time_zone(wedding.time_zone), format: t("weddings.households.history.time_format")) %></span>
           <span class="font-medium"><%= change.actor_label %></span>
-          <% if change.token_regenerated? %>
+          <% case change.kind %>
+          <% when "token_regenerated" %>
             <span><%= t("weddings.households.history.link_regenerated") %></span>
+          <% when "response" %>
+            <span><%= t("weddings.households.history.response",
+                        old: t("guests.statuses.#{change.old_value}", default: change.old_value.to_s),
+                        new: t("guests.statuses.#{change.new_value}", default: change.new_value.to_s)) %></span>
+          <% when "member_added" %>
+            <span><%= t("weddings.households.history.member_added", name: change.new_value) %></span>
+          <% when "member_removed" %>
+            <span><%= t("weddings.households.history.member_removed", name: change.old_value) %></span>
+          <% when "travel_changed" %>
+            <span><%= t("weddings.households.history.travel_changed") %></span>
           <% else %>
             <span><%= t("weddings.households.history.change",
                         guest: change.rsvp&.guest&.name || t("weddings.households.history.removed_guest"),

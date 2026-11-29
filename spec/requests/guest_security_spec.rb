@@ -108,21 +108,20 @@ RSpec.describe "Guest page protection", type: :request do
   describe "input limits" do
     it "shows an error for a 101-character guest name and saves nothing" do
       patch guest_rsvp_path(token: household.token),
-            params: { answers: { guest.id.to_s => { events: { event.id.to_s => "attending" } } },
-                      new_guests: { "0" => { name: "x" * 101 } } }
+            params: { response: "attending", travel: { arrival_on: "2027-02-10" }, members: { "0" => { name: "x" * 101 } } }
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("too long")
       expect(household.guests.count).to eq(1)
-      expect(Rsvp.where(status: "attending")).to be_empty
+      expect(household.reload.response).to eq("pending")
     end
 
     it "rejects over-long dietary notes without a 500" do
       patch guest_rsvp_path(token: household.token),
-            params: { answers: { guest.id.to_s => { dietary_notes: "y" * 501 } } }
+            params: { response: "declined", dietary_note: "y" * 501 }
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(guest.reload.dietary_notes).to be_nil
+      expect(household.reload.dietary_note).to be_nil
     end
   end
 

@@ -6,31 +6,22 @@
 <h1 class="text-2xl font-semibold"><%= @wedding.title %></h1>
 <p class="mt-1 text-gray-700"><%= t(".for_household", name: @household.name) %></p>
 
-<%= render "summary" if @summary && @guests.any? && @events.any? %>
-
-<% if @guests.empty? || @events.empty? %>
+<% if @events.empty? %>
   <p class="mt-6 rounded-md bg-gray-50 p-4 text-gray-800"><%= t(".nothing_yet") %></p>
 <% else %>
+  <%= render "family_summary", household: @household, members: @members, family_plan: @family_plan, confirmation: true if @summary && @household.response != "pending" %>
+
   <h2 class="mt-6 text-lg font-semibold"><%= t(".events") %></h2>
   <ul class="mt-2 space-y-2">
     <%= render partial: "event", collection: @events, locals: { wedding: @wedding } %>
   </ul>
 
   <% if @open %>
-    <%= render "form", url: guest_rsvp_path(token: @household.token, locale: chosen_locale), method: :patch, guests: @guests, events: @events,
-          rsvps: @rsvps, new_rows: @new_rows, submit_label: t(".save") %>
+    <%= render "response_form", url: guest_rsvp_path(token: @household.token, locale: chosen_locale), method: :patch, household: @household,
+          members: @members, family_plan: @family_plan, organizer: false, submit_label: t(".save") %>
   <% else %>
     <p class="mt-6 rounded-md bg-amber-50 p-4 text-amber-900"><%= t(".closed", date: l(@wedding.rsvp_deadline_on, format: :long)) %></p>
-    <% @guests.each do |guest| %>
-      <section class="mt-4">
-        <h2 class="font-semibold"><%= guest.name %></h2>
-        <ul class="text-sm text-gray-800">
-          <% @events.each do |event| %>
-            <li><%= event.name %>: <%= t("guests.statuses.#{@rsvps[[ guest.id, event.id ]]&.status || 'pending'}") %></li>
-          <% end %>
-        </ul>
-      </section>
-    <% end %>
+    <%= render "family_summary", household: @household, members: @members, family_plan: @family_plan, confirmation: false unless @household.response_pending? %>
   <% end %>
 <% end %>
 

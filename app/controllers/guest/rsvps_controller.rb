@@ -1,4 +1,6 @@
 class Guest::RsvpsController < ApplicationController
+  include ResponseParams
+
   allow_unauthenticated_access
   prepend_before_action :load_household
   prepend_before_action :set_private_headers
@@ -11,7 +13,7 @@ class Guest::RsvpsController < ApplicationController
   end
 
   def update
-    result = Guests::SubmitRsvp.call(household: @household, answers: answers_param, new_guests: new_guests_param)
+    result = Households::SubmitResponse.call(household: @household, params: response_params)
     return render_page(status: :forbidden) if result.closed?
 
     unless result.ok?
@@ -19,7 +21,6 @@ class Guest::RsvpsController < ApplicationController
       return render_page(status: :unprocessable_content)
     end
 
-    flash[:alert] = result.errors.to_sentence if result.errors.any?
     redirect_to guest_rsvp_path(token: @household.token, done: 1, locale: chosen_locale), status: :see_other
   end
 
@@ -52,20 +53,11 @@ class Guest::RsvpsController < ApplicationController
   # household's; nil (omitted from urls) when the link had no ?locale=.
   def chosen_locale = (I18n.locale if params[:locale].present?)
 
-  def answers_param = params.fetch(:answers, {}).then { |value| value.respond_to?(:to_unsafe_h) ? value.to_unsafe_h : {} }
-
-  def new_guests_param
-    value = params[:new_guests]
-    value.respond_to?(:to_unsafe_h) ? value.to_unsafe_h.values : []
-  end
-
   def render_page(status: :ok)
     @wedding = @household.wedding
-    @events = @household.events.where(visible_to_guests: true).merge(Event.ordered).to_a
-    @guests = @household.guests.order(:id).to_a
-    @rsvps = Rsvp.where(guest_id: @guests.map(&:id)).index_by { |rsvp| [ rsvp.guest_id, rsvp.event_id ] }
+    @events = @wedding.events.where(visible_to_guests: true).merge(Event.ordered).to_a
     @open = @wedding.rsvp_open?
-    @new_rows = @open && @guests.any? && @events.any? ? @household.open_seats : 0
+    load_response_form
     render :show, status:
   end
 end

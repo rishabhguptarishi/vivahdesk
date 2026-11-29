@@ -2,26 +2,23 @@ require "rails_helper"
 
 RSpec.describe "Guest RSVP page", type: :request do
   let(:wedding) { create(:wedding, title: "Asha & Ravi") }
-  let(:household) { create(:household, wedding:, name: "Sharma family", seats_allowed: 3) }
+  let(:household) { create(:household, wedding:, name: "Sharma family") }
   let!(:sangeet) { create(:event, wedding:, name: "Sangeet", venue_name: "Rose Hall", map_url: "https://maps.example.com/rose", dress_code: "Pastel") }
   let!(:hidden) { create(:event, wedding:, name: "Secret Brunch", visible_to_guests: false) }
   let!(:asha) { create(:guest, household:, name: "Asha") }
-
-  before do
-    create(:event_invitation, household:, event: sangeet)
-    create(:event_invitation, household:, event: hidden)
-  end
+  let(:travel) { { arrival_on: "2027-02-10", transport_mode: "train" } }
 
   it "routes a household to the same path as its guest link" do
     expect(guest_rsvp_path(token: household.token)).to eq(URI(household.guest_url).path)
   end
 
-  it "shows only the household's visible invited events" do
+  it "shows the wedding's visible events and the family form" do
     get guest_rsvp_path(token: household.token)
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Asha &amp; Ravi", "Sharma family", "Sangeet", "Rose Hall", "Pastel")
     expect(response.body).to include('href="https://maps.example.com/rose"')
+    expect(response.body).to include("Will you attend?", "Asha", "Main contact", "Add another person")
     expect(response.body).not_to include("Secret Brunch")
   end
 
@@ -30,6 +27,13 @@ RSpec.describe "Guest RSVP page", type: :request do
     get guest_rsvp_path(token: household.token)
 
     expect(response.body).not_to include("maps.example.com")
+  end
+
+  it "renders in Hindi" do
+    household.update!(locale: "hi")
+    get guest_rsvp_path(token: household.token)
+
+    expect(response.body).to include('lang="hi"', "क्या आप आएँगे?")
   end
 
   it "returns a neutral 404 for unknown, discarded or archived-wedding tokens" do
@@ -47,53 +51,60 @@ RSpec.describe "Guest RSVP page", type: :request do
     expect(response).to have_http_status(:not_found)
   end
 
-  it "records answers and redirects with a 303 to a confirmation summary" do
+  it "records the family answer and redirects with a 303 to a confirmation" do
     patch guest_rsvp_path(token: household.token),
-          params: { answers: { asha.id.to_s => { events: { sangeet.id.to_s => "attending" }, meal_preference: "veg" } } }
+          params: { response: "attending", travel:, dietary_note: "No onion",
+                    members: { "0" => { id: asha.id, name: "Asha" }, "1" => { name: "Meera", relation: "Cousin" } } }
 
     expect(response).to have_http_status(:see_other)
     expect(response).to redirect_to(guest_rsvp_path(token: household.token, done: 1))
     follow_redirect!
-    expect(response.body).to include("Thank you")
-    expect(Rsvp.find_by!(guest: asha, event: sangeet).status).to eq("attending")
-    expect(asha.reload.meal_preference).to eq("veg")
+    expect(response.body).to include("Thank you", "Meera", "No onion")
+    expect(household.reload).to have_attributes(response: "attending", dietary_note: "No onion")
+    expect(household.guests.find_by!(name: "Meera")).to have_attributes(added_by_guest: true, relation: "Cousin")
   end
 
-  it "adds a plus-one and reports the seat limit for the rest" do
-    patch guest_rsvp_path(token: household.token),
-          params: { new_guests: { "0" => { name: "Meera" }, "1" => { name: "Kabir" }, "2" => { name: "Zoya" } } }
-    follow_redirect!
+  it "keeps the chosen language across the save" do
+    patch guest_rsvp_path(token: household.token, locale: "hi"), params: { response: "declined" }
 
-    expect(household.guests.pluck(:name)).to contain_exactly("Asha", "Meera", "Kabir")
-    expect(response.body).to match(/seat limit/i)
+    expect(response).to redirect_to(guest_rsvp_path(token: household.token, done: 1, locale: "hi"))
   end
 
-  it "ignores answers for events the household is not invited to or that are hidden" do
-    other = create(:event, wedding:)
-    patch guest_rsvp_path(token: household.token),
-          params: { answers: { asha.id.to_s => { events: { other.id.to_s => "attending", hidden.id.to_s => "attending" } } } }
+  it "re-renders with the error when the arrival date is missing" do
+    patch guest_rsvp_path(token: household.token), params: { response: "attending", members: { "0" => { name: "Meera" } } }
 
-    expect(Rsvp.where(status: "attending")).to be_empty
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("arrival date")
+    expect(household.guests.count).to eq(1)
+  end
+
+  it "never lets the form set who is main contact or reviewed" do
+    patch guest_rsvp_path(token: household.token),
+          params: { response: "attending", travel:, main_contact_id: "x",
+                    members: { "0" => { name: "Meera", main_contact: "1", added_by_guest: "0", reviewed_at: "2027-01-01" } } }
+
+    expect(household.guests.find_by!(name: "Meera")).to have_attributes(main_contact: false, added_by_guest: true, reviewed_at: nil)
   end
 
   context "after the deadline" do
-    before { wedding.update!(rsvp_deadline_on: Date.yesterday) }
+    before do
+      wedding.update!(rsvp_deadline_on: Date.yesterday)
+      household.update!(response: "attending")
+    end
 
     it "renders read-only with a contact-the-hosts message and no form" do
       get guest_rsvp_path(token: household.token)
 
-      expect(response.body).to include("contact the hosts")
+      expect(response.body).to include("contact the hosts", "Yes, your family is coming.")
       expect(response.body).not_to include("<form")
     end
 
     it "refuses PATCH, renders the read-only page and changes nothing" do
-      patch guest_rsvp_path(token: household.token),
-            params: { answers: { asha.id.to_s => { events: { sangeet.id.to_s => "attending" } } },
-                      new_guests: { "0" => { name: "Meera" } } }
+      patch guest_rsvp_path(token: household.token), params: { response: "declined", members: { "0" => { name: "Meera" } } }
 
       expect(response).to have_http_status(:forbidden)
       expect(response.body).to include("contact the hosts")
-      expect(Rsvp.where(status: "attending")).to be_empty
+      expect(household.reload.response).to eq("attending")
       expect(household.guests.count).to eq(1)
     end
   end
@@ -107,24 +118,11 @@ RSpec.describe "Guest RSVP page", type: :request do
     expect(response.body).to include('lang="en"')
   end
 
-  describe "friendly empty states" do
-    it "tells a household with no guests there is nothing to answer yet" do
-      empty = create(:household, wedding:)
-      create(:event_invitation, household: empty, event: sangeet)
-      get guest_rsvp_path(token: empty.token)
+  it "tells a household that there is nothing to answer when no events are visible" do
+    sangeet.update!(visible_to_guests: false)
+    get guest_rsvp_path(token: household.token)
 
-      expect(response.body).to include("nothing to answer yet")
-      expect(response.body).not_to include("<form")
-    end
-
-    it "tells a household with only hidden events there is nothing to answer yet" do
-      only_hidden = create(:household, wedding:)
-      create(:event_invitation, household: only_hidden, event: hidden)
-      create(:guest, household: only_hidden)
-      get guest_rsvp_path(token: only_hidden.token)
-
-      expect(response.body).to include("nothing to answer yet")
-      expect(response.body).not_to include("Secret Brunch")
-    end
+    expect(response.body).to include("nothing to answer yet")
+    expect(response.body).not_to include("<form")
   end
 end

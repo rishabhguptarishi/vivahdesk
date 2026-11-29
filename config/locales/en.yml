@@ -257,6 +257,10 @@ en:
         change: "%{guest}, %{event}: %{old} to %{new}"
         removed_guest: "a removed guest"
         removed_event: "a removed event"
+        response: "Answer changed: %{old} to %{new}"
+        member_added: "Added %{name} to the family"
+        member_removed: "Removed %{name} from the family"
+        travel_changed: "Travel plan changed"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "Household added."
@@ -273,9 +277,8 @@ en:
       edit:
         title: "Record answers for %{name}"
         back: "Back to guest list"
-        hint: "Use this when a household answers by phone or in person. You can answer every event they are invited to, including ones hidden from the guest page, and after the RSVP deadline."
+        hint: "Use this when a family answers by phone or in person. Record whether they are coming, who is coming and how they travel. You can do this after the RSVP deadline too."
         deadline_passed: "The guest link closed on %{date}. You can still record answers here."
-        nothing_yet: "This household has no guests or events to answer yet."
         save: "Save answers"
       update:
         saved: "Answers saved."
@@ -330,6 +333,12 @@ en:
       create:
         sent: "Invite sent to %{email}."
         invalid: "Please enter a valid email address and role."
+  households:
+    submit_response:
+      errors:
+        response_required: "Please choose whether your family is coming."
+        arrival_required: "Please enter your family's arrival date."
+        duplicate_name: "Another person in the family is already called %{name}."
   whatsapp:
     default_template: "Hi {household}! You are invited to {wedding}. Please let us know if you can come: {link}"
   guest:
@@ -337,26 +346,72 @@ en:
       time_format: "%a %-d %b %Y, %-I:%M %p"
       map: "Open map"
       dress_code: "Dress code: %{value}"
-      meal: "Meal preference"
       invalid:
         title: "Link not found"
         body: "This link is not valid. Please check it, or contact the hosts."
       privacy:
         title: "What we keep"
-        body: "This page stores the names and phone numbers of your household, your answers and your meal preferences. Only the wedding's organizers can see them, and they can delete them at any time."
-      summary:
-        title: "Thank you, your answers are saved."
+        body: "This page stores the names and phone numbers of your family, your answers, your travel plans and your dietary note. Only the wedding's organizers can see them, and they can delete them at any time."
+      response_form:
+        attend: "Will you attend?"
+        coming: "Yes, we are coming"
+        not_coming: "Sorry, we cannot come"
+        members: "Who is coming"
+        members_hint: "Please list everyone from your family who will come. Add as many people as you need."
+        main_contact: "Main contact"
+        add_person: "Add another person"
+        travel: "Travel"
+        travel_hint: "When will your family arrive and leave? The arrival date helps the hosts plan."
+        dietary_note: "Dietary needs for the family"
+        dietary_hint: "Optional. Allergies, Jain food or anything else the kitchen should know."
+        whatsapp: "Send me event reminders on WhatsApp"
+      member_fields:
+        main_contact: "Main contact"
+        add_person: "Add a person"
+        name: "Name"
+        age_group: "Age group"
+        adult: "Adult"
+        child: "Child"
+        infant: "Infant"
+        relation: "Relation (for example uncle, cousin)"
+        phone: "Phone number"
+        travels_separately: "Travelling separately"
+        remove: "Remove this person"
+      travel_fields:
+        arrival_on: "Arrival date"
+        arrival_time: "Arrival time"
+        departure_on: "Departure date"
+        departure_time: "Departure time"
+        transport_mode: "How are you travelling?"
+        not_specified: "Not specified"
+        modes:
+          own_car: "Own car"
+          train: "Train"
+          flight: "Flight"
+          bus: "Bus"
+          other: "Other"
+        transport_number: "Train or flight number"
+        station: "Station or airport"
+        needs_parking: "We need parking"
+      travel_line:
+        arrives: "Arrives %{when}"
+        leaves: "Leaves %{when}"
+        needs_parking: "Needs parking"
+      family_summary:
+        thanks: "Thank you, your answer is saved."
+        your_answer: "Your answer"
+        responses:
+          pending: "Not answered yet"
+          attending: "Yes, your family is coming."
+          declined: "Sorry, your family cannot come."
+        members: "Who is coming"
+        travelling_separately: "Travelling separately:"
+        travel: "Travel"
+        dietary_note: "Dietary needs"
       show:
         for_household: "For %{name}"
         events: "The events"
         nothing_yet: "There is nothing to answer yet. The hosts will update this page when events are ready, so please check back soon."
-        dietary_notes: "Allergies or dietary notes"
-        add_person: "Add a person"
-        seats_left:
-          one: "You can add 1 more person."
-          other: "You can add up to %{count} more people."
-        name: "Name"
-        age_group: "Age group"
         save: "Save my answers"
         closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."
     rate_limited:
@@ -412,6 +467,17 @@ en:
       other: "Other"
   activerecord:
     attributes:
+      guest:
+        name: "Name"
+        relation: "Relation"
+        phone: "Phone number"
+      household:
+        dietary_note: "Dietary note"
+      travel_plan:
+        arrival_on: "Arrival date"
+        departure_on: "Departure date"
+        transport_number: "Transport number"
+        station: "Station or airport"
       event:
         name: "Name"
         kind: "Type"

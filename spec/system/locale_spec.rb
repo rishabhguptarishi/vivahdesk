@@ -6,7 +6,6 @@ RSpec.describe "Languages", type: :system do
   let!(:event) { create(:event, wedding:, name: "Mehendi") }
 
   before do
-    create(:event_invitation, household:, event:)
     @guest = create(:guest, household:, name: "आशा शर्मा")
   end
 
@@ -40,7 +39,7 @@ RSpec.describe "Languages", type: :system do
     it "keeps a guest's toggled language when the answers are saved (hi household switched to English)" do
       visit guest_rsvp_path(token: household.token)
       click_link "English"
-      choose "answers_#{@guest.id}_events_#{event.id}_attending"
+      choose "response_declined"
       click_button "Save my answers"
 
       expect(page).to have_css("html[lang=en]")
@@ -49,10 +48,9 @@ RSpec.describe "Languages", type: :system do
 
     it "keeps a guest's toggled language when the answers are saved (en household viewed in Hindi)" do
       english = create(:household, wedding:, name: "Gupta family", locale: "en")
-      create(:event_invitation, household: english, event:)
-      guest = create(:guest, household: english, name: "Ravi")
+      create(:guest, household: english, name: "Ravi")
       visit guest_rsvp_path(token: english.token, locale: "hi")
-      choose "answers_#{guest.id}_events_#{event.id}_attending"
+      choose "response_declined"
       click_button "मेरे उत्तर सहेजें"
 
       expect(page).to have_css("html[lang=hi]")
@@ -70,7 +68,7 @@ RSpec.describe "Languages", type: :system do
     it "renders a Devanagari name in Noto Sans Devanagari", js: true do
       visit guest_rsvp_path(token: household.token)
 
-      expect(page).to have_content("आशा शर्मा")
+      expect(page).to have_field("members_0_name", with: "आशा शर्मा")
       family = page.evaluate_script("getComputedStyle(document.querySelector('h1')).fontFamily")
       expect(family).to include("Noto Sans Devanagari")
       stylesheets = page.evaluate_script("Array.from(document.querySelectorAll('link[rel=stylesheet]')).map(l => l.href).join(' ')")
