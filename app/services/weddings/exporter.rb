@@ -49,7 +49,7 @@ module Weddings
     end
 
     def events
-      cols = %w[id name kind starts_at ends_at venue_name address map_url dress_code notes position visible_to_guests]
+      cols = %w[id name kind starts_at ends_at venue_name address map_url dress_code notes position visible_to_guests remind_minutes_before]
       [ cols, Event.where(wedding_id: @wedding.id).order(:position, :id).map { |e| cols.map { |c| e[c] } } ]
     end
 

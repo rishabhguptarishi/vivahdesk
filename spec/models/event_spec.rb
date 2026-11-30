@@ -9,6 +9,14 @@ RSpec.describe Event do
     expect(event.errors).to include(:name, :starts_at)
   end
 
+  it "caps remind_minutes_before at one week" do
+    expect(build(:event, remind_minutes_before: 10_080)).to be_valid
+    event = build(:event, remind_minutes_before: 10_081)
+    expect(event).not_to be_valid
+    expect(event.errors[:remind_minutes_before]).to be_present
+    expect(build(:event, remind_minutes_before: -1)).not_to be_valid
+  end
+
   it "requires ends_at not before starts_at" do
     event = build(:event, wedding: wedding, ends_at: Time.utc(2027, 2, 10, 12, 0))
     expect(event).not_to be_valid

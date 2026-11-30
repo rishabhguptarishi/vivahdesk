@@ -66,6 +66,12 @@ RSpec.describe Weddings::Exporter do
     expect(entries["households.csv"]).to include("शर्मा परिवार")
   end
 
+  it "exports remind_minutes_before with the events" do
+    event.update!(remind_minutes_before: 90)
+    rows = CSV.parse(entries["events.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(rows.first["remind_minutes_before"]).to eq("90")
+  end
+
   it "guards formula cells" do
     expect(entries["events.csv"]).to include("'=cmd|calc")
     expect(entries["travel_plans.csv"]).to include("'=cmd|calc")
