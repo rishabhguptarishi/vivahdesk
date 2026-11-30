@@ -55,6 +55,7 @@ class Household < ApplicationRecord
       old = token
       generate_token
       save!
+      push_subscriptions.delete_all # devices subscribed through the old link are revoked
       rsvp_changes.create!(wedding_id:, kind: "token_regenerated", actor_label: label,
                            old_value: old.first(6), new_value: token.first(6))
     end

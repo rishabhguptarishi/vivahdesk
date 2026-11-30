@@ -146,4 +146,22 @@ RSpec.describe Household, "#regenerate_token!" do
     expect(described_class.find_by(token: old)).to be_nil
     expect(described_class.find_by(token: household.token)).to eq(household)
   end
+
+  it "revokes the household's push subscriptions but keeps other households'" do
+    household = create(:household)
+    other = create(:push_subscription, household: create(:household))
+    create_list(:push_subscription, 2, household:)
+
+    expect { household.regenerate_token!(actor: create(:user)) }.to change { household.push_subscriptions.count }.from(2).to(0)
+    expect(PushSubscription.exists?(other.id)).to be(true)
+  end
+
+  it "keeps the subscriptions when the transaction rolls back" do
+    household = create(:household)
+    create(:push_subscription, household:)
+    allow(household.rsvp_changes).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
+
+    expect { household.regenerate_token!(actor: create(:user)) }.to raise_error(ActiveRecord::RecordInvalid)
+    expect(household.reload.push_subscriptions.count).to eq(1)
+  end
 end
