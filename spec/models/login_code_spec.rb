@@ -12,10 +12,43 @@ RSpec.describe LoginCode, type: :model do
       expect(record.expires_at).to be_within(5.seconds).of(10.minutes.from_now)
     end
 
-    it "invalidates earlier unused codes for the same email" do
+    it "keeps earlier codes valid, so repeated requests cannot lock the owner out" do
       old = LoginCode.issue_for(email)
       LoginCode.issue_for(email)
-      expect(LoginCode.verify(email: email, code: old)).to be_nil
+      expect(LoginCode.verify(email: email, code: old)).to be_present
+    end
+
+    context "with a real cache" do
+      around do |example|
+        original = Rails.cache
+        Rails.cache = ActiveSupport::Cache::MemoryStore.new
+        example.run
+      ensure
+        Rails.cache = original
+      end
+
+      it "issues at most 3 codes per email in 10 minutes" do
+        3.times { expect(LoginCode.issue_for(email)).to be_present }
+        expect { expect(LoginCode.issue_for(email)).to be_nil }.not_to change(LoginCode, :count)
+        expect(LoginCode.issue_for("someone-else@example.com")).to be_present
+      end
+
+      it "counts case and whitespace variants of the email together" do
+        3.times { LoginCode.issue_for(email) }
+        expect(LoginCode.issue_for("  ASHA@Example.com ")).to be_nil
+      end
+
+      it "allows issuing again after the window" do
+        3.times { LoginCode.issue_for(email) }
+        travel_to(10.minutes.from_now + 1.second) { expect(LoginCode.issue_for(email)).to be_present }
+      end
+
+      it "keys the counter on a digest, never the raw email" do
+        LoginCode.issue_for(email)
+        keys = Rails.cache.instance_variable_get(:@data).keys
+        expect(keys).not_to be_empty
+        expect(keys.join).not_to include("asha")
+      end
     end
   end
 
@@ -30,6 +63,23 @@ RSpec.describe LoginCode, type: :model do
       user = create(:user, email: email)
       code = LoginCode.issue_for(" ASHA@example.com ")
       expect(LoginCode.verify(email: "Asha@Example.com", code: code)).to eq(user)
+    end
+
+    it "accepts any of the newest 3 live codes and then voids them all" do
+      codes = Array.new(4) { LoginCode.issue_for(email) }
+      expect(LoginCode.verify(email: email, code: codes.first)).to be_nil # fourth newest is out of range
+      expect(LoginCode.verify(email: email, code: codes[1])).to be_present
+      expect(LoginCode.verify(email: email, code: codes.last)).to be_nil
+      expect(LoginCode.active.where(email: email)).to be_empty
+    end
+
+    it "counts wrong attempts per code" do
+      first = LoginCode.issue_for(email)
+      second = LoginCode.issue_for(email)
+      2.times { LoginCode.verify(email: email, code: "000000") }
+      expect(LoginCode.where(email: email).pluck(:attempts)).to eq([ 2, 2 ])
+      expect(LoginCode.verify(email: email, code: first)).to be_present
+      expect(second).to be_present
     end
 
     it "returns nil for a wrong code and creates no user" do

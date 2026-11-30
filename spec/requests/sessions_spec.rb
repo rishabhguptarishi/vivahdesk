@@ -57,16 +57,15 @@ RSpec.describe "Sessions", type: :request do
   end
 
   describe "resend and change email" do
-    it "resend issues a new code and the old one stops working" do
+    it "resend issues a new code and the earlier one still works" do
       post session_path, params: { email: email }
       old = last_code
       follow_redirect!
       expect(response.body).to include(I18n.t("sessions.code.resend"))
       expect { post session_path, params: { email: email } }
         .to change { ActionMailer::Base.deliveries.size }.by(1)
+      expect(last_code).not_to eq(old)
       post session_path, params: { email: email, code: old }
-      expect(Session.count).to eq(0)
-      post session_path, params: { email: email, code: last_code }
       expect(Session.count).to eq(1)
     end
 
@@ -104,6 +103,19 @@ RSpec.describe "Sessions", type: :request do
       example.run
     ensure
       Rails.cache = original
+    end
+
+    it "sends at most 3 codes per email in 10 minutes but answers the same every time" do
+      3.times { post session_path, params: { email: email } }
+      codes = LoginCode.where(email: email).count
+      expect(codes).to eq(3)
+
+      expect { post session_path, params: { email: email.upcase } }
+        .not_to(change { ActionMailer::Base.deliveries.size })
+      expect(LoginCode.where(email: email).count).to eq(3)
+      expect(response).to redirect_to(new_session_path)
+      expect(flash[:alert]).to be_nil
+      expect(session[:pending_login_email]).to eq(email)
     end
 
     it "limits create to 5 per minute" do

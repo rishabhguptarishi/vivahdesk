@@ -35,7 +35,10 @@ class SessionsController < ApplicationController
 
   private
     def send_code(email)
-      LoginCodeMailer.code(email, LoginCode.issue_for(email)).deliver_now
+      # Over the per-email cap there is no code and no mail, but the answer is
+      # the same as for success so the cap cannot be used to probe addresses.
+      code = LoginCode.issue_for(email)
+      LoginCodeMailer.code(email, code).deliver_now if code
       session[:pending_login_email] = email
       redirect_to new_session_path
     end
