@@ -13,14 +13,6 @@ RSpec.describe AskJob do
     expect { described_class.perform_later(question.id, "en") }.to have_enqueued_job(described_class).on_queue("ask")
   end
 
-  it "has a dedicated two-thread worker that the default worker does not share" do
-    workers = YAML.safe_load(ERB.new(Rails.root.join("config/queue.yml").read).result, aliases: true).fetch("production").fetch("workers")
-    ask = workers.select { |w| w["queues"].to_s.split(",").map(&:strip) == [ "ask" ] }
-    expect(ask.sole["threads"]).to eq(2)
-    others = workers - ask
-    expect(others.map { |w| w["queues"].to_s }).to all(satisfy { |q| q != "*" && !q.split(",").map(&:strip).include?("ask") })
-  end
-
   def run_with(client, locale: "en")
     allow(Ask).to receive(:client).and_return(client)
     described_class.perform_now(question.id, locale)

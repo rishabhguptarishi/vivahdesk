@@ -5,7 +5,8 @@ default: &default
   workers:
     # Everything except Ask. Ask (slow, calls an external API) has its own
     # worker below so it cannot starve reminders, exports or backups.
-    - queues: default
+    # solid_queue_recurring runs the `command:` entries of recurring.yml.
+    - queues: [ default, solid_queue_recurring ]
       threads: 3
       processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
       polling_interval: 1
