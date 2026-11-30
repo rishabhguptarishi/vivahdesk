@@ -3,9 +3,15 @@ default: &default
     - polling_interval: 1
       batch_size: 500
   workers:
-    - queues: "*"
+    # Everything except Ask. Ask (slow, calls an external API) has its own
+    # worker below so it cannot starve reminders, exports or backups.
+    - queues: default
       threads: 3
       processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
+      polling_interval: 1
+    - queues: ask
+      threads: 2
+      processes: 1
       polling_interval: 1
 
 development:

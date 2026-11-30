@@ -65,10 +65,17 @@ RSpec.describe AskQuestion do
     end
   end
 
-  it "is polled for longer than the stale window (70 tries of 3 seconds)" do
+  it "backs off yet is polled for longer than the stale window" do
     js = Rails.root.join("app/javascript/controllers/ask_poll_controller.js").read
-    tries = js[/MAX_TRIES = (\d+)/, 1].to_i
-    interval = js[/INTERVAL = (\d+)/, 1].to_i
-    expect(tries * interval / 1000.0).to be > described_class::STALE_AFTER.to_i
+    const = ->(name) { js[/#{name} = (\d+)/, 1].to_i }
+    max, fast, medium = const.("MAX_TRIES"), const.("FAST_TRIES"), const.("MEDIUM_TRIES")
+    fast_ms, medium_ms, slow_ms = const.("FAST_INTERVAL"), const.("MEDIUM_INTERVAL"), const.("SLOW_INTERVAL")
+
+    expect([ fast, fast_ms, medium_ms, slow_ms ]).to eq([ 5, 3000, 6000, 10_000 ])
+    total_ms = fast * fast_ms + (medium - fast) * medium_ms + (max - medium) * slow_ms
+    expect(total_ms / 1000.0).to be >= 3.5 * 60
+    expect(total_ms / 1000.0).to be > described_class::STALE_AFTER.to_i
+    expect(const.("RATE_LIMITED_WAIT")).to eq(30_000)
+    expect(js).to include("response.status === 429")
   end
 end

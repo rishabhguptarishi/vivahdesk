@@ -3,7 +3,7 @@
 # something back: the answer, the refusal text, or a generic failure message.
 # Nothing raw (no exception text) is ever broadcast.
 class AskJob < ApplicationJob
-  queue_as :default
+  queue_as :ask
 
   def perform(ask_question_id, locale)
     question = AskQuestion.pending.find_by(id: ask_question_id) or return
