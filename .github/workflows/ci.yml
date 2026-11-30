@@ -83,3 +83,42 @@ jobs:
         run: bin/rails db:prepare
       - name: Run specs
         run: bundle exec rspec
+
+  production_db_prepare:
+    # Solid Queue, Cache and Cable share the primary database. On an empty
+    # production database db:prepare must create all of their tables.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: wedding_manager
+          POSTGRES_PASSWORD: wedding_manager_dev
+          POSTGRES_DB: wm_prod_check
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wedding_manager"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAILS_ENV: production
+      SECRET_KEY_BASE_DUMMY: 1
+      APP_HOST: example.com
+      # Dummy storage settings: production boot builds the R2 client, nothing is called.
+      R2_BUCKET: ci
+      R2_ENDPOINT: https://ci.r2.cloudflarestorage.com
+      R2_ACCESS_KEY_ID: ci
+      R2_SECRET_ACCESS_KEY: ci
+      DATABASE_URL: postgres://wedding_manager:wedding_manager_dev@localhost:5432/wm_prod_check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - name: Prepare an empty production database
+        run: bin/rails db:prepare
+      - name: Solid Queue, Cache and Cable tables exist
+        run: bin/rails runner 'missing = %w[solid_queue_jobs solid_cache_entries solid_cable_messages].reject { |t| ActiveRecord::Base.connection.table_exists?(t) }; abort("Missing tables: #{missing.join(", ")}") if missing.any?; puts "Solid tables present"'

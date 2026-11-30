@@ -5,8 +5,8 @@ Rails.application.configure do
   # is required here; guest links raise a clear error until it is set.
   config.x.app_host = ENV["APP_HOST"].presence
   config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "https")
-  config.x.whatsapp_provider = ENV.fetch("WHATSAPP_PROVIDER", "Whatsapp::LogOnly")
-  config.x.whatsapp_reminder_template = ENV.fetch("WHATSAPP_REMINDER_TEMPLATE", "event_reminder")
+  config.x.whatsapp_provider = ENV["WHATSAPP_PROVIDER"].presence || "Whatsapp::LogOnly"
+  config.x.whatsapp_reminder_template = ENV["WHATSAPP_REMINDER_TEMPLATE"].presence || "event_reminder"
 
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -58,7 +58,6 @@ Rails.application.configure do
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   config.active_job.queue_adapter = :solid_queue
-  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

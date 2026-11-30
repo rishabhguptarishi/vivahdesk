@@ -5,6 +5,12 @@ configuration from environment variables. It needs one PostgreSQL database (it
 holds data, the job queue, the cache and cable), an SMTP account for email, and
 an S3-compatible bucket (Cloudflare R2) for uploaded files and backups.
 
+The queue, cache and cable all use that one database (the primary connection).
+Their tables (`solid_queue_*`, `solid_cache_entries`, `solid_cable_messages`)
+come from a regular migration, so `db:prepare` on an empty database creates
+everything; there are no separate queue/cache/cable schema files or databases.
+CI checks this against an empty Postgres.
+
 There are two stages:
 
 1. **Demo / pilot on free tiers** (Render + R2). Cheap and quick, but not for

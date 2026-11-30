@@ -1,5 +1,10 @@
-ActiveRecord::Schema[7.1].define(version: 1) do
-  create_table "solid_queue_blocked_executions", force: :cascade do |t|
+# Solid Queue, Solid Cache and Solid Cable share the primary database (one
+# DATABASE_URL), so their tables are ordinary primary migrations. Each table is
+# skipped when it already exists, so databases that were set up from the old
+# separate queue/cache/cable schema files migrate cleanly.
+class CreateSolidTables < ActiveRecord::Migration[8.1]
+  def change
+  create_table "solid_queue_blocked_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.string "queue_name", null: false
     t.integer "priority", default: 0, null: false
@@ -11,7 +16,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "job_id" ], name: "index_solid_queue_blocked_executions_on_job_id", unique: true
   end
 
-  create_table "solid_queue_claimed_executions", force: :cascade do |t|
+  create_table "solid_queue_claimed_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.bigint "process_id"
     t.datetime "created_at", null: false
@@ -19,14 +24,14 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "process_id", "job_id" ], name: "index_solid_queue_claimed_executions_on_process_id_and_job_id"
   end
 
-  create_table "solid_queue_failed_executions", force: :cascade do |t|
+  create_table "solid_queue_failed_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.text "error"
     t.datetime "created_at", null: false
     t.index [ "job_id" ], name: "index_solid_queue_failed_executions_on_job_id", unique: true
   end
 
-  create_table "solid_queue_jobs", force: :cascade do |t|
+  create_table "solid_queue_jobs", if_not_exists: true do |t|
     t.string "queue_name", null: false
     t.string "class_name", null: false
     t.text "arguments"
@@ -46,13 +51,13 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "scheduled_at", "finished_at" ], name: "index_solid_queue_jobs_for_alerting"
   end
 
-  create_table "solid_queue_pauses", force: :cascade do |t|
+  create_table "solid_queue_pauses", if_not_exists: true do |t|
     t.string "queue_name", null: false
     t.datetime "created_at", null: false
     t.index [ "queue_name" ], name: "index_solid_queue_pauses_on_queue_name", unique: true
   end
 
-  create_table "solid_queue_processes", force: :cascade do |t|
+  create_table "solid_queue_processes", if_not_exists: true do |t|
     t.string "kind", null: false
     t.datetime "last_heartbeat_at", null: false
     t.bigint "supervisor_id"
@@ -66,7 +71,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "supervisor_id" ], name: "index_solid_queue_processes_on_supervisor_id"
   end
 
-  create_table "solid_queue_ready_executions", force: :cascade do |t|
+  create_table "solid_queue_ready_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.string "queue_name", null: false
     t.integer "priority", default: 0, null: false
@@ -76,7 +81,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "queue_name", "priority", "job_id" ], name: "index_solid_queue_poll_by_queue"
   end
 
-  create_table "solid_queue_recurring_executions", force: :cascade do |t|
+  create_table "solid_queue_recurring_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.string "task_key", null: false
     t.datetime "run_at", null: false
@@ -85,7 +90,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "task_key", "run_at" ], name: "index_solid_queue_recurring_executions_on_task_key_and_run_at", unique: true
   end
 
-  create_table "solid_queue_recurring_tasks", force: :cascade do |t|
+  create_table "solid_queue_recurring_tasks", if_not_exists: true do |t|
     t.string "key", null: false
     t.string "schedule", null: false
     t.string "command", limit: 2048
@@ -101,7 +106,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "static" ], name: "index_solid_queue_recurring_tasks_on_static"
   end
 
-  create_table "solid_queue_scheduled_executions", force: :cascade do |t|
+  create_table "solid_queue_scheduled_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.string "queue_name", null: false
     t.integer "priority", default: 0, null: false
@@ -111,7 +116,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "scheduled_at", "priority", "job_id" ], name: "index_solid_queue_dispatch_all"
   end
 
-  create_table "solid_queue_semaphores", force: :cascade do |t|
+  create_table "solid_queue_semaphores", if_not_exists: true do |t|
     t.string "key", null: false
     t.integer "value", default: 1, null: false
     t.datetime "expires_at", null: false
@@ -122,7 +127,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "key" ], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
-  create_table "solid_queue_batches", force: :cascade do |t|
+  create_table "solid_queue_batches", if_not_exists: true do |t|
     t.string "active_job_batch_id"
     t.string "description"
     t.text "on_finish"
@@ -141,7 +146,7 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "finished_at" ], name: "index_solid_queue_batches_on_finished_at"
   end
 
-  create_table "solid_queue_batch_executions", force: :cascade do |t|
+  create_table "solid_queue_batch_executions", if_not_exists: true do |t|
     t.bigint "job_id", null: false
     t.bigint "batch_id", null: false
     t.datetime "created_at", null: false
@@ -149,12 +154,33 @@ ActiveRecord::Schema[7.1].define(version: 1) do
     t.index [ "batch_id" ], name: "index_solid_queue_batch_executions_on_batch_id"
   end
 
-  add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
-  add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  create_table "solid_cache_entries", if_not_exists: true do |t|
+    t.binary "key", limit: 1024, null: false
+    t.binary "value", limit: 536870912, null: false
+    t.datetime "created_at", null: false
+    t.integer "key_hash", limit: 8, null: false
+    t.integer "byte_size", limit: 4, null: false
+    t.index [ "byte_size" ], name: "index_solid_cache_entries_on_byte_size"
+    t.index [ "key_hash", "byte_size" ], name: "index_solid_cache_entries_on_key_hash_and_byte_size"
+    t.index [ "key_hash" ], name: "index_solid_cache_entries_on_key_hash", unique: true
+  end
+
+  create_table "solid_cable_messages", if_not_exists: true do |t|
+    t.binary "channel", limit: 1024, null: false
+    t.binary "payload", limit: 536870912, null: false
+    t.datetime "created_at", null: false
+    t.integer "channel_hash", limit: 8, null: false
+    t.index [ "channel_hash" ], name: "index_solid_cable_messages_on_channel_hash"
+    t.index [ "created_at" ], name: "index_solid_cable_messages_on_created_at"
+  end
+
+    add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_batch_executions", "solid_queue_batches", column: "batch_id")
+    add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_batch_executions", "solid_queue_jobs", column: "job_id")
+    add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id")
+    add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id")
+    add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_failed_executions", "solid_queue_jobs", column: "job_id")
+    add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_ready_executions", "solid_queue_jobs", column: "job_id")
+    add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id")
+    add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade unless foreign_key_exists?("solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id")
+  end
 end
