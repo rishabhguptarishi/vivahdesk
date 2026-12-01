@@ -105,7 +105,7 @@ RSpec.describe "Guest login", type: :request do
     send_code("9811111222")
     verify
     expect(GuestSession.count).to eq(0)
-    expect(response).to redirect_to(guest_invite_path(invite_token: token))
+    expect(response).to redirect_to(guest_lookup_path(invite_token: token))
     expect(cookies["vd_verified_#{wedding.id}"]).to be_present
   end
 

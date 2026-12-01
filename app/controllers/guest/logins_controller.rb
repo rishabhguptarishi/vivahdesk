@@ -49,7 +49,7 @@ class Guest::LoginsController < ApplicationController
       redirect_to family_path, notice: t("guest.logins.logged_in")
     when 0
       remember_verified_phone(phone)
-      redirect_to invite_path, notice: t("guest.logins.number_verified")
+      redirect_to guest_lookup_path(invite_token: @wedding.invite_token, locale: chosen_locale), notice: t("guest.logins.number_verified")
     else
       remember_verified_phone(phone)
       redirect_to choose_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale)

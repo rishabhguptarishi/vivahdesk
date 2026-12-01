@@ -1,0 +1,37 @@
+<% content_for :title, t(".title") %>
+<div class="card-ornate mt-6">
+  <h1 class="page-title"><%= t(".title") %></h1>
+  <% if @declined %>
+    <p class="alert-warning mt-4"><%= t("guest.lookups.declined") %></p>
+  <% end %>
+  <% if @matches.empty? %>
+    <p class="mt-2 text-muted"><%= t(".none") %></p>
+  <% else %>
+    <p class="mt-2 text-muted"><%= t(".hint") %></p>
+    <div class="mt-5 space-y-4">
+      <% @matches.each do |match| %>
+        <section class="card">
+          <h2 class="text-lg font-semibold"><%= match.household.name %></h2>
+          <p class="mt-1 text-muted"><%= t(".numbers") %></p>
+          <ul class="mt-1">
+            <% match.masked_numbers.each do |masked| %>
+              <li class="font-mono"><%= masked %></li>
+            <% end %>
+          </ul>
+          <div class="mt-4 space-y-3">
+            <%= button_to t(".mine"), pending_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale),
+                  method: :delete, class: "btn btn-primary btn-block" %>
+            <%= form_with url: guest_requests_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents" do |form| %>
+              <%= form.hidden_field :kind, value: "number_change", id: nil %>
+              <%= form.hidden_field :household_id, value: match.household.id, id: nil %>
+              <%= form.hidden_field :name, value: @name, id: nil %>
+              <%= form.text_area :note, rows: 2, maxlength: 300, id: nil, placeholder: t(".note_placeholder"), "aria-label": t("guest.lookups.note_label") %>
+              <%= form.submit t(".ask_add"), class: "btn btn-secondary btn-block mt-2" %>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+  <%= render "guest/lookups/join", name: @name %>
+</div>

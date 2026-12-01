@@ -10,6 +10,7 @@ class Household < ApplicationRecord
   has_many :ask_questions, dependent: :delete_all
   has_many :travel_plans, dependent: :destroy
   has_many :guest_sessions, dependent: :delete_all
+  has_many :guest_requests, dependent: :nullify
   has_many :push_subscriptions, dependent: :delete_all
   has_many :event_reminders, dependent: :delete_all
   has_one :family_travel_plan, -> { where(guest_id: nil) }, class_name: "TravelPlan", inverse_of: :household

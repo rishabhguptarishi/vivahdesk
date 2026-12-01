@@ -1,0 +1,17 @@
+<% content_for :title, t(".title") %>
+<div class="card-ornate mt-6">
+  <h1 class="page-title"><%= t(".title") %></h1>
+  <p class="mt-2 text-muted"><%= t(".hint") %></p>
+  <% if @declined %>
+    <p class="alert-warning mt-4"><%= t("guest.lookups.declined") %></p>
+  <% end %>
+  <%= form_with url: guest_lookup_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents" do |form| %>
+    <div class="my-5">
+      <%= form.label :name, t(".name_label"), class: "field-label" %>
+      <%= form.text_field :name, required: true, autofocus: true, maxlength: 100, autocomplete: "name",
+            placeholder: t(".name_placeholder"), class: "mt-2 min-h-14 text-xl" %>
+    </div>
+    <%= form.submit t(".search"), class: "btn btn-primary btn-block min-h-14 text-lg" %>
+  <% end %>
+  <%= render "join", name: nil %>
+</div>

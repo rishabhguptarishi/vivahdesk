@@ -445,6 +445,33 @@ en:
       send_failed: "We couldn't send the code. Please try again."
       send_failed_try_sms: "We couldn't send the code by WhatsApp. Please try SMS instead."
       unavailable: "Login by phone is not available yet, please contact the hosts."
+    lookups:
+      declined: "The hosts could not approve this, please contact them."
+      join:
+        hint: "The hosts will check and add you."
+        submit: "Ask to join"
+        title: "I'm not on the list, ask to join"
+      name_label: "Your name"
+      note_label: "A note for the hosts (optional)"
+      results:
+        ask_add: "Ask to add my number to this family"
+        hint: "Is one of these your family? We only show part of each number."
+        mine: "One of these is my family's number"
+        none: "We could not find a family with that name."
+        note_placeholder: "A note for the hosts (optional)"
+        numbers: "Login numbers"
+        title: "Is this your family?"
+      show:
+        hint: "Your number is not on any family. Type your own name to find your family."
+        name_label: "Your name"
+        name_placeholder: "Raj Sharma"
+        search: "Find my family"
+        title: "Find your family"
+      too_many: "Too many searches. Please try again in an hour, or contact the hosts."
+    requests:
+      waiting:
+        body: "Thank you. We will let you know once they have looked at it. You can close this page and log in again later."
+        title: "Your request is waiting for the hosts"
     rsvps:
       login_numbers:
         add: "Add number"

@@ -1,0 +1,17 @@
+<%# The ask-to-join form, shown on every lookup page. %>
+<div class="mt-8 border-t pt-5">
+  <h2 class="eyebrow"><%= t("guest.lookups.join.title") %></h2>
+  <p class="mt-2 text-muted"><%= t("guest.lookups.join.hint") %></p>
+  <%= form_with url: guest_requests_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents" do |form| %>
+    <%= form.hidden_field :kind, value: "join" %>
+    <div class="my-4">
+      <%= form.label :name, t("guest.lookups.name_label"), class: "field-label", for: "join_name" %>
+      <%= form.text_field :name, value: name, id: "join_name", required: true, maxlength: 100, class: "mt-2 min-h-12" %>
+    </div>
+    <div class="my-4">
+      <%= form.label :note, t("guest.lookups.note_label"), class: "field-label", for: "join_note" %>
+      <%= form.text_area :note, id: "join_note", rows: 2, maxlength: 300, class: "mt-2" %>
+    </div>
+    <%= form.submit t("guest.lookups.join.submit"), class: "btn btn-secondary btn-block" %>
+  <% end %>
+</div>

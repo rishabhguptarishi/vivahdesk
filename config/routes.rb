@@ -51,6 +51,10 @@ Rails.application.routes.draw do
   delete "w/:invite_token/login/pending", to: "guest/logins#change_number", as: :pending_guest_login, format: false
   get "w/:invite_token/login/choose", to: "guest/logins#choose", as: :choose_guest_login, format: false
   post "w/:invite_token/login/choose", to: "guest/logins#pick", format: false
+  # Find your family / ask the hosts: only with a verified number (see GuestAuthentication).
+  get "w/:invite_token/find", to: "guest/lookups#show", as: :guest_lookup, format: false
+  post "w/:invite_token/find", to: "guest/lookups#create", format: false
+  post "w/:invite_token/requests", to: "guest/requests#create", as: :guest_requests, format: false
   # The family pages: only with a guest session (see GuestAuthentication).
   get "w/:invite_token/family", to: "guest/rsvps#show", as: :guest_rsvp, format: false
   patch "w/:invite_token/family", to: "guest/rsvps#update", format: false
