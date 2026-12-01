@@ -82,10 +82,10 @@ module GuestAuthentication
 
   def forget_verified_phone = cookies.delete(verified_cookie_name)
 
-  # ?locale=, then the household's language once one is resolved, then the
-  # wedding's default.
+  # ?locale=, then the logged-in family's language, then the wedding's default.
   def set_locale(&action)
-    locale = requested_locale || available_locale(@household&.locale) || available_locale(@wedding&.default_locale) || I18n.default_locale
+    locale = requested_locale || available_locale(current_guest_session&.household&.locale) ||
+             available_locale(@wedding&.default_locale) || I18n.default_locale
     I18n.with_locale(locale, &action)
   end
 

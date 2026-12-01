@@ -2,7 +2,8 @@ class Guest::LoginsController < ApplicationController
   include GuestAuthentication
 
   def new
-    current_guest_session # renews a live session's last use
+    return redirect_to family_path if current_guest_session
+
     load_pending
   end
 
@@ -45,7 +46,7 @@ class Guest::LoginsController < ApplicationController
     case households.size
     when 1
       start_guest_session(households.first, phone)
-      redirect_to invite_path, notice: t("guest.logins.logged_in")
+      redirect_to family_path, notice: t("guest.logins.logged_in")
     when 0
       remember_verified_phone(phone)
       redirect_to invite_path, notice: t("guest.logins.number_verified")
@@ -72,7 +73,7 @@ class Guest::LoginsController < ApplicationController
 
     start_guest_session(household, verified_phone)
     forget_verified_phone
-    redirect_to invite_path, notice: t("guest.logins.logged_in")
+    redirect_to family_path, notice: t("guest.logins.logged_in")
   end
 
   def destroy
@@ -86,6 +87,7 @@ class Guest::LoginsController < ApplicationController
   def pending_key = "guest_pending_phone_#{@wedding.id}"
   def channel_key = "guest_pending_channel_#{@wedding.id}"
   def new_login_path = new_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale)
+  def family_path = guest_rsvp_path(invite_token: @wedding.invite_token, locale: chosen_locale)
   def invite_path = guest_invite_path(invite_token: @wedding.invite_token, locale: chosen_locale)
 
   def load_pending

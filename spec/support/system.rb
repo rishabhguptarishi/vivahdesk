@@ -31,4 +31,21 @@ module SystemHelpers
   end
 end
 
+module GuestSystemHelpers
+  # Logs a guest in through the real phone form (works for rack_test and Cuprite);
+  # the code is read from the log sender.
+  def guest_sign_in(wedding, phone, locale: nil)
+    visit new_guest_login_path(invite_token: wedding.invite_token, locale:)
+    fill_in "phone", with: phone
+    find("input[type=submit]").click
+    fill_in "code", with: Otp::LogSender.deliveries.last[:code]
+    find("input[type=submit]").click
+    expect(page).to have_no_field("code")
+  end
+end
+
+RSpec.configure do |config|
+  config.include GuestSystemHelpers, type: :system
+end
+
 RSpec.configure { |config| config.include SystemHelpers, type: :system }

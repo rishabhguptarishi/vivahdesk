@@ -8,6 +8,7 @@ RSpec.describe "Wedding deletion, restore and export", type: :request do
   let(:organizer) { create(:user) }
   let(:wedding) { create(:wedding, title: "Asha & Ravi Deletable") }
   let!(:household) { create(:household, wedding:) }
+  let!(:login_guest) { create(:guest, household:, phone: "+919876543210") }
 
   before do
     create(:membership, user: owner, wedding:, role: "owner")
@@ -16,9 +17,11 @@ RSpec.describe "Wedding deletion, restore and export", type: :request do
 
   describe "DELETE /weddings/:id" do
     it "lets an owner soft-delete, hiding the wedding and its guest link at once" do
-      sign_in(owner)
-      get guest_rsvp_path(household.token)
+      guest_log_in(wedding, "9876543210")
+      get guest_rsvp_path(invite_token: wedding.invite_token)
       expect(response).to have_http_status(:ok)
+
+      sign_in(owner)
 
       delete wedding_path(wedding)
       expect(response).to redirect_to(weddings_path)
@@ -30,7 +33,7 @@ RSpec.describe "Wedding deletion, restore and export", type: :request do
       expect(response).to have_http_status(:not_found)
       get wedding_dashboard_path(wedding)
       expect(response).to have_http_status(:not_found)
-      get guest_rsvp_path(household.token)
+      get guest_rsvp_path(invite_token: wedding.invite_token)
       expect(response).to have_http_status(:not_found)
     end
 

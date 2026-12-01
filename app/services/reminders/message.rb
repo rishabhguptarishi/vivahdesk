@@ -22,11 +22,11 @@ module Reminders
       end
     end
 
-    # Ordered values for the WhatsApp template: event, time, venue, guest link.
+    # Ordered values for the WhatsApp template: event, time, venue, invite link.
     # The time carries the date when the event is on another day.
     def template_params
       I18n.with_locale(locale) do
-        [ @event.name, same_day? ? clock : "#{date}, #{clock}", venue.to_s, @household.guest_url ]
+        [ @event.name, same_day? ? clock : "#{date}, #{clock}", venue.to_s, @household.wedding.invite_url ]
       end
     end
 

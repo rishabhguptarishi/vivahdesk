@@ -101,7 +101,7 @@ RSpec.describe Households::SubmitResponse do
 
       expect(result).to be_ok
       meera = household.guests.find_by!(name: "Meera Shah")
-      expect(meera).to have_attributes(age_group: "child", relation: "Cousin", phone: "+919876543210",
+      expect(meera).to have_attributes(age_group: "child", relation: "Cousin", phone: nil,
                                        added_by_guest: true, reviewed_at: nil, main_contact: false)
       expect(asha.reload.main_contact).to be(true)
       change = household.rsvp_changes.find_by!(kind: "member_added")
@@ -149,8 +149,18 @@ RSpec.describe Households::SubmitResponse do
       expect(Guest.where(name: "Hacked")).to be_empty
     end
 
-    it "rejects an invalid phone and saves nothing" do
-      result = submit(response: "attending", travel:, members: [ { name: "Meera", phone: "abc" } ])
+    it "lets an organizer set a member's phone" do
+      submit({ response: "attending", travel:, members: [ { name: "Meera", phone: "9811111222" } ] }, source: :organizer, actor: user)
+      expect(household.guests.find_by!(name: "Meera").phone).to eq("+919811111222")
+    end
+
+    it "ignores a phone from a guest on new and existing members" do
+      submit(response: "attending", travel:, members: [ { id: asha.id, name: "Asha", phone: "9811111222" } ])
+      expect(asha.reload.phone).to be_nil
+    end
+
+    it "rejects an invalid phone from an organizer and saves nothing" do
+      result = submit({ response: "attending", travel:, members: [ { name: "Meera", phone: "abc" } ] }, source: :organizer, actor: user)
       expect(result).not_to be_ok
       expect(household.reload.response).to eq("pending")
       expect(household.guests.count).to eq(1)

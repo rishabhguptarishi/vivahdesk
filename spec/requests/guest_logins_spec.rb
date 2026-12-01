@@ -16,7 +16,7 @@ RSpec.describe "Guest login", type: :request do
     verify
     expect(GuestSession.last).to have_attributes(household_id: household.id, phone: "+919876543210")
     expect(cookies["vd_guest_#{wedding.id}"]).to be_present
-    expect(response).to redirect_to(guest_invite_path(invite_token: token))
+    expect(response).to redirect_to(guest_rsvp_path(invite_token: token))
   end
 
   it "reaches the same family however the number is typed" do
@@ -121,6 +121,14 @@ RSpec.describe "Guest login", type: :request do
     expect(response).to have_http_status(:not_found)
     post choose_guest_login_path(invite_token: token), params: { household_id: other.id }
     expect(GuestSession.last.household).to eq(other)
+    expect(response).to redirect_to(guest_rsvp_path(invite_token: token))
+  end
+
+  it "sends a guest who is already logged in straight to the family page" do
+    send_code("9876543210")
+    verify
+    get new_guest_login_path(invite_token: token)
+    expect(response).to redirect_to(guest_rsvp_path(invite_token: token))
   end
 
   it "needs a verified number to choose" do

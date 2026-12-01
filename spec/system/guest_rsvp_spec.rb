@@ -4,11 +4,12 @@ RSpec.describe "Guest RSVP", type: :system do
   let(:wedding) { create(:wedding, title: "Asha & Ravi") }
   let(:household) { create(:household, wedding:, name: "Sharma family") }
   let!(:sangeet) { create(:event, wedding:, name: "Sangeet", starts_at: Time.utc(2027, 2, 11, 13, 0)) }
-  let!(:asha) { create(:guest, household:, name: "Asha") }
+  let!(:asha) { create(:guest, household:, name: "Asha", phone: "+919876543210") }
 
   it "lets a family add people and a separate traveller on a phone-width screen", js: true do
     page.current_window.resize_to(375, 812)
-    visit guest_rsvp_path(token: household.token)
+    guest_sign_in(wedding, "9876543210")
+    visit guest_rsvp_path(invite_token: wedding.invite_token)
 
     expect(page).to have_content("Asha & Ravi")
     choose "Yes, we are coming"
@@ -33,7 +34,8 @@ RSpec.describe "Guest RSVP", type: :system do
   end
 
   it "works without JavaScript and keeps saved answers" do
-    visit guest_rsvp_path(token: household.token)
+    guest_sign_in(wedding, "9876543210")
+    visit guest_rsvp_path(invite_token: wedding.invite_token)
     choose "Yes, we are coming"
     fill_in "travel_arrival_on", with: "2027-02-10"
     fill_in "members_1_name", with: "Meera"

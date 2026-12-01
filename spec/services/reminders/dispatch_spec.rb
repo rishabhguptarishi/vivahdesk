@@ -28,7 +28,7 @@ RSpec.describe Reminders::Dispatch do
     expect(Push::Sender).to have_received(:deliver).once
     expect(provider).to have_received(:send_template).with(
       to: "+919876543210", template: "event_reminder", locale: "en",
-      params: [ "Sangeet", "6:00 PM", "Grand Hall", household.guest_url ]
+      params: [ "Sangeet", "6:00 PM", "Grand Hall", household.wedding.invite_url ]
     )
     expect(EventReminder.where(event:, household:).pluck(:channel)).to contain_exactly("push", "whatsapp")
   end
@@ -36,7 +36,7 @@ RSpec.describe Reminders::Dispatch do
   it "writes the push message in the household's language and the wedding's time zone" do
     household.update!(locale: "hi")
     dispatch
-    expect(Push::Sender).to have_received(:deliver).with(anything, title: "Sangeet", body: "Sangeet शाम 6:00 बजे Grand Hall में शुरू होगा।", url: household.guest_url)
+    expect(Push::Sender).to have_received(:deliver).with(anything, title: "Sangeet", body: "Sangeet शाम 6:00 बजे Grand Hall में शुरू होगा।", url: household.wedding.invite_url)
   end
 
   it "uses natural Hindi wording by time of day" do
@@ -57,7 +57,7 @@ RSpec.describe Reminders::Dispatch do
     household.update!(locale: "hi")
     dispatch(Time.utc(2027, 2, 10, 12, 0))
     expect(Push::Sender).to have_received(:deliver).with(anything, hash_including(body: "Sangeet 12 फरवरी को शाम 6:00 बजे Grand Hall में शुरू होगा।"))
-    expect(provider).to have_received(:send_template).with(hash_including(params: [ "Sangeet", "12 फरवरी, शाम 6:00 बजे", "Grand Hall", household.guest_url ]))
+    expect(provider).to have_received(:send_template).with(hash_including(params: [ "Sangeet", "12 फरवरी, शाम 6:00 बजे", "Grand Hall", household.wedding.invite_url ]))
     household.update!(locale: "en")
     english = Reminders::Message.new(event.reload, household, now: Time.utc(2027, 2, 10, 12, 0))
     expect(english.text).to eq("Sangeet starts on 12 Feb at 6:00 PM at Grand Hall.")

@@ -8,7 +8,6 @@ RSpec.describe "removed per-event RSVP model" do
   # its "guest.rsvps" translation scope and "guest/rsvps" view folder; a few
   # specs assert the old names are absent.
   ALLOWED = [
-    [ "app/controllers/guest/rsvps_controller.rb", 'render "guest/rsvps/invalid"' ],
     [ "app/views/weddings/rsvp_entries/edit.html.erb", 'render "guest/rsvps/response_form"' ],
     [ "app/views/weddings/arrivals/index.html.erb", 't("guest.rsvps.travel_fields.modes.' ],
     [ "app/helpers/travel_helper.rb", 't("guest.rsvps.travel_fields.modes.' ],

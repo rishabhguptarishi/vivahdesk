@@ -1,7 +1,7 @@
 module Households
   # Applies one submission of the family's answer: coming or not, the members
   # who are coming, the family's travel (plus members travelling separately),
-  # a dietary note and the WhatsApp choice. It serves the guest link and the
+  # a dietary note and the WhatsApp choice. It serves the guest session and the
   # organizer's phone-call entry; the two differ only in what they may remove
   # and whether the deadline applies.
   #
@@ -209,7 +209,8 @@ module Households
     end
 
     def member_attrs(attrs)
-      attrs.slice(*MEMBER_FIELDS).transform_values { |value| value.is_a?(String) ? value.squish : value }
+      allowed = organizer? ? MEMBER_FIELDS : MEMBER_FIELDS - %w[phone] # guests change numbers only through Login numbers
+      attrs.slice(*allowed).transform_values { |value| value.is_a?(String) ? value.squish : value }
     end
 
     def invalid(guest)

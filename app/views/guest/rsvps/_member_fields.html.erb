@@ -23,8 +23,10 @@
   <label for="<%= dom %>_relation" class="field-label mt-3"><%= t(".relation") %></label>
   <%= text_field_tag "#{prefix}[relation]", member&.relation, id: "#{dom}_relation", maxlength: 50, autocomplete: "off", class: field %>
 
-  <label for="<%= dom %>_phone" class="field-label mt-3"><%= t(".phone") %></label>
-  <%= telephone_field_tag "#{prefix}[phone]", member&.phone, id: "#{dom}_phone", autocomplete: "off", class: field %>
+  <% if organizer %>
+    <label for="<%= dom %>_phone" class="field-label mt-3"><%= t(".phone") %></label>
+    <%= telephone_field_tag "#{prefix}[phone]", member&.phone, id: "#{dom}_phone", autocomplete: "off", class: field %>
+  <% end %>
 
   <%= hidden_field_tag "#{prefix}[travels_separately]", "0", id: nil %>
   <label for="<%= dom %>_travels_separately" class="mt-3 flex min-h-11 items-center gap-3 text-sm font-medium">

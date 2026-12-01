@@ -1,7 +1,7 @@
 <%# Hidden until push_controller finds browser support; absent without VAPID keys. %>
 <% if Push.enabled? %>
   <div class="mt-4" hidden data-controller="push"
-       data-push-url-value="<%= guest_push_subscription_path(token: @household.token, locale: chosen_locale) %>"
+       data-push-url-value="<%= guest_push_subscription_path(invite_token: @wedding.invite_token, locale: chosen_locale) %>"
        data-push-on-value="<%= t(".enabled") %>" data-push-off-value="<%= t(".turn_off") %>"
        data-push-turn-on-value="<%= t(".turn_on") %>" data-push-blocked-value="<%= t(".blocked") %>"
        data-push-error-value="<%= t(".error") %>">

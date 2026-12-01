@@ -60,7 +60,7 @@ module Reminders
       return unless claim(event, household, "push")
 
       household.push_subscriptions.each do |subscription|
-        result = Push::Sender.deliver(subscription, title: event.name, body: text, url: household.guest_url)
+        result = Push::Sender.deliver(subscription, title: event.name, body: text, url: household.wedding.invite_url)
         @sent += 1 if result == :sent
       end
     end

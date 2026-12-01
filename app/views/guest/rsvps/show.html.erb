@@ -8,11 +8,11 @@
   <%= render "family_summary", household: @household, members: @members, family_plan: @family_plan, confirmation: true if @summary && @household.response != "pending" %>
 
   <%= render "guest/shared/stories", events: @events, wedding: @wedding %>
-  <p class="mt-4"><%= link_to t(".add_all"), guest_calendar_path(token: @household.token, locale: chosen_locale), class: "btn btn-secondary btn-block" %></p>
+  <p class="mt-4"><%= link_to t(".add_all"), guest_invite_calendar_path(invite_token: @wedding.invite_token), class: "btn btn-secondary btn-block" %></p>
 
   <% if @open %>
     <div class="ornament mt-8" aria-hidden="true"><span></span></div>
-    <%= render "response_form", url: guest_rsvp_path(token: @household.token, locale: chosen_locale), method: :patch, household: @household,
+    <%= render "response_form", url: guest_rsvp_path(invite_token: @wedding.invite_token, locale: chosen_locale), method: :patch, household: @household,
           members: @members, family_plan: @family_plan, organizer: false, submit_label: t(".save") %>
   <% else %>
     <p class="alert-warning mt-6"><%= t(".closed", date: l(@wedding.rsvp_deadline_on, format: :long)) %></p>
@@ -22,3 +22,4 @@
 
 <%= render "reminders" %>
 <%= render "privacy" %>
+<%= button_to t(".log_out"), guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale), method: :delete, class: "btn btn-secondary btn-block mt-6" %>

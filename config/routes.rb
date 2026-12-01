@@ -51,15 +51,13 @@ Rails.application.routes.draw do
   delete "w/:invite_token/login/pending", to: "guest/logins#change_number", as: :pending_guest_login, format: false
   get "w/:invite_token/login/choose", to: "guest/logins#choose", as: :choose_guest_login, format: false
   post "w/:invite_token/login/choose", to: "guest/logins#pick", format: false
-  # The personal household link; Household#guest_url builds the same path.
-  get "i/:token", to: "guest/rsvps#show", as: :guest_rsvp, format: false
-  patch "i/:token", to: "guest/rsvps#update", format: false
-  # Under /i/:token/ so the guest-link throttles count it.
-  get "i/:token/calendar.ics", to: "guest/rsvps#calendar", as: :guest_calendar, format: false
-  post "i/:token/push_subscription", to: "guest/push_subscriptions#create", as: :guest_push_subscription, format: false
-  post "i/:token/asks", to: "guest/asks#create", as: :guest_asks, format: false
-  get "i/:token/asks/:id", to: "guest/asks#show", as: :guest_ask, format: false
-  delete "i/:token/push_subscription", to: "guest/push_subscriptions#destroy", format: false
+  # The family pages: only with a guest session (see GuestAuthentication).
+  get "w/:invite_token/family", to: "guest/rsvps#show", as: :guest_rsvp, format: false
+  patch "w/:invite_token/family", to: "guest/rsvps#update", format: false
+  post "w/:invite_token/family/push_subscription", to: "guest/push_subscriptions#create", as: :guest_push_subscription, format: false
+  delete "w/:invite_token/family/push_subscription", to: "guest/push_subscriptions#destroy", format: false
+  post "w/:invite_token/family/asks", to: "guest/asks#create", as: :guest_asks, format: false
+  get "w/:invite_token/family/asks/:id", to: "guest/asks#show", as: :guest_ask, format: false
 
   resources :member_invites, only: :show, param: :token do
     post :accept, on: :member

@@ -447,9 +447,6 @@ en:
         blocked: "Not allowed"
         error: "Could not turn on reminders. Please try again."
         iphone_hint: "On iPhone, reminders only work after you add this page to your Home Screen (Share, then Add to Home Screen)."
-      invalid:
-        title: "Link not found"
-        body: "This link is not valid. Please check it, or contact the hosts."
       privacy:
         title: "What we keep"
         body: "This page stores the names and phone numbers of your family, your answers, your travel plans and your dietary note. Only the wedding's organizers can see them, and they can delete them at any time."
@@ -511,6 +508,7 @@ en:
         dietary_note: "Dietary needs"
       show:
         add_all: "Add all events (.ics)"
+        log_out: "Log out"
         nothing_yet: "There is nothing to answer yet. The hosts will update this page when events are ready, so please check back soon."
         save: "Save my answers"
         closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."

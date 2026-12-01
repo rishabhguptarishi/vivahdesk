@@ -10,7 +10,7 @@ module AsksHelper
   # Where a pending question's element asks whether it has been answered yet.
   def ask_poll_path(ask_question)
     if ask_question.household
-      guest_ask_path(token: ask_question.household.token, id: ask_question.id)
+      guest_ask_path(invite_token: ask_question.household.wedding.invite_token, id: ask_question.id)
     else
       wedding_ask_path(ask_question.wedding_id, ask_question)
     end
