@@ -20,6 +20,12 @@ RSpec.describe "Guest find your family", type: :request do
     expect(GuestRequest.count).to eq(0)
   end
 
+  it "skips Rails' origin check, since no-referrer pages post native forms with Origin: null" do
+    expect(Guest::LookupsController.forgery_protection_origin_check).to be(false)
+    expect(Guest::RsvpsController.forgery_protection_origin_check).to be(false)
+    expect(ApplicationController.forgery_protection_origin_check).to be(true)
+  end
+
   it "sends a verified unknown number to the lookup page" do
     guest_log_in(wedding, "9811111222")
     expect(response).to redirect_to(guest_lookup_path(invite_token: token))

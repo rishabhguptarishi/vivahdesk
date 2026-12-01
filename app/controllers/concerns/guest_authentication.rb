@@ -9,6 +9,10 @@ module GuestAuthentication
     # Prepended last runs first: headers must be set even when the lookup 404s.
     prepend_before_action :load_wedding
     prepend_before_action :set_private_headers
+    # These pages send Referrer-Policy: no-referrer, so browsers post native
+    # forms with "Origin: null" and Rails' origin check would refuse every one.
+    # The authenticity token is still required.
+    self.forgery_protection_origin_check = false
     layout "guest"
     helper_method :chosen_locale
   end
