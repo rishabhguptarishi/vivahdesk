@@ -22,6 +22,7 @@ RSpec.describe PurgeWeddingJob do
     AskQuestion.create!(wedding:, user:, question: "Who?", answer: "All", status: "answered")
     RsvpChange.create!(wedding:, household:, kind: "token_regenerated", actor_label: "x")
     RsvpChange.create!(wedding:, household:, kind: "response", actor_label: "x", old_value: "pending", new_value: "attending")
+    add_guest_login_rows(wedding, household)
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "c.png", content_type: "image/png")
     WeddingExport.create!(wedding:, requested_by: user).tap do |export|
       export.archive.attach(io: StringIO.new("zip"), filename: "a.zip", content_type: "application/zip")
@@ -29,13 +30,28 @@ RSpec.describe PurgeWeddingJob do
     wedding
   end
 
+  # Raw SQL: the guest login models arrive in later tasks.
+  def add_guest_login_rows(wedding, household)
+    connection = ActiveRecord::Base.connection
+    now = connection.quote(Time.current)
+    wid = wedding.id
+    connection.execute("INSERT INTO phone_login_codes (wedding_id, phone, expires_at, created_at, updated_at) VALUES (#{wid}, '+919876543210', #{now}, #{now}, #{now})")
+    connection.execute("INSERT INTO guest_sessions (wedding_id, household_id, phone, last_seen_at, created_at, updated_at) VALUES (#{wid}, #{household.id}, '+919876543210', #{now}, #{now}, #{now})")
+    connection.execute("INSERT INTO guest_requests (wedding_id, kind, phone, name, created_at, updated_at) VALUES (#{wid}, 'join', '+919876543210', 'Raj', #{now}, #{now})")
+  end
+
   # One table per count below. Keep in step with `counts`.
   COUNTED_TABLES = {
     memberships: "memberships", invites: "member_invites", events: "events", menu_items: "menu_items",
     households: "households", guests: "guests", travel_plans: "travel_plans",
     push_subscriptions: "push_subscriptions", event_reminders: "event_reminders",
-    ask_questions: "ask_questions", changes: "rsvp_changes", exports: "wedding_exports"
+    ask_questions: "ask_questions", phone_login_codes: "phone_login_codes",
+    guest_sessions: "guest_sessions", guest_requests: "guest_requests", changes: "rsvp_changes", exports: "wedding_exports"
   }.freeze
+
+  def table_count(table, wedding)
+    ActiveRecord::Base.connection.select_value("SELECT COUNT(*) FROM #{table} WHERE wedding_id = #{wedding.id}")
+  end
 
   def counts(wedding)
     { memberships: Membership.where(wedding_id: wedding.id).count,
@@ -48,6 +64,9 @@ RSpec.describe PurgeWeddingJob do
       push_subscriptions: PushSubscription.joins(:household).where(households: { wedding_id: wedding.id }).count,
       event_reminders: EventReminder.where(event_id: Event.where(wedding_id: wedding.id).select(:id)).count,
       ask_questions: AskQuestion.where(wedding_id: wedding.id).count,
+      phone_login_codes: table_count("phone_login_codes", wedding),
+      guest_sessions: table_count("guest_sessions", wedding),
+      guest_requests: table_count("guest_requests", wedding),
       changes: RsvpChange.where(wedding_id: wedding.id).count,
       exports: WeddingExport.where(wedding_id: wedding.id).count,
       wedding: Wedding.where(id: wedding.id).count }

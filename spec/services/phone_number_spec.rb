@@ -21,4 +21,15 @@ RSpec.describe PhoneNumber do
       expect(described_class.normalize("  ")).to be_nil
     end
   end
+
+  describe ".mask" do
+    it "masks a number keeping the country code, first two and last three digits" do
+      expect(described_class.mask("+919876543321")).to eq("+91 98•••••321")
+    end
+
+    it "returns an empty string for blank input" do
+      expect(described_class.mask(nil)).to eq("")
+      expect(described_class.mask("")).to eq("")
+    end
+  end
 end

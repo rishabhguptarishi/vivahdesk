@@ -18,9 +18,11 @@ class Wedding < ApplicationRecord
   normalizes :bride_side_label, :groom_side_label, with: ->(label) { label.strip.presence }
 
   before_validation :generate_slug, on: :create
+  before_validation :generate_invite_token, on: :create
 
   validates :title, :starts_on, :ends_on, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :invite_token, presence: true, uniqueness: true
   validates :whatsapp_template, length: { maximum: 1000 }
   validate :time_zone_known
   validates :default_locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }
@@ -37,6 +39,20 @@ class Wedding < ApplicationRecord
     update!(discarded_at: Time.current)
   end
 
+  # The one place the public invite link is built.
+  def invite_url
+    config = Rails.configuration.x
+    raise "APP_HOST is not set; it is required to build the invite link" if config.app_host.blank?
+
+    "#{config.app_protocol}://#{config.app_host}/w/#{invite_token}"
+  end
+
+  # Rotates the invite link; the old link stops resolving.
+  def regenerate_invite_token!
+    generate_invite_token
+    save!
+  end
+
   def restore!
     raise RestoreExpired unless discarded_at && discarded_at > RESTORE_WINDOW.ago
 
@@ -51,6 +67,11 @@ class Wedding < ApplicationRecord
     transaction do
       households = Household.where(wedding_id: id).select(:id)
       AskQuestion.where(wedding_id: id).delete_all
+      # Plain SQL until the guest login models exist; push subscriptions of these
+      # sessions go with them (on_delete: :cascade).
+      %w[guest_requests phone_login_codes guest_sessions].each do |table|
+        self.class.connection.delete("DELETE FROM #{table} WHERE wedding_id = #{id.to_i}")
+      end
       RsvpChange.where(wedding_id: id).delete_all
       EventReminder.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
       PushSubscription.where(household_id: households).delete_all
@@ -104,6 +125,11 @@ class Wedding < ApplicationRecord
       .where(record_type: "Wedding", record_id: id)
       .or(ActiveStorage::Attachment.where(record_type: "WeddingExport", record_id: export_ids))
       .select(:blob_id))
+  end
+
+  # Always server-generated; any assigned value is overwritten.
+  def generate_invite_token
+    self.invite_token = SecureRandom.urlsafe_base64(16)
   end
 
   def generate_slug

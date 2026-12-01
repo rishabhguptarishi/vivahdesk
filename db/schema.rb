@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_100005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,7 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
     t.index ["household_id"], name: "index_ask_questions_on_household_id"
     t.index ["user_id"], name: "index_ask_questions_on_user_id"
     t.index ["wedding_id"], name: "index_ask_questions_on_wedding_id"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'answered'::character varying, 'failed'::character varying, 'refused'::character varying]::text[])", name: "ask_questions_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'answered'::character varying::text, 'failed'::character varying::text, 'refused'::character varying::text])", name: "ask_questions_status_check"
   end
 
   create_table "event_reminders", force: :cascade do |t|
@@ -93,6 +93,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
     t.index ["wedding_id"], name: "index_events_on_wedding_id"
   end
 
+  create_table "guest_requests", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.string "kind", null: false
+    t.string "phone", null: false
+    t.string "name", null: false
+    t.text "note"
+    t.bigint "household_id"
+    t.string "status", default: "pending", null: false
+    t.bigint "decided_by_user_id"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_user_id"], name: "index_guest_requests_on_decided_by_user_id"
+    t.index ["household_id"], name: "index_guest_requests_on_household_id"
+    t.index ["wedding_id", "phone"], name: "index_guest_requests_one_pending_per_phone", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["wedding_id", "status"], name: "index_guest_requests_on_wedding_id_and_status"
+  end
+
+  create_table "guest_sessions", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.bigint "household_id", null: false
+    t.string "phone", null: false
+    t.string "user_agent"
+    t.string "ip_address"
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "phone"], name: "index_guest_sessions_on_household_id_and_phone"
+    t.index ["last_seen_at"], name: "index_guest_sessions_on_last_seen_at"
+    t.index ["wedding_id"], name: "index_guest_sessions_on_wedding_id"
+  end
+
   create_table "guests", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "name", null: false
@@ -106,6 +138,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
     t.boolean "main_contact", default: false, null: false
     t.index ["household_id"], name: "index_guests_on_household_id"
     t.index ["household_id"], name: "index_guests_one_main_contact_per_household", unique: true, where: "main_contact"
+    t.index ["phone"], name: "index_guests_on_phone"
   end
 
   create_table "households", force: :cascade do |t|
@@ -179,6 +212,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
     t.index ["event_id", "position"], name: "index_menu_items_on_event_id_and_position"
   end
 
+  create_table "phone_login_codes", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.string "phone", null: false
+    t.string "code_digest"
+    t.string "salt"
+    t.datetime "expires_at", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wedding_id", "phone"], name: "index_phone_login_codes_on_wedding_id_and_phone"
+  end
+
   create_table "push_subscriptions", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "endpoint", limit: 2000, null: false
@@ -187,7 +233,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
     t.string "locale", default: "en", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "guest_session_id"
     t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["guest_session_id"], name: "index_push_subscriptions_on_guest_session_id"
     t.index ["household_id"], name: "index_push_subscriptions_on_household_id"
   end
 
@@ -436,7 +484,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
     t.datetime "discarded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "invite_token", null: false
     t.index ["discarded_at"], name: "index_weddings_on_discarded_at"
+    t.index ["invite_token"], name: "index_weddings_on_invite_token", unique: true
     t.index ["slug"], name: "index_weddings_on_slug", unique: true
   end
 
@@ -448,6 +498,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
   add_foreign_key "event_reminders", "events"
   add_foreign_key "event_reminders", "households"
   add_foreign_key "events", "weddings"
+  add_foreign_key "guest_requests", "households"
+  add_foreign_key "guest_requests", "users", column: "decided_by_user_id"
+  add_foreign_key "guest_requests", "weddings"
+  add_foreign_key "guest_sessions", "households"
+  add_foreign_key "guest_sessions", "weddings"
   add_foreign_key "guests", "households"
   add_foreign_key "households", "weddings"
   add_foreign_key "member_invites", "users", column: "invited_by_id"
@@ -455,6 +510,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100008) do
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
   add_foreign_key "menu_items", "events"
+  add_foreign_key "phone_login_codes", "weddings"
+  add_foreign_key "push_subscriptions", "guest_sessions", on_delete: :cascade
   add_foreign_key "push_subscriptions", "households"
   add_foreign_key "rsvp_changes", "households"
   add_foreign_key "rsvp_changes", "weddings"

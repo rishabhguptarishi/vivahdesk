@@ -87,4 +87,19 @@ RSpec.describe Wedding, type: :model do
     expect(build(:wedding, whatsapp_template: "a" * 1000)).to be_valid
     expect(build(:wedding, whatsapp_template: "a" * 1001)).not_to be_valid
   end
+
+  describe "invite token" do
+    it "gets an unguessable invite token on create and can regenerate it" do
+      wedding = create(:wedding)
+      old = wedding.invite_token
+      expect(old.length).to be >= 22
+      wedding.regenerate_invite_token!
+      expect(wedding.reload.invite_token).not_to eq(old)
+      expect(wedding.invite_url).to eq("http://www.example.com/w/#{wedding.invite_token}")
+    end
+
+    it "ignores an assigned token" do
+      expect(create(:wedding, invite_token: "chosen").invite_token).not_to eq("chosen")
+    end
+  end
 end
