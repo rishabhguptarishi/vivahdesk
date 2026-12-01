@@ -109,6 +109,24 @@ RSpec.describe "Guest login", type: :request do
     expect(cookies["vd_verified_#{wedding.id}"]).to be_present
   end
 
+  it "forgets an earlier verified number when a login number then opens a family" do
+    send_code("9811111222")
+    verify
+    expect(cookies["vd_verified_#{wedding.id}"]).to be_present
+    send_code("9876543210")
+    verify
+    expect(response).to redirect_to(guest_rsvp_path(invite_token: token))
+    expect(cookies["vd_verified_#{wedding.id}"]).to be_blank
+  end
+
+  it "forgets the verified number on logout" do
+    send_code("9811111222")
+    verify
+    expect(cookies["vd_verified_#{wedding.id}"]).to be_present
+    delete guest_login_path(invite_token: token)
+    expect(cookies["vd_verified_#{wedding.id}"]).to be_blank
+  end
+
   it "lets a number on two families pick one of them only" do
     other = create(:household, wedding:, name: "Verma family")
     create(:guest, household: other, name: "Raj V").update_column(:phone, "+919876543210")

@@ -102,6 +102,35 @@ RSpec.describe "Guest page protection", type: :request do
     end
   end
 
+  describe "privacy notice wording" do
+    it "says login numbers are seen in full only by the family and hosts, and partly hidden by anyone else" do
+      log_in
+      page
+      expect(response.body).to include("seen in full only by your family and the hosts", "partly hidden")
+    end
+  end
+
+  describe "CSRF on guest forms" do
+    after { ActionController::Base.allow_forgery_protection = false }
+
+    def csrf_token
+      get new_guest_login_path(invite_token: wedding.invite_token)
+      Nokogiri::HTML(response.body).at_css("meta[name=csrf-token]")["content"]
+    end
+
+    it "accepts a valid token even with Origin: null (no-referrer pages), and rejects a missing one" do
+      ActionController::Base.allow_forgery_protection = true
+      token = csrf_token
+      log_in_form = { invite_token: wedding.invite_token }
+
+      post guest_lookup_path(**log_in_form), params: { name: "x", authenticity_token: token }, headers: { "Origin" => "null" }
+      expect(response).not_to have_http_status(:unprocessable_content)
+
+      post guest_lookup_path(**log_in_form), params: { name: "x" }, headers: { "Origin" => "null" }
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
   describe "input limits" do
     it "shows an error for a 101-character guest name and saves nothing" do
       log_in

@@ -15,8 +15,8 @@ module Otp
 
     def channels
       list = []
-      list << :whatsapp if present?("MSG91_AUTH_KEY", "MSG91_WHATSAPP_NUMBER", "MSG91_WHATSAPP_TEMPLATE")
-      list << :sms if present?("MSG91_AUTH_KEY", "MSG91_SMS_TEMPLATE_ID", "MSG91_SMS_SENDER")
+      list << :whatsapp if configured?("MSG91_AUTH_KEY", "MSG91_WHATSAPP_NUMBER", "MSG91_WHATSAPP_TEMPLATE")
+      list << :sms if configured?("MSG91_AUTH_KEY", "MSG91_SMS_TEMPLATE_ID", "MSG91_SMS_SENDER")
       list
     end
 
@@ -37,7 +37,7 @@ module Otp
 
     private
 
-    def present?(*keys)
+    def configured?(*keys)
       keys.all? { |k| @env[k].present? }
     end
 

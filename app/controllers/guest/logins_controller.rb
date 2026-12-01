@@ -46,6 +46,7 @@ class Guest::LoginsController < ApplicationController
     case households.size
     when 1
       start_guest_session(households.first, phone)
+      forget_verified_phone
       redirect_to family_path, notice: t("guest.logins.logged_in")
     when 0
       remember_verified_phone(phone)
@@ -79,6 +80,7 @@ class Guest::LoginsController < ApplicationController
   def destroy
     current_guest_session&.destroy
     cookies.delete(guest_cookie_name)
+    forget_verified_phone
     redirect_to invite_path, notice: t("guest.logins.logged_out"), status: :see_other
   end
 
