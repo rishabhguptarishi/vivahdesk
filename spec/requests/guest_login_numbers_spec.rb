@@ -24,8 +24,30 @@ RSpec.describe "Login numbers", type: :request do
   end
 
   it "adds a new member with a number" do
-    post guest_login_numbers_path(invite_token: token), params: { guest_id: "new", name: "Aarav", phone: "9811111333" }
+    post guest_login_numbers_path(invite_token: token), params: { name: "Aarav", phone: "9811111333" }
     expect(household.guests.find_by(name: "Aarav")).to have_attributes(phone: "+919811111333", added_by_guest: true, age_group: "adult")
+  end
+
+  it "adds a new member when the form sends guest_id new" do
+    post guest_login_numbers_path(invite_token: token), params: { guest_id: "new", name: "Aarav", phone: "9811111333" }
+    expect(household.guests.find_by(name: "Aarav")).to have_attributes(phone: "+919811111333", added_by_guest: true)
+  end
+
+  [ "", "   " ].each do |blank|
+    it "rejects a blank phone (#{blank.inspect}) for an existing member" do
+      expect { post guest_login_numbers_path(invite_token: token), params: { guest_id: sita.id, phone: blank } }.not_to change(RsvpChange, :count)
+      follow_redirect!
+      expect(response.body).to include("valid mobile number")
+      expect(response.body).not_to include("Added a login number")
+      expect(sita.reload.phone).to be_nil
+    end
+
+    it "rejects a blank phone (#{blank.inspect}) for someone new" do
+      expect { post guest_login_numbers_path(invite_token: token), params: { guest_id: "new", name: "Aarav", phone: blank } }
+        .not_to change { [ Guest.count, RsvpChange.count ] }
+      follow_redirect!
+      expect(response.body).to include("valid mobile number")
+    end
   end
 
   it "rejects an invalid number" do

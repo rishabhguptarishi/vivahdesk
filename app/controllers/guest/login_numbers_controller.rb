@@ -26,7 +26,9 @@ class Guest::LoginNumbersController < Guest::RsvpsController
   def add_number
     member = target_member
     member.phone = params[:phone].to_s
-    if member.save
+    if member.phone.blank?
+      flash[:alert] = t("guest.login_numbers.invalid_phone")
+    elsif member.save
       log(:login_number_added, new_value: "#{member.name}: #{PhoneNumber.mask(member.phone)}")
       flash[:notice] = t("guest.login_numbers.added", name: member.name)
     else
@@ -36,10 +38,12 @@ class Guest::LoginNumbersController < Guest::RsvpsController
 
   # An existing member of this family without a number, or a new member.
   def target_member
-    return @household.guests.where(phone: nil).find(params[:guest_id]) unless params[:guest_id] == "new"
+    return @household.guests.where(phone: nil).find(params[:guest_id]) unless new_member?
 
     @household.guests.build(name: params[:name].to_s.squish, age_group: "adult", added_by_guest: true)
   end
+
+  def new_member? = params[:guest_id].blank? || params[:guest_id] == "new"
 
   def failure_message(member)
     details = member.errors.details[:phone].pluck(:error)
