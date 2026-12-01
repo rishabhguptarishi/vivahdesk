@@ -108,12 +108,14 @@ hi:
       ask_log: "पूछें का लॉग"
       guests: "अतिथि सूची"
       members: "सदस्य"
+      requests: "अनुरोध"
       events: "कार्यक्रम"
       no_events: "अभी कोई कार्यक्रम नहीं है।"
       manage_events: "कार्यक्रम प्रबंधित करें"
     dashboards:
       show:
         families_replied: "%{total} में से %{done} परिवारों ने जवाब दिया"
+        requests: "अनुरोध"
         title: "डैशबोर्ड"
         back: "विवाह पर वापस जाएँ"
         countdown:
@@ -219,6 +221,40 @@ hi:
         destroyed: "व्यंजन हटा दिया गया।"
       move:
         moved: "व्यंजन की जगह बदल गई।"
+    guest_requests:
+      approve:
+        approved: "स्वीकार किया गया: %{name} अब लॉगिन कर सकते हैं।"
+        failed: "स्वीकार नहीं हो सका: %{reason}"
+        not_approvable: "यह परिवार अब मौजूद नहीं है। अनुरोध अस्वीकार करें।"
+        not_found: "वह परिवार या सदस्य नहीं मिला।"
+      already_decided: "इस अनुरोध पर पहले ही फ़ैसला हो चुका है।"
+      decline:
+        declined: "%{name} का अनुरोध अस्वीकार किया गया।"
+      index:
+        decided: "हाल के फ़ैसले"
+        decided_by: "%{name} द्वारा, %{time} पहले"
+        kinds:
+          join: "सूची में नहीं हैं"
+          number_change: "नंबर बदलना"
+        none_decided: "अभी तक कोई फ़ैसला नहीं हुआ।"
+        none_pending: "कोई अनुरोध प्रतीक्षा में नहीं है।"
+        pending: "आपके फ़ैसले की प्रतीक्षा में"
+        status:
+          approved: "स्वीकार किया"
+          declined: "अस्वीकार किया"
+        title: "अनुरोध"
+      request:
+        approve: "स्वीकार करें"
+        asked: "%{time} पहले"
+        confirm_decline: "%{name} का अनुरोध अस्वीकार करें?"
+        decline: "अस्वीकार करें"
+        existing_family: "किसी मौजूदा परिवार में जोड़ें"
+        family: "परिवार: %{name}"
+        family_gone: "यह परिवार अब मौजूद नहीं है। आप केवल अस्वीकार कर सकते हैं।"
+        new_family: "नया परिवार"
+        new_member: "नए सदस्य के रूप में जोड़ें"
+        pick_family: "परिवार चुनें"
+        put_on: "नंबर किसके नाम पर जोड़ें"
     households:
       back: "अतिथि सूची पर वापस जाएँ"
       index:

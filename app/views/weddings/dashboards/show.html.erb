@@ -5,6 +5,11 @@
   <p class="eyebrow mt-2 inline-flex items-center gap-2"><span class="size-2 rounded-full bg-gold-500 motion-safe:animate-pulse" aria-hidden="true"></span><%= t("weddings.dashboards.show.countdown", count: @days_until) %></p>
 <% end %>
 
+<% count = Current.wedding.guest_requests.pending.count %>
+<div class="mt-4">
+  <%= link_to wedding_guest_requests_path(@wedding), class: "btn btn-secondary btn-sm" do %><%= t("weddings.dashboards.show.requests") %><% if count > 0 %> <span class="badge ml-1"><%= count %></span><% end %><% end %>
+</div>
+
 <section class="mt-6">
   <h2 class="section-title"><%= t("weddings.dashboards.show.headcount") %></h2>
   <p class="text-sm text-muted"><%= t("weddings.dashboards.show.headcount_hint") %></p>

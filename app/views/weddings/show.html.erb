@@ -10,8 +10,10 @@
 <% end %>
 <p class="mt-2 text-sm text-muted"><%= t("weddings.show.role", role: t("weddings.roles.#{Current.membership.role}")) %></p>
 <%= link_to t("weddings.show.dashboard"), wedding_dashboard_path(@wedding), class: "btn btn-primary btn-block mt-4" %>
+<% count = Current.wedding.guest_requests.pending.count %>
 <div class="mt-3 grid grid-cols-2 gap-3">
   <%= link_to t("weddings.show.guests"), wedding_households_path(@wedding), class: "btn btn-secondary" %>
+  <%= link_to wedding_guest_requests_path(@wedding), class: "btn btn-secondary" do %><%= t("weddings.show.requests") %><% if count > 0 %> <span class="badge ml-1"><%= count %></span><% end %><% end %>
   <%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "btn btn-secondary" %>
   <%= link_to t("weddings.show.settings"), edit_wedding_path(@wedding), class: "btn btn-secondary" %>
   <% if Ask.enabled? && Current.membership.owner? %>

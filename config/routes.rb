@@ -20,6 +20,12 @@ Rails.application.routes.draw do
         end
         resource :rsvp, only: %i[edit update], controller: "rsvp_entries"
       end
+      resources :guest_requests, only: :index, path: "requests" do
+        member do
+          post :approve
+          post :decline
+        end
+      end
       resources :imports, only: %i[new create] do
         post :preview, on: :collection
       end

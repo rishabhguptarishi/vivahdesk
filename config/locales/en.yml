@@ -132,12 +132,14 @@ en:
       ask_log: "Ask log"
       guests: "Guest list"
       members: "Members"
+      requests: "Requests"
       events: "Events"
       no_events: "No events yet."
       manage_events: "Manage events"
     dashboards:
       show:
         families_replied: "%{done} of %{total} families have replied"
+        requests: "Requests"
         title: "Dashboard"
         back: "Back to wedding"
         countdown:
@@ -243,6 +245,40 @@ en:
         destroyed: "Dish deleted."
       move:
         moved: "Dish moved."
+    guest_requests:
+      approve:
+        approved: "Approved: %{name} can now log in."
+        failed: "Could not approve: %{reason}"
+        not_approvable: "This family no longer exists. Decline the request instead."
+        not_found: "That family or member could not be found."
+      already_decided: "Someone already decided this request."
+      decline:
+        declined: "Declined the request from %{name}."
+      index:
+        decided: "Recently decided"
+        decided_by: "by %{name}, %{time} ago"
+        kinds:
+          join: "Not on the list"
+          number_change: "Number change"
+        none_decided: "Nothing decided yet."
+        none_pending: "No requests waiting."
+        pending: "Waiting for you"
+        status:
+          approved: "Approved"
+          declined: "Declined"
+        title: "Requests"
+      request:
+        approve: "Approve"
+        asked: "%{time} ago"
+        confirm_decline: "Decline the request from %{name}?"
+        decline: "Decline"
+        existing_family: "Add to an existing family"
+        family: "Family: %{name}"
+        family_gone: "This family no longer exists. You can only decline."
+        new_family: "New family"
+        new_member: "Add as a new member"
+        pick_family: "Choose a family"
+        put_on: "Put the number on"
     households:
       back: "Back to guest list"
       index:

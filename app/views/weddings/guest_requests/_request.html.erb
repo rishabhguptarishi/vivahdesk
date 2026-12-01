@@ -1,0 +1,33 @@
+<li id="<%= dom_id(request) %>" class="card">
+  <span class="font-semibold"><%= request.name %></span>
+  <span class="badge ml-2"><%= t("weddings.guest_requests.index.kinds.#{request.kind}") %></span>
+  <span class="block text-sm text-muted"><%= request.phone %> &middot; <%= t("weddings.guest_requests.request.asked", time: time_ago_in_words(request.created_at)) %></span>
+  <% if request.kind_number_change? && request.household %>
+    <span class="block text-sm text-muted"><%= t("weddings.guest_requests.request.family", name: request.household.name) %></span>
+  <% end %>
+  <% if request.note.present? %><p class="mt-1 text-sm"><%= request.note %></p><% end %>
+
+  <% if request.kind_number_change? && request.household.nil? %>
+    <p class="mt-2 text-sm text-muted"><%= t("weddings.guest_requests.request.family_gone") %></p>
+  <% else %>
+    <%= form_with url: approve_wedding_guest_request_path(Current.wedding, request), class: "mt-3 space-y-2" do |f| %>
+      <fieldset>
+        <legend class="text-sm font-medium"><%= t("weddings.guest_requests.request.put_on") %></legend>
+        <% if request.kind_number_change? %>
+          <% request.household.guests.sort_by(&:id).each do |guest| %>
+            <label class="flex min-h-10 items-center gap-2 text-sm"><%= radio_button_tag :guest_id, guest.id, false %><%= guest.name %><% if guest.phone.present? %> <span class="text-muted">(<%= guest.phone %>)</span><% end %></label>
+          <% end %>
+          <label class="flex min-h-10 items-center gap-2 text-sm"><%= radio_button_tag :guest_id, "", true %><%= t("weddings.guest_requests.request.new_member") %></label>
+        <% else %>
+          <label class="flex min-h-10 items-center gap-2 text-sm"><%= radio_button_tag :target, "new", true %><%= t("weddings.guest_requests.request.new_family") %></label>
+          <label class="flex min-h-10 items-center gap-2 text-sm"><%= radio_button_tag :target, "existing", false %><%= t("weddings.guest_requests.request.existing_family") %></label>
+          <%= select_tag :household_id, options_from_collection_for_select(households, :id, :name), include_blank: t("weddings.guest_requests.request.pick_family"), "aria-label": t("weddings.guest_requests.request.existing_family"), class: "w-full sm:w-auto" %>
+        <% end %>
+      </fieldset>
+      <%= f.submit t("weddings.guest_requests.request.approve"), class: "btn btn-primary btn-sm" %>
+    <% end %>
+  <% end %>
+  <%= button_to t("weddings.guest_requests.request.decline"), decline_wedding_guest_request_path(Current.wedding, request),
+        form: { class: "mt-2", data: { turbo_confirm: t("weddings.guest_requests.request.confirm_decline", name: request.name) } },
+        class: "btn btn-danger" %>
+</li>
