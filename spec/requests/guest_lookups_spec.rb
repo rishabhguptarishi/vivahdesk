@@ -51,8 +51,9 @@ RSpec.describe "Guest find your family", type: :request do
     verify_unknown(wedding, "9811111222")
     post guest_requests_path(invite_token: token), params: { kind: "join", name: "Ravi", note: "College friend" }
     expect(GuestRequest.last).to have_attributes(kind: "join", phone: "+919811111222", status: "pending")
-    expect(response.body).to include("waiting for the hosts")
-    get guest_lookup_path(invite_token: token)
+    expect(response).to redirect_to(guest_lookup_path(invite_token: token))
+    expect(response).to have_http_status(:see_other)
+    follow_redirect!
     expect(response.body).to include("waiting for the hosts")
   end
 
@@ -66,6 +67,7 @@ RSpec.describe "Guest find your family", type: :request do
     verify_unknown(wedding, "9811111222")
     create(:guest_request, wedding:, phone: "+919811111222")
     post guest_requests_path(invite_token: token), params: { kind: "join", name: "Ravi" }
+    follow_redirect!
     expect(response.body).to include("waiting for the hosts")
     expect(GuestRequest.count).to eq(1)
   end
@@ -74,7 +76,7 @@ RSpec.describe "Guest find your family", type: :request do
     verify_unknown(wedding, "9811111222")
     allow_any_instance_of(GuestRequest).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
     post guest_requests_path(invite_token: token), params: { kind: "join", name: "Ravi" }
-    expect(response.body).to include("waiting for the hosts")
+    expect(response).to redirect_to(guest_lookup_path(invite_token: token))
   end
 
   it "re-renders with an error for a blank name" do

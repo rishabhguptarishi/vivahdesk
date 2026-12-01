@@ -26,7 +26,7 @@
               <%= form.hidden_field :household_id, value: match.household.id, id: nil %>
               <%= form.hidden_field :name, value: @name, id: nil %>
               <%= form.text_area :note, rows: 2, maxlength: 300, id: nil, placeholder: t(".note_placeholder"), "aria-label": t("guest.lookups.note_label") %>
-              <%= form.submit t(".ask_add"), class: "btn btn-secondary btn-block mt-2" %>
+              <%= form.button t(".ask_add"), type: "submit", class: "btn btn-secondary btn-block mt-2" %>
             <% end %>
           </div>
         </section>

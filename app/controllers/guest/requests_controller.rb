@@ -6,14 +6,14 @@ class Guest::RequestsController < ApplicationController
   before_action :require_verified_phone
 
   def create
-    return render_waiting if pending_request
+    return redirect_to_waiting if pending_request
 
     kind = GuestRequest::KINDS.include?(params[:kind].to_s) ? params[:kind].to_s : "join"
     household = @wedding.households.kept.find_by(id: params[:household_id]) if kind == "number_change"
     request = GuestRequest.new(wedding: @wedding, kind:, household:, phone: verified_phone,
                                name: params[:name].to_s.squish, note: params[:note].to_s.strip.presence)
     if request.save
-      render_waiting
+      redirect_to_waiting
     else
       # No family search here: only the rate-limited lookup may search.
       @declined = declined?
@@ -22,6 +22,13 @@ class Guest::RequestsController < ApplicationController
     end
   rescue ActiveRecord::RecordNotUnique
     @pending_request = nil
-    render_waiting
+    redirect_to_waiting
+  end
+
+  private
+
+  # The lookup page shows the waiting page while a request is pending. Turbo needs a redirect after a form post.
+  def redirect_to_waiting
+    redirect_to guest_lookup_path(invite_token: @wedding.invite_token, locale: chosen_locale), status: :see_other
   end
 end

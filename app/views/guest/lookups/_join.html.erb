@@ -12,6 +12,6 @@
       <%= form.label :note, t("guest.lookups.note_label"), class: "field-label", for: "join_note" %>
       <%= form.text_area :note, id: "join_note", rows: 2, maxlength: 300, class: "mt-2" %>
     </div>
-    <%= form.submit t("guest.lookups.join.submit"), class: "btn btn-secondary btn-block" %>
+    <%= form.button t("guest.lookups.join.submit"), type: "submit", class: "btn btn-secondary btn-block" %>
   <% end %>
 </div>
