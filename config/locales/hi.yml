@@ -256,13 +256,12 @@ hi:
         asked: "%{time} पहले"
         confirm_decline: "%{name} का अनुरोध अस्वीकार करें?"
         decline: "अस्वीकार करें"
-        existing_family: "किसी मौजूदा परिवार में जोड़ें"
         family: "परिवार: %{name}"
         family_gone: "यह परिवार अब मौजूद नहीं है। आप केवल अस्वीकार कर सकते हैं।"
-        new_family: "नया परिवार"
+        new_family: "नया परिवार बनाएँ"
         new_member: "नए सदस्य के रूप में जोड़ें"
-        pick_family: "परिवार चुनें"
         put_on: "नंबर किसके नाम पर जोड़ें"
+        replaces: "%{number} की जगह लेगा"
     households:
       back: "अतिथि सूची पर वापस जाएँ"
       index:
@@ -331,6 +330,7 @@ hi:
         login_number_added: "लॉगिन नंबर जोड़ा गया: %{value}"
         login_number_removed: "लॉगिन नंबर हटाया गया: %{value}"
         request_approved: "अनुरोध स्वीकार किया गया"
+        request_replaced: "(%{number} की जगह)"
         request_declined: "अनुरोध अस्वीकार किया गया"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:

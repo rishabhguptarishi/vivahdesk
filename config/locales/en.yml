@@ -280,13 +280,12 @@ en:
         asked: "%{time} ago"
         confirm_decline: "Decline the request from %{name}?"
         decline: "Decline"
-        existing_family: "Add to an existing family"
         family: "Family: %{name}"
         family_gone: "This family no longer exists. You can only decline."
-        new_family: "New family"
+        new_family: "Create a new family"
         new_member: "Add as a new member"
-        pick_family: "Choose a family"
         put_on: "Put the number on"
+        replaces: "replaces %{number}"
     households:
       back: "Back to guest list"
       index:
@@ -355,6 +354,7 @@ en:
         login_number_added: "Login number added: %{value}"
         login_number_removed: "Login number removed: %{value}"
         request_approved: "Request approved"
+        request_replaced: "(replaced %{number})"
         request_declined: "Request declined"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:

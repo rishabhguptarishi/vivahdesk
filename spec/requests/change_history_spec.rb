@@ -45,4 +45,10 @@ RSpec.describe "Change history of every kind", type: :request do
     6.times { log("response", old_value: "pending", new_value: "attending") }
     expect(count_queries { get wedding_dashboard_path(wedding) }).to eq(few)
   end
+
+  it "shows the number an approved request replaced" do
+    log("request_approved", old_value: "+91 98•••••321", new_value: "Sita: +91 98•••••222")
+    get edit_wedding_household_rsvp_path(wedding, household)
+    expect(response.body).to include("(replaced +91 98•••••321)")
+  end
 end

@@ -24,7 +24,7 @@
           <% when "login_number_removed" %>
             <span><%= t("weddings.households.history.login_number_removed", value: change.old_value) %></span>
           <% when "request_approved" %>
-            <span><%= t("weddings.households.history.request_approved") %></span>
+            <span><%= t("weddings.households.history.request_approved") %><% if change.old_value.present? %> <%= t("weddings.households.history.request_replaced", number: change.old_value) %><% end %></span>
           <% when "request_declined" %>
             <span><%= t("weddings.households.history.request_declined") %></span>
           <% when "travel_changed" %>

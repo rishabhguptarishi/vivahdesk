@@ -18,10 +18,40 @@ RSpec.describe "Organizer guest requests", type: :request do
 
   it "lets an organizer approve a join" do
     request = create(:guest_request, wedding:, kind: "join", phone: "+919811111222", name: "Ravi")
-    post approve_wedding_guest_request_path(wedding, request), params: { target: "new" }
+    post approve_wedding_guest_request_path(wedding, request), params: { household_id: "" }
     expect(response).to redirect_to(wedding_guest_requests_path(wedding))
     expect(request.reload).to be_approved
     expect(Guest.find_by(phone: "+919811111222").household.name).to eq("Ravi")
+  end
+
+  it "joins the family picked in the select and creates no new household" do
+    household = create(:household, wedding:, name: "Sharma")
+    request = create(:guest_request, wedding:, kind: "join", phone: "+919811111222", name: "Ravi")
+    expect { post approve_wedding_guest_request_path(wedding, request), params: { household_id: household.id } }
+      .not_to change(Household, :count)
+    expect(Guest.find_by(phone: "+919811111222").household).to eq(household)
+  end
+
+  it "offers one family select for a join, whose blank option creates a new family, and no radios" do
+    create(:household, wedding:, name: "Sharma")
+    create(:guest_request, wedding:, kind: "join", phone: "+919811111222", name: "Ravi")
+    get wedding_guest_requests_path(wedding)
+    doc = Nokogiri::HTML(response.body)
+    expect(doc.css("input[type=radio]")).to be_empty
+    expect(doc.css("select[name=household_id] option").map(&:text)).to eq([ "Create a new family", "Sharma" ])
+  end
+
+  it "labels a member's existing number as replaced, and hides approve for a discarded family" do
+    household = create(:household, wedding:)
+    create(:guest, household:, name: "Sita", phone: "+919876500321")
+    create(:guest_request, wedding:, kind: "number_change", household:, phone: "+919811111222")
+    get wedding_guest_requests_path(wedding)
+    expect(response.body).to include("replaces +91 98•••••321")
+
+    household.discard!
+    get wedding_guest_requests_path(wedding)
+    expect(response.body).to include(I18n.t("weddings.guest_requests.request.family_gone"))
+    expect(response.body).not_to include(approve_wedding_guest_request_path(wedding, GuestRequest.last))
   end
 
   it "approves a number change onto the chosen member" do

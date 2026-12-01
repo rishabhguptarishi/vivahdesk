@@ -70,6 +70,20 @@ RSpec.describe GuestRequest do
       expect(household.rsvp_changes.last.kind).to eq("request_approved")
     end
 
+    it "records the masked old number when it replaces one" do
+      sita.update!(phone: "+919876500321")
+      request = create(:guest_request, wedding:, kind: "number_change", household:, phone: "+919811111222", name: "Sita")
+      request.approve!(by: owner, guest_id: sita.id)
+      expect(household.rsvp_changes.find_by!(kind: "request_approved")).to have_attributes(
+        old_value: "+91 98•••••321", new_value: "Sita: +91 98•••••222")
+    end
+
+    it "leaves old_value empty when the member had no number" do
+      request = create(:guest_request, wedding:, kind: "number_change", household:, phone: "+919811111222", name: "Sita")
+      request.approve!(by: owner, guest_id: sita.id)
+      expect(household.rsvp_changes.find_by!(kind: "request_approved").old_value).to be_nil
+    end
+
     it "adds a new member for a number change without a chosen member" do
       request = create(:guest_request, wedding:, kind: "number_change", household:, phone: "+919811111222", name: "Gita")
       guest = request.approve!(by: owner)

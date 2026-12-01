@@ -35,12 +35,8 @@ class Weddings::GuestRequestsController < ApplicationController
     @request = Current.wedding.guest_requests.find(params[:id])
   end
 
-  # "New family" ignores the picker; "existing family" needs a choice.
-  def chosen_household_id
-    return if params[:target] == "new"
-
-    params[:household_id].presence || (params[:target] == "existing" ? raise(ActiveRecord::RecordNotFound) : nil)
-  end
+  # A family picked means join it; blank means a new family.
+  def chosen_household_id = params[:household_id].presence
 
   def already_decided
     redirect_to wedding_guest_requests_path(Current.wedding), alert: t("weddings.guest_requests.already_decided"), status: :see_other

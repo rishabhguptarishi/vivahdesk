@@ -38,7 +38,9 @@ class GuestRequest < ApplicationRecord
 
       guest = kind_join? ? join_guest(household_id) : number_change_guest(guest_id)
       update!(status: "approved", decided_by: by, decided_at: Time.current)
-      log_decision("request_approved", guest.household, by, "#{name}: #{PhoneNumber.mask(phone)}")
+      replaced = guest.saved_change_to_phone&.first
+      log_decision("request_approved", guest.household, by, "#{name}: #{PhoneNumber.mask(phone)}",
+                   old_value: replaced && PhoneNumber.mask(replaced))
       guest
     end
   end
@@ -76,8 +78,8 @@ class GuestRequest < ApplicationRecord
     target.guests.create!(name:, phone:, reviewed_at: Time.current)
   end
 
-  def log_decision(kind, family, by, value)
-    family.rsvp_changes.create!(wedding_id:, kind:, actor_label: RsvpChange.actor_label(by), new_value: value)
+  def log_decision(kind, family, by, value, old_value: nil)
+    family.rsvp_changes.create!(wedding_id:, kind:, actor_label: RsvpChange.actor_label(by), old_value:, new_value: value)
   end
 
   def household_in_wedding
