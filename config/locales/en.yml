@@ -648,6 +648,12 @@ en:
         name: "Name"
         relation: "Relation"
         phone: "Phone number"
+      guest_request:
+        household: "Family"
+        kind: "Request type"
+        name: "Name"
+        note: "Note"
+        phone: "Phone number"
       household:
         dietary_note: "Dietary note"
       travel_plan:

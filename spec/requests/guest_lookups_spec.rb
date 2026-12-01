@@ -71,6 +71,18 @@ RSpec.describe "Guest find your family", type: :request do
     expect(GuestRequest.count).to eq(0)
   end
 
+  it "never searches families from a failing request" do
+    verify_unknown(wedding, "9811111222")
+    3.times do
+      post guest_requests_path(invite_token: token), params: { kind: "join", name: "Raj Sharma", note: "x" * 301 }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).not_to include("Sharma family", "+91 98")
+    end
+    post guest_requests_path(invite_token: token), params: { kind: "number_change", household_id: 0, name: "Raj Sharma" }
+    expect(response.body).not_to include("Sharma family")
+    expect(GuestRequest.count).to eq(0)
+  end
+
   it "tells a guest whose latest request was declined" do
     verify_unknown(wedding, "9811111222")
     create(:guest_request, wedding:, phone: "+919811111222", status: "declined")

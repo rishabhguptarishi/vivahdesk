@@ -624,6 +624,12 @@ hi:
         name: "नाम"
         relation: "रिश्ता"
         phone: "फ़ोन नंबर"
+      guest_request:
+        household: "परिवार"
+        kind: "अनुरोध का प्रकार"
+        name: "नाम"
+        note: "संदेश"
+        phone: "फ़ोन नंबर"
       household:
         dietary_note: "खान-पान संबंधी बात"
       travel_plan:

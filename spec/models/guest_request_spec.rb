@@ -31,6 +31,18 @@ RSpec.describe GuestRequest do
     expect(build(:guest_request, wedding:, note: "a" * 301)).not_to be_valid
   end
 
+  it "can still be decided after its family is destroyed or discarded" do
+    gone = create(:household, wedding:)
+    request = create(:guest_request, wedding:, kind: "number_change", household: gone)
+    gone.destroy!
+    expect(request.reload.update(status: "declined")).to be(true)
+
+    kept = create(:household, wedding:)
+    other = create(:guest_request, wedding:, kind: "number_change", household: kept)
+    kept.discard!
+    expect(other.reload.update(status: "declined")).to be(true)
+  end
+
   it "finds the latest request for a number" do
     old = create(:guest_request, wedding:, phone: "+919811111222", status: "declined")
     newer = create(:guest_request, wedding:, phone: "+919811111222")

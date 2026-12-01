@@ -16,10 +16,10 @@ class GuestRequest < ApplicationRecord
   validates :name, presence: true, length: { maximum: 100 }
   validates :note, length: { maximum: 300 }
   validates :phone, presence: true
-  validates :household, presence: true, if: :kind_number_change?
-  validates :household, absence: true, if: :kind_join?
+  validates :household, presence: true, if: :kind_number_change?, on: :create
+  validates :household, absence: true, if: :kind_join?, on: :create
   validates :phone, uniqueness: { scope: :wedding_id, conditions: -> { where(status: "pending") } }, if: :pending?
-  validate :household_in_wedding
+  validate :household_in_wedding, on: :create
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
 

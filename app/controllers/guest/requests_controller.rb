@@ -15,11 +15,10 @@ class Guest::RequestsController < ApplicationController
     if request.save
       render_waiting
     else
-      @name = request.name
-      @matches = Guests::FamilyLookup.call(wedding: @wedding, name: @name)
-      @declined = false
+      # No family search here: only the rate-limited lookup may search.
+      @declined = declined?
       flash.now[:alert] = request.errors.full_messages.to_sentence
-      render "guest/lookups/results", status: :unprocessable_content
+      render "guest/lookups/show", status: :unprocessable_content
     end
   rescue ActiveRecord::RecordNotUnique
     @pending_request = nil
