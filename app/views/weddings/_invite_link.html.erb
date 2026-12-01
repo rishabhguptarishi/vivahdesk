@@ -1,0 +1,14 @@
+<%# The wedding's one invite link: copy it, share it on WhatsApp and, for owners, replace it. Pass renew: true on the wedding page. %>
+<% wedding = Current.wedding %>
+<div class="mt-3 flex flex-wrap gap-2" data-controller="share"
+     data-share-link-value="<%= wedding.invite_url %>"
+     data-share-copied-value="<%= t(".copied") %>"
+     data-share-copy-failed-value="<%= t(".copy_failed") %>">
+  <button type="button" data-action="share#copy" data-share-target="copy" class="btn btn-secondary btn-sm"><%= t(".copy") %></button>
+  <%= link_to t(".whatsapp"), WhatsappLink.invite(wedding), target: "_blank", rel: "noopener", class: "btn btn-sm bg-[#1f7a46] text-white" %>
+  <span class="sr-only" role="status" data-share-target="status"></span>
+  <% if local_assigns[:renew] && Current.membership.owner? %>
+    <%= button_to t(".renew"), regenerate_invite_wedding_path(wedding),
+          form: { data: { turbo_confirm: t(".confirm_renew") } }, class: "btn btn-secondary btn-sm" %>
+  <% end %>
+</div>

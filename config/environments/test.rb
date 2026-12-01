@@ -4,7 +4,7 @@
 # and recreated between test runs. Don't rely on the data there!
 
 Rails.application.configure do
-  # Host and protocol used to build guest links (Household#guest_url).
+  # Host and protocol used to build the guest invite link (Wedding#invite_url).
   config.x.app_host = ENV.fetch("APP_HOST", "www.example.com")
   config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "http")
   config.x.otp_sender = "Otp::LogSender"

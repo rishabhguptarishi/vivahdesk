@@ -8,6 +8,7 @@
   <%= link_to t(".import"), new_wedding_import_path(Current.wedding), class: "btn btn-secondary btn-sm" %>
   <%= link_to t(".export"), wedding_exports_path(Current.wedding, request.query_parameters.slice(*Guests::Filter::KEYS)), class: "btn btn-secondary btn-sm" %>
 </div>
+<%= render "weddings/invite_link" %>
 
 <details class="mt-4 card">
   <summary class="cursor-pointer font-medium"><%= t(".quick_add") %></summary>
@@ -26,7 +27,6 @@
   <%= f.select :response, Household::RESPONSES.map { |r| [ t("guests.statuses.#{r}"), r ] }, { include_blank: t(".any_response"), selected: params[:response] }, "aria-label": t(".response"), class: field %>
   <%= f.date_field :arrival_on, value: params[:arrival_on].presence, "aria-label": t(".arrival_on"), class: field %>
   <label class="flex min-h-10 items-center gap-2 text-sm"><%= f.check_box :has_new, { checked: params[:has_new] == "1" }, "1", nil %><%= t(".has_new") %></label>
-  <label class="flex min-h-10 items-center gap-2 text-sm"><%= f.check_box :unshared, { checked: params[:unshared] == "1" }, "1", nil %><%= t(".unshared") %></label>
   <%= f.submit t(".filter"), name: nil, class: "btn btn-secondary btn-sm" %>
   <% if @filtered %><%= link_to t(".clear"), wedding_households_path(Current.wedding), class: "link text-sm" %><% end %>
 <% end %>

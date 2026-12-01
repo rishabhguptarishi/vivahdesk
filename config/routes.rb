@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   resource :locale, only: :update, path: "profile/locale"
   resources :weddings, only: %i[index show new create edit update destroy] do
     post :restore, on: :member
+    post :regenerate_invite, on: :member
     scope module: :weddings do
       resource :dashboard, only: :show
       resources :arrivals, only: :index
@@ -14,8 +15,6 @@ Rails.application.routes.draw do
       resources :households, except: :show do
         post :quick_add, on: :collection
         member do
-          post :mark_shared, to: "shares#mark_shared"
-          post :regenerate_link, to: "shares#regenerate_link"
           post :review
         end
         resource :rsvp, only: %i[edit update], controller: "rsvp_entries"

@@ -60,7 +60,7 @@ module Weddings
     end
 
     def households
-      cols = %w[id name side phone notes response responded_at dietary_note whatsapp_reminders locale link_shared_at discarded_at]
+      cols = %w[id name side phone notes response responded_at dietary_note whatsapp_reminders locale discarded_at]
       [ cols, Household.where(wedding_id: @wedding.id).order(:id).map { |h| cols.map { |c| h[c] } } ]
     end
 

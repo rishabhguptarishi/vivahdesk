@@ -3,8 +3,8 @@ class WeddingsController < ApplicationController
 
   SETTINGS_FIELDS = %i[whatsapp_template].freeze
 
-  skip_before_action :set_wedding, except: %i[show edit update destroy]
-  before_action :require_owner!, only: :destroy
+  skip_before_action :set_wedding, except: %i[show edit update destroy regenerate_invite]
+  before_action :require_owner!, only: %i[destroy regenerate_invite]
 
   def index
     @weddings = Current.user.weddings.kept.order(:starts_on)
@@ -47,6 +47,12 @@ class WeddingsController < ApplicationController
   def destroy
     Current.wedding.soft_delete!
     redirect_to weddings_path, notice: t(".deleted", days: Wedding::RESTORE_WINDOW.in_days.to_i)
+  end
+
+  # The old invite link stops working; guests who are logged in stay logged in.
+  def regenerate_invite
+    Current.wedding.regenerate_invite_token!
+    redirect_to wedding_path(Current.wedding), notice: t(".regenerated")
   end
 
   # Looked up through the user's owner memberships: set_wedding only sees kept weddings.

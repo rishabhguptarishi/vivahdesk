@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_100006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -148,8 +148,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100005) do
     t.string "phone"
     t.text "notes"
     t.string "locale", null: false
-    t.string "token", null: false
-    t.datetime "link_shared_at"
     t.datetime "discarded_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -157,7 +155,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100005) do
     t.datetime "responded_at"
     t.text "dietary_note"
     t.boolean "whatsapp_reminders", default: true, null: false
-    t.index ["token"], name: "index_households_on_token", unique: true
     t.index ["wedding_id", "discarded_at"], name: "index_households_on_wedding_id_and_discarded_at"
     t.index ["wedding_id"], name: "index_households_on_wedding_id"
   end

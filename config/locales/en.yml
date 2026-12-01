@@ -117,11 +117,19 @@ en:
       create:
         queued: "Your export is being prepared. We will email you a download link shortly."
     form:
-      whatsapp_hint: "The message organizers send to each household on WhatsApp. Leave blank to use the default message in the household's language."
+      whatsapp_hint: "The message organizers share on WhatsApp with the invite link. Leave blank to use the default message in the wedding's language."
       placeholders:
-        household: "the household's name"
         wedding: "the wedding's title"
-        link: "the household's personal RSVP link"
+        link: "the wedding's invite link"
+    invite_link:
+      confirm_renew: "The old invite link will stop working. Anyone logged in stays logged in."
+      copied: "Copied"
+      copy: "Copy invite link"
+      copy_failed: "Copy failed"
+      renew: "New invite link"
+      whatsapp: "Share on WhatsApp"
+    regenerate_invite:
+      regenerated: "The invite link was replaced. The old link no longer works."
     show:
       back: "All weddings"
       back_to_wedding: "Back to wedding"
@@ -296,7 +304,6 @@ en:
         any_response: "Any response"
         arrival_on: "Arrival date"
         has_new: "Has new members"
-        unshared: "Link not shared yet"
         filter: "Filter"
         clear: "Clear filters"
         empty: "No households yet. Add one, paste a list or import a CSV."
@@ -327,15 +334,10 @@ en:
         notes: "Notes"
         submit: "Save household"
       row:
-        send: "Send on WhatsApp"
-        copy: "Copy link"
-        copied: "Copied"
-        copy_failed: "Copy failed"
-        mark_shared: "Mark as shared"
-        new_link: "New link"
-        confirm_new_link: "Create a new link for %{name}? The old link will stop working."
-        shared: "Shared %{time} ago"
-        not_shared: "Not shared"
+        login_numbers:
+          zero: "No login numbers"
+          one: "%{count} login number"
+          other: "%{count} login numbers"
         record_answers: "Record answers"
         new_badge: "New"
         review: "Mark as reviewed"
@@ -374,13 +376,11 @@ en:
         title: "Record answers for %{name}"
         back: "Back to guest list"
         hint: "Use this when a family answers by phone or in person. Record whether they are coming, who is coming and how they travel. You can do this after the RSVP deadline too."
+        no_login_numbers: "This family has no login numbers. You can reply for them here, or add a phone number to a member."
         deadline_passed: "The guest link closed on %{date}. You can still record answers here."
         save: "Save answers"
       update:
         saved: "Answers saved."
-    shares:
-      regenerate_link:
-        regenerated: "%{name} has a new link. The old link no longer works."
     imports:
       new:
         title: "Import guests"
@@ -436,7 +436,7 @@ en:
         arrival_required: "Please enter your family's arrival date."
         duplicate_name: "Another person in the family is already called %{name}."
   whatsapp:
-    default_template: "Hi {household}! You are invited to {wedding}. Please let us know if you can come: {link}"
+    default_template: "You are invited to {wedding}. Please let us know if you can come: {link}"
   guest:
     invites:
       show:

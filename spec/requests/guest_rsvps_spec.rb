@@ -25,7 +25,7 @@ RSpec.describe "Guest RSVP page", type: :request do
     end
 
     it "no longer serves the old personal links" do
-      get "/i/#{household.token}"
+      get "/i/#{wedding.invite_token}"
       expect(response).to have_http_status(:not_found)
     end
   end

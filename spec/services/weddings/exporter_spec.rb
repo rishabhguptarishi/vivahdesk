@@ -96,7 +96,8 @@ RSpec.describe Weddings::Exporter do
   it "describes the wedding as JSON without guest link tokens" do
     json = JSON.parse(entries["wedding.json"])
     expect(json).to include("title" => "Asha & Ravi", "slug" => wedding.slug)
-    expect(entries["households.csv"]).not_to include(household.token)
+    expect(entries["households.csv"].lines.first).not_to include("token", "link_shared_at")
+    expect(entries["households.csv"]).not_to include("/i/")
   end
 
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do

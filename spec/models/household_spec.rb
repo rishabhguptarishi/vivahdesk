@@ -1,26 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Household do
-  it "generates a unique URL-safe token of at least 128 bits on create" do
-    a = create(:household)
-    b = create(:household)
-    expect(a.token.length).to be >= 22
-    expect(a.token).to match(/\A[A-Za-z0-9_-]+\z/)
-    expect(a.token).not_to eq(b.token)
-  end
-
-  it "ignores a token supplied through assignment of attributes" do
-    household = create(:household, token: "x")
-    expect(household.token).not_to eq("x")
-  end
-
-  it "allows the token to be replaced on a persisted household" do
-    household = create(:household)
-    fresh = SecureRandom.urlsafe_base64(16)
-    expect { household.update!(token: fresh) }.not_to raise_error
-    expect(household.reload.token).to eq(fresh)
-  end
-
   it "has a pending response, reminders on and no responded_at by default" do
     household = create(:household)
     expect(household).to be_response_pending
@@ -77,7 +57,7 @@ RSpec.describe Guest do
   end
 end
 
-RSpec.describe Household, "phone and guest link" do
+RSpec.describe Household, "phone" do
   let(:household) { create(:household, phone: "98765 43210") }
 
   it "normalizes the phone before validation" do
@@ -95,32 +75,8 @@ RSpec.describe Household, "phone and guest link" do
     expect(create(:household, phone: " ").phone).to be_nil
   end
 
-  describe "#guest_url" do
-    around do |example|
-      x = Rails.configuration.x
-      host, protocol = x.app_host, x.app_protocol
-      example.run
-    ensure
-      x.app_host, x.app_protocol = host, protocol
-    end
-
-    it "uses the configured host, protocol and the current token" do
-      Rails.configuration.x.app_host = "rsvp.example.org"
-      Rails.configuration.x.app_protocol = "https"
-      expect(household.guest_url).to eq("https://rsvp.example.org/i/#{household.token}")
-    end
-
-    it "follows a regenerated token" do
-      old = household.token
-      household.regenerate_token!(actor: create(:user))
-      expect(household.guest_url).to end_with("/i/#{household.token}")
-      expect(household.guest_url).not_to include(old)
-    end
-
-    it "raises a clear error when the host is not configured" do
-      Rails.configuration.x.app_host = nil
-      expect { household.guest_url }.to raise_error(/APP_HOST/)
-    end
+  it "has no per-family link columns" do
+    expect(described_class.column_names).not_to include("token", "link_shared_at")
   end
 end
 
@@ -133,38 +89,7 @@ RSpec.describe Guest, "phone" do
   end
 end
 
-RSpec.describe Household, "#regenerate_token!" do
-  it "logs only a short fingerprint of each token and retires the old one" do
-    household = create(:household)
-    old = household.token
-    household.regenerate_token!(actor: create(:user, name: "Asha Rao"))
-
-    change = household.rsvp_changes.last
-    expect(change).to have_attributes(kind: "token_regenerated", actor_label: "Asha Rao",
-                                      old_value: old.first(6), new_value: household.token.first(6))
-    expect(change.old_value.length).to eq(6)
-    expect(described_class.find_by(token: old)).to be_nil
-    expect(described_class.find_by(token: household.token)).to eq(household)
-  end
-
-  it "revokes the household's push subscriptions but keeps other households'" do
-    household = create(:household)
-    other = create(:push_subscription, household: create(:household))
-    create_list(:push_subscription, 2, household:)
-
-    expect { household.regenerate_token!(actor: create(:user)) }.to change { household.push_subscriptions.count }.from(2).to(0)
-    expect(PushSubscription.exists?(other.id)).to be(true)
-  end
-
-  it "keeps the subscriptions when the transaction rolls back" do
-    household = create(:household)
-    create(:push_subscription, household:)
-    allow(household.rsvp_changes).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
-
-    expect { household.regenerate_token!(actor: create(:user)) }.to raise_error(ActiveRecord::RecordInvalid)
-    expect(household.reload.push_subscriptions.count).to eq(1)
-  end
-
+RSpec.describe Household, "login numbers" do
   it "lists member phones as login numbers and finds households by phone" do
     household = create(:household)
     create(:guest, household:, phone: "+919876543210")

@@ -1,7 +1,7 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  # Host and protocol used to build guest links (Household#guest_url). APP_HOST
+  # Host and protocol used to build the guest invite link (Wedding#invite_url). APP_HOST
   # is required here; guest links raise a clear error until it is set.
   config.x.app_host = ENV["APP_HOST"].presence
   config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "https")

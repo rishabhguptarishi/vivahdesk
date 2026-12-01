@@ -55,7 +55,7 @@ RSpec.describe Calendar::Ics do
     household = create(:household, wedding:, name: "Secret Family")
     create(:guest, household:, name: "Hidden Guest")
     text = ics
-    expect(text).not_to include(household.token, "Secret Family", "Hidden Guest", "/i/")
+    expect(text).not_to include("Secret Family", "Hidden Guest", "/i/")
   end
 
   it "omits empty optional fields" do

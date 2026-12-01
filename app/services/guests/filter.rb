@@ -2,7 +2,7 @@ module Guests
   # Narrows a wedding's kept households by the guest-list query params. Values
   # that are not recognised are ignored, never errors.
   class Filter
-    KEYS = %w[response side arrival_on has_new unshared q].freeze
+    KEYS = %w[response side arrival_on has_new q].freeze
 
     def initialize(wedding, params)
       @wedding = wedding
@@ -15,7 +15,6 @@ module Guests
       scope = scope.where(side: side) if side
       scope = scope.where(id: TravelPlan.where(arrival_on: arrival_on).select(:household_id)) if arrival_on
       scope = scope.where(id: unreviewed_members.select(:household_id)) if has_new?
-      scope = scope.where(link_shared_at: nil) if unshared?
       scope = search(scope) if query
       scope.order(:name, :id)
     end
@@ -29,7 +28,6 @@ module Guests
     def response = known(:response, Household::RESPONSES)
     def side = known(:side, Household::SIDES)
     def query = value(:q).presence
-    def unshared? = %w[1 true].include?(value(:unshared))
     def has_new? = %w[1 true].include?(value(:has_new))
 
     # A date in ISO form (yyyy-mm-dd); anything else is ignored.

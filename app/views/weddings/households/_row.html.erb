@@ -1,5 +1,6 @@
 <% wedding = Current.wedding %>
 <% unreviewed = household.guests.any? { |guest| !guest.reviewed? } %>
+<% login_count = household.guests.filter_map(&:phone).uniq.size %>
 <% arrival = household.family_travel_plan&.arrival_on %>
 <li id="<%= dom_id(household) %>" class="card" data-household="<%= household.name %>">
   <span class="font-semibold"><%= household.name %></span>
@@ -7,21 +8,8 @@
   <% if unreviewed %><span class="ml-1 badge border-gold-500/60"><%= t("weddings.households.row.new_badge") %></span><% end %>
   <span class="block text-sm text-muted"><%= wedding.side_label(household.side) %> &middot; <%= t("weddings.households.index.guest_count", count: household.guests.size) %> &middot; <%= arrival ? t("weddings.households.row.arrives", date: l(arrival, format: :long)) : t("weddings.households.row.no_arrival") %><% if household.phone.present? %> &middot; <%= household.phone %><% end %></span>
   <span class="block text-sm text-muted"><%= household.guests.map(&:name).join(", ") %></span>
-  <span class="block text-sm text-muted"><%= household.link_shared_at ? t("weddings.households.row.shared", time: time_ago_in_words(household.link_shared_at)) : t("weddings.households.row.not_shared") %></span>
-  <div class="mt-2 flex flex-wrap gap-2" data-controller="share"
-       data-share-mark-url-value="<%= mark_shared_wedding_household_path(wedding, household) %>"
-       data-share-whatsapp-url-value="<%= WhatsappLink.build(household: household) %>"
-       data-share-link-value="<%= household.guest_url %>"
-       data-share-copied-value="<%= t("weddings.households.row.copied") %>"
-       data-share-copy-failed-value="<%= t("weddings.households.row.copy_failed") %>">
-    <button type="button" data-action="share#send" class="btn btn-sm bg-[#1f7a46] text-white"><%= t("weddings.households.row.send") %></button>
-    <button type="button" data-action="share#copy" data-share-target="copy" class="btn btn-secondary btn-sm"><%= t("weddings.households.row.copy") %></button>
-    <span class="sr-only" role="status" data-share-target="status"></span>
-    <%= button_to t("weddings.households.row.mark_shared"), mark_shared_wedding_household_path(wedding, household),
-          class: "btn btn-secondary btn-sm" %>
-    <%= button_to t("weddings.households.row.new_link"), regenerate_link_wedding_household_path(wedding, household),
-          form: { data: { turbo_confirm: t("weddings.households.row.confirm_new_link", name: household.name) } },
-          class: "btn btn-secondary btn-sm" %>
+  <span class="block text-sm text-muted"><%= t("weddings.households.row.login_numbers", count: login_count) %></span>
+  <div class="mt-2 flex flex-wrap gap-2">
     <% if unreviewed %>
       <%= button_to t("weddings.households.row.review"), review_wedding_household_path(wedding, household),
             class: "btn btn-gold btn-sm" %>

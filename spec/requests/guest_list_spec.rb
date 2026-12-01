@@ -15,7 +15,7 @@ RSpec.describe "Guest list", type: :request do
     before do
       sign_in(user)
       household("Sharma", side: "bride")
-      household("Verma", side: "groom", link_shared_at: Time.current)
+      household("Verma", side: "groom")
       household("Mehta", side: "both", guests: [ "Priya Mehta" ])
     end
 
@@ -64,7 +64,7 @@ RSpec.describe "Guest list", type: :request do
     it "combines filters" do
       Household.find_by!(name: "Sharma").update!(response: "attending")
       Household.find_by!(name: "Mehta").update!(response: "attending")
-      get wedding_households_path(wedding, response: "attending", side: "bride", unshared: "1")
+      get wedding_households_path(wedding, response: "attending", side: "bride")
       expect(names).to eq(%w[Sharma])
     end
 
@@ -80,9 +80,21 @@ RSpec.describe "Guest list", type: :request do
       expect(response.body.scan(">New<").size).to eq(1)
     end
 
-    it "filters households whose link has not been shared" do
-      get wedding_households_path(wedding, unshared: "1")
-      expect(names).to eq(%w[Mehta Sharma])
+    it "offers the invite link instead of per-family links" do
+      get wedding_households_path(wedding)
+      expect(response.body).to include("Copy invite link", "Share on WhatsApp", CGI.escapeHTML(wedding.invite_url))
+      expect(response.body).not_to include("Mark shared", "Mark as shared", "/i/", "Not yet shared")
+    end
+
+    it "shows each family's login numbers count" do
+      create(:guest, household: Household.find_by!(name: "Sharma"), phone: "+919876543210")
+      get wedding_households_path(wedding)
+      expect(response.body[/<li id="household_#{Household.find_by!(name: "Sharma").id}".*?<\/li>/m]).to include("1 login number")
+      expect(response.body[/<li id="household_#{Household.find_by!(name: "Verma").id}".*?<\/li>/m]).to include("No login numbers")
+    end
+
+    it "has no households.token column" do
+      expect(Household.column_names).not_to include("token", "link_shared_at")
     end
 
     it "searches household and guest names case-insensitively" do
@@ -98,7 +110,7 @@ RSpec.describe "Guest list", type: :request do
     end
 
     it "ignores unknown filter values" do
-      get wedding_households_path(wedding, side: "x", response: "y", arrival_on: "soon", has_new: "maybe", unshared: "maybe")
+      get wedding_households_path(wedding, side: "x", response: "y", arrival_on: "soon", has_new: "maybe")
       expect(response).to have_http_status(:ok)
       expect(names).to eq(%w[Mehta Sharma Verma])
       get wedding_households_path(wedding, side: [ "a" ], q: { a: 1 })
@@ -149,15 +161,13 @@ RSpec.describe "Guest list", type: :request do
       expect(Household.last.main_contact.name).to eq("Anil Gupta")
     end
 
-    it "never takes the token, wedding, discarded_at or link_shared_at from params" do
+    it "never takes the wedding or discarded_at from params" do
       other = create(:wedding)
-      params[:household].merge!(token: "attacker", wedding_id: other.id, discarded_at: Time.current.to_s, link_shared_at: Time.current.to_s)
+      params[:household].merge!(wedding_id: other.id, discarded_at: Time.current.to_s)
       post wedding_households_path(wedding), params: params
       household = Household.last
-      expect(household.token).not_to eq("attacker")
       expect(household.wedding).to eq(wedding)
       expect(household.discarded_at).to be_nil
-      expect(household.link_shared_at).to be_nil
     end
 
     it "does not take the response from the household form" do

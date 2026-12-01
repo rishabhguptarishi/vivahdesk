@@ -22,7 +22,7 @@ RSpec.describe Ask::Tools::Guest do
     expect(result).to include(name: "Shah family", response: "attending", dietary_note: "Jain")
     expect(result[:members]).to eq([ { name: meera.name, relation: "mother", age_group: "adult", phone: "+919820033333", main_contact: true } ])
     expect(result[:travel]).to contain_exactly(include(for: "family", arrival_on: "2027-02-10", transport_mode: "train", station: "Surat"))
-    expect(result.to_json).not_to include("Verma", "919820022222", household.token)
+    expect(result.to_json).not_to include("Verma", "919820022222")
   end
 
   it "events returns only guest-visible events with menus" do
