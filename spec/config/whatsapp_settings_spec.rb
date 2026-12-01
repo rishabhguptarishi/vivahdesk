@@ -11,4 +11,11 @@ RSpec.describe "WhatsApp settings in the environment files" do
       expect(source).not_to match(/ENV\.fetch\("WHATSAPP_/)
     end
   end
+
+  it "production defaults the login code sender to MSG91, dev and test to the log sender" do
+    expect(File.read(Rails.root.join("config/environments/production.rb"))).to include('ENV["OTP_SENDER"].presence || "Otp::Msg91Sender"')
+    %w[development test].each do |env|
+      expect(File.read(Rails.root.join("config/environments/#{env}.rb"))).to include('config.x.otp_sender = "Otp::LogSender"')
+    end
+  end
 end

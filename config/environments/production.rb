@@ -5,6 +5,7 @@ Rails.application.configure do
   # is required here; guest links raise a clear error until it is set.
   config.x.app_host = ENV["APP_HOST"].presence
   config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "https")
+  config.x.otp_sender = ENV["OTP_SENDER"].presence || "Otp::Msg91Sender"
   config.x.whatsapp_provider = ENV["WHATSAPP_PROVIDER"].presence || "Whatsapp::LogOnly"
   config.x.whatsapp_reminder_template = ENV["WHATSAPP_REMINDER_TEMPLATE"].presence || "event_reminder"
 
