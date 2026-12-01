@@ -30,7 +30,8 @@
 en:
   app:
     demo_banner: "Demo deployment. Do not send real invitations."
-    name: "Wedding Manager"
+    name: "VivahDesk"
+    tagline: "Run the whole wedding from one place."
   sessions:
     rate_limited: "Too many attempts. Please wait a minute and try again."
     invalid_email: "Please enter a valid email address."

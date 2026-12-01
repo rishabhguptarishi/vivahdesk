@@ -20,7 +20,7 @@ RSpec.describe Calendar::Ics do
     expect(text).to end_with("END:VCALENDAR\r\n")
     expect(text.gsub("\r\n", "")).not_to match(/[\r\n]/)
     lines = unfolded(text)
-    expect(lines).to include("CALSCALE:GREGORIAN", "PRODID:-//Wedding Manager//Events//EN")
+    expect(lines).to include("CALSCALE:GREGORIAN", "PRODID:-//VivahDesk//Events//EN")
   end
 
   it "writes one VEVENT per event with a stable UID and UTC times" do

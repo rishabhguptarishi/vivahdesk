@@ -3,7 +3,7 @@
 # expires. Never send real guest links from this deployment.
 services:
   - type: web
-    name: wedding-manager
+    name: vivahdesk
     runtime: docker
     plan: free
     healthCheckPath: /up
@@ -11,9 +11,9 @@ services:
       - key: DEMO_MODE
         value: "true"
       # CHANGE THIS to your service's hostname (no protocol), for example
-      # wedding-manager-ab12.onrender.com
+      # vivahdesk-ab12.onrender.com
       - key: APP_HOST
-        value: wedding-manager.onrender.com
+        value: vivahdesk.onrender.com
       - key: SOLID_QUEUE_IN_PUMA
         value: "true"
       # Secrets: set these in the Render dashboard; never commit values.
@@ -23,7 +23,7 @@ services:
         sync: false
       - key: DATABASE_URL
         fromDatabase:
-          name: wedding-manager-db
+          name: vivahdesk-db
           property: connectionString
       # Email and file storage (see docs/deploy.md for each variable).
       - key: MAIL_FROM
@@ -59,7 +59,7 @@ services:
         sync: false
 
 databases:
-  - name: wedding-manager-db
+  - name: vivahdesk-db
     plan: free
-    databaseName: wedding_manager
-    user: wedding_manager
+    databaseName: vivahdesk
+    user: vivahdesk

@@ -58,12 +58,12 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: wedding_manager
-          POSTGRES_PASSWORD: wedding_manager_dev
+          POSTGRES_USER: vivahdesk
+          POSTGRES_PASSWORD: vivahdesk_dev
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U wedding_manager"
+          --health-cmd "pg_isready -U vivahdesk"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -92,13 +92,13 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_USER: wedding_manager
-          POSTGRES_PASSWORD: wedding_manager_dev
+          POSTGRES_USER: vivahdesk
+          POSTGRES_PASSWORD: vivahdesk_dev
           POSTGRES_DB: wm_prod_check
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U wedding_manager"
+          --health-cmd "pg_isready -U vivahdesk"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -111,7 +111,7 @@ jobs:
       R2_ENDPOINT: https://ci.r2.cloudflarestorage.com
       R2_ACCESS_KEY_ID: ci
       R2_SECRET_ACCESS_KEY: ci
-      DATABASE_URL: postgres://wedding_manager:wedding_manager_dev@localhost:5432/wm_prod_check
+      DATABASE_URL: postgres://vivahdesk:vivahdesk_dev@localhost:5432/wm_prod_check
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1

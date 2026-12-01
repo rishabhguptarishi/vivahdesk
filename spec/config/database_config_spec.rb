@@ -12,7 +12,7 @@ RSpec.describe "config/database.yml" do
 
   it "has no nested primary under test and no separate queue/cache/cable databases" do
     expect(config.fetch("test")).not_to have_key("primary")
-    expect(config.fetch("test")).to include("database" => "wedding_manager_test")
+    expect(config.fetch("test")).to include("database" => "vivahdesk_test")
     expect(config.values.flat_map(&:keys)).not_to include("cache", "queue", "cable")
   end
 end

@@ -20,19 +20,19 @@ default: &default
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
   port: <%= ENV.fetch("DATABASE_PORT", 5433) %>
-  username: <%= ENV.fetch("DATABASE_USERNAME", "wedding_manager") %>
-  password: <%= ENV.fetch("DATABASE_PASSWORD", "wedding_manager_dev") %>
+  username: <%= ENV.fetch("DATABASE_USERNAME", "vivahdesk") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "vivahdesk_dev") %>
 
 
 development:
   <<: *default
-  database: wedding_manager_development
+  database: vivahdesk_development
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
   # When left blank, PostgreSQL will use the default role. This is
   # the same name as the operating system user running Rails.
-  #username: wedding_manager
+  #username: vivahdesk
 
   # The password associated with the PostgreSQL role (username).
   #password:
@@ -60,7 +60,7 @@ development:
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: wedding_manager_test
+  database: vivahdesk_test
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is

@@ -3,7 +3,7 @@ module Calendar
   class Ics
     CRLF = "\r\n".freeze
     MAX_OCTETS = 75
-    PRODID = "-//Wedding Manager//Events//EN".freeze
+    PRODID = "-//VivahDesk//Events//EN".freeze
 
     def self.for(wedding, events) = new(wedding, events).to_s
 

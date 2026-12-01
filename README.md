@@ -1,4 +1,4 @@
-# Wedding Manager
+# VivahDesk
 
 Rails 8 app for managing Indian weddings: events, guests and RSVPs.
 

@@ -1,4 +1,4 @@
-# Deploying Wedding Manager
+# Deploying VivahDesk
 
 The app is a standard Rails 8 Docker image (`Dockerfile`) that reads all of its
 configuration from environment variables. It needs one PostgreSQL database (it
@@ -34,19 +34,19 @@ values). Never commit real values.
 | --- | --- | --- | --- |
 | `RAILS_MASTER_KEY` | yes (secret) | Decrypts `config/credentials.yml.enc`. | contents of `config/master.key` |
 | `SECRET_KEY_BASE` | alternative to the master key (secret) | Signs sessions and cookies. Generate with `bin/rails secret`. | 128 hex characters |
-| `DATABASE_URL` | yes (secret) | PostgreSQL connection URL, used for data, queue, cache and cable. | `postgres://user:pass@host:5432/wedding_manager` |
+| `DATABASE_URL` | yes (secret) | PostgreSQL connection URL, used for data, queue, cache and cable. | `postgres://user:pass@host:5432/vivahdesk` |
 | `APP_HOST` | yes | Public hostname, no protocol. Guest links and email links are built on it. **The app refuses to boot without it.** | `rsvp.example.com` |
 | `APP_PROTOCOL` | no (default `https`) | Protocol for those links. | `https` |
 | `DEMO_MODE` | no | `true` shows the demo banner on organizer pages. Set it on any free-tier deployment. | `true` |
 | `SOLID_QUEUE_IN_PUMA` | yes on a single-container host | Runs background jobs (emails, exports, backups, purge) inside the web process. | `true` |
-| `MAIL_FROM` | yes in production | Sender address; must be allowed by your SMTP account. | `Wedding Manager <noreply@mail.example.com>` |
+| `MAIL_FROM` | yes in production | Sender address; must be allowed by your SMTP account. | `VivahDesk <noreply@mail.example.com>` |
 | `SMTP_ADDRESS` | yes | SMTP server host. | `smtp.example-mail.com` |
 | `SMTP_PORT` | no (default `587`) | SMTP port (STARTTLS). | `587` |
 | `SMTP_USERNAME` | yes | SMTP login. | `apikey-or-username` |
 | `SMTP_PASSWORD` | yes (secret) | SMTP password or API key. | |
 | `R2_ACCESS_KEY_ID` | yes | Cloudflare R2 API token key id (Object Read and Write on the bucket). | |
 | `R2_SECRET_ACCESS_KEY` | yes (secret) | The matching secret. | |
-| `R2_BUCKET` | yes | Bucket for uploads and `backups/`. | `wedding-manager` |
+| `R2_BUCKET` | yes | Bucket for uploads and `backups/`. | `vivahdesk` |
 | `R2_ENDPOINT` | yes | The account's S3 endpoint. | `https://<account-id>.r2.cloudflarestorage.com` |
 | `ANTHROPIC_API_KEY` | no (secret) | Turns on Ask (organizers and guests), which calls the Anthropic API with model `claude-opus-5-5`. Ask is hidden everywhere while this is empty. See [Ask](#ask-anthropic). | |
 | `VAPID_PUBLIC_KEY` | no | Public half of the push key pair. Push reminders are off unless all three `VAPID_*` values are set. See [Push reminders](#push-reminders-and-whatsapp). | |
@@ -160,8 +160,8 @@ export AWS_ACCESS_KEY_ID=<R2_ACCESS_KEY_ID> AWS_SECRET_ACCESS_KEY=<R2_SECRET_ACC
 aws s3 ls s3://<bucket>/backups/ --endpoint-url <R2_ENDPOINT>
 aws s3 cp s3://<bucket>/backups/2027-03-04-0200.sql.gz . --endpoint-url <R2_ENDPOINT>
 gunzip 2027-03-04-0200.sql.gz
-createdb wedding_manager_restored
-psql wedding_manager_restored < 2027-03-04-0200.sql
+createdb vivahdesk_restored
+psql vivahdesk_restored < 2027-03-04-0200.sql
 ```
 
 Then point `DATABASE_URL` at the restored database and start the app. Uploaded

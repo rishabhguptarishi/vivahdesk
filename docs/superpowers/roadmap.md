@@ -1,4 +1,4 @@
-# Wedding Manager Roadmap
+# VivahDesk Roadmap
 
 Date: 2026-11-29. Status: agreed in conversation; only pieces 1 and 2 are designed and planned.
 
