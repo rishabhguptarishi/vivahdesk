@@ -36,11 +36,11 @@
   </div>
 
   <% if removable %>
-    <label for="<%= dom %>_destroy" class="mt-3 flex min-h-11 items-center gap-3 text-sm text-red-800">
+    <label for="<%= dom %>_destroy" class="mt-3 flex min-h-11 items-center gap-3 text-sm text-danger">
       <%= check_box_tag "#{prefix}[_destroy]", "1", member.marked_for_destruction?, id: "#{dom}_destroy" %>
       <%= t(".remove") %>
     </label>
   <% elsif removable_row %>
-    <button type="button" data-action="family-members#remove" class="mt-3 min-h-11 text-sm text-red-800 underline"><%= t(".remove") %></button>
+    <button type="button" data-action="family-members#remove" class="mt-3 min-h-11 text-sm text-danger underline"><%= t(".remove") %></button>
   <% end %>
 </div>

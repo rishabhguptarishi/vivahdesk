@@ -7,7 +7,7 @@
     <%= f.text_area :question, rows: 2, maxlength: AskQuestion::MAX_LENGTH, required: true, class: "w-full", data: { ask_target: "field" } %>
     <%= f.submit t("asks.box.submit"), class: "btn btn-primary" %>
   <% end %>
-  <p id="ask_feedback" class="mt-2 text-sm text-red-700" role="alert"></p>
+  <p id="ask_feedback" class="mt-2 text-sm text-danger" role="alert"></p>
   <ul id="ask_questions" class="mt-4 space-y-4">
     <%= render partial: "asks/question", collection: questions.to_a, as: :ask_question %>
   </ul>

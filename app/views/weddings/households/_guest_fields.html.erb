@@ -26,6 +26,6 @@
   </label>
   <%= f.hidden_field :_destroy, value: "0" %>
   <% unless f.object.main_contact? %>
-    <button type="button" data-action="nested-guests#remove" class="mt-2 text-sm text-red-700 underline"><%= t("weddings.households.form.remove_guest") %></button>
+    <button type="button" data-action="nested-guests#remove" class="mt-2 text-sm text-danger underline"><%= t("weddings.households.form.remove_guest") %></button>
   <% end %>
 </div>

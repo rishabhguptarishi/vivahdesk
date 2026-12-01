@@ -3,7 +3,7 @@
   <% if changes.empty? %>
     <p class="mt-2 text-sm text-muted"><%= t("weddings.households.history.empty") %></p>
   <% else %>
-    <ol id="rsvp-history" class="mt-2 divide-y divide-gold-200 text-sm">
+    <ol id="rsvp-history" class="mt-2 divide-y divide-line text-sm">
       <% changes.each do |change| %>
         <li class="py-2">
           <span class="text-muted"><%= l(change.created_at.in_time_zone(wedding.time_zone), format: t("weddings.households.history.time_format")) %></span>

@@ -53,6 +53,9 @@ en:
     hi: "हिन्दी"
   locale_switch:
     label: "Language"
+  theme_toggle:
+    to_day: "Day"
+    to_night: "Night"
   weddings:
     asks:
       index:
@@ -134,6 +137,7 @@ en:
       manage_events: "Manage events"
     dashboards:
       show:
+        families_replied: "%{done} of %{total} families have replied"
         title: "Dashboard"
         back: "Back to wedding"
         countdown:
@@ -473,6 +477,9 @@ en:
         nothing_yet: "There is nothing to answer yet. The hosts will update this page when events are ready, so please check back soon."
         save: "Save my answers"
         closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."
+        stories:
+          go_to: "Show event %{number} of %{total}"
+          hint: "Swipe or tap for the next event"
     rate_limited:
       title: "Too many requests"
       body: "Please wait a minute and try again."

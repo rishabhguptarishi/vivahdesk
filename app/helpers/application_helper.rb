@@ -19,6 +19,18 @@ module ApplicationHelper
     first == last ? first : "#{first} – #{last}"
   end
 
+  # The colour theme on <html>: Night unless the visitor picked Day with the
+  # header toggle (remembered in a cookie, so the page never flashes).
+  def theme_class
+    cookies[:vd_theme] == "day" ? "theme-day" : "theme-night"
+  end
+
+  # Couple initials for the turning monogram: "Asha & Ravi" -> "A&R".
+  def monogram(title)
+    initials = title.to_s.split(/\s*(?:&|\+|\band\b|और)\s*/i).filter_map { |name| name.strip[0] }
+    initials.first(2).join("&").upcase.presence || title.to_s.strip[0].to_s.upcase
+  end
+
   # Absolute url for link previews, which are fetched by WhatsApp, not by a
   # browser on our host.
   def absolute_cover_image_url(wedding)

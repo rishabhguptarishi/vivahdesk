@@ -4,7 +4,7 @@
     <h4 class="eyebrow"><%= t(".title") %></h4>
     <% MenuItem::COURSES.each do |course| %>
       <% next unless by_course[course] %>
-      <p class="mt-2 text-sm font-semibold text-maroon-800"><%= t("menu_items.courses.#{course}") %></p>
+      <p class="mt-2 text-sm font-semibold text-accent"><%= t("menu_items.courses.#{course}") %></p>
       <ul class="text-sm text-muted">
         <% by_course[course].each do |item| %>
           <li><%= item.name %> <span class="text-xs text-muted">(<%= t("menu_items.diets.#{item.diet}") %>)</span></li>

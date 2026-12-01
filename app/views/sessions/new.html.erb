@@ -1,9 +1,10 @@
 <% content_for :hide_header_brand, true %>
-<div class="mx-auto w-full md:w-2/3">
-  <div class="mb-8">
+<div class="mx-auto w-full pt-6 md:w-2/3">
+  <div class="mb-8 text-center">
     <%= render "shared/brand", size: :large %>
-    <p class="mt-2 text-muted"><%= t("app.tagline") %></p>
+    <p class="rise mt-3 text-muted" style="--d:.15s"><%= t("app.tagline") %></p>
   </div>
+  <div class="card-ornate rise" style="--d:.25s">
   <% if alert %>
     <p class="alert-error mb-5" id="alert"><%= alert %></p>
   <% end %>
@@ -18,7 +19,7 @@
               maxlength: 6, pattern: "[0-9]{6}", placeholder: t("sessions.code.placeholder"),
               class: "mt-2 text-2xl tracking-widest" %>
       </div>
-      <%= form.submit t("sessions.code.submit"), class: "btn btn-primary w-full sm:w-auto" %>
+      <%= form.submit t("sessions.code.submit"), class: "btn btn-primary btn-block" %>
     <% end %>
     <div class="mt-6 flex flex-wrap gap-4 text-sm">
       <%= button_to t("sessions.code.resend"), session_path, params: { email: @pending_email }, class: "link" %>
@@ -33,7 +34,8 @@
               placeholder: t("sessions.new.email_placeholder"),
               class: "mt-2" %>
       </div>
-      <%= form.submit t("sessions.new.submit"), class: "btn btn-primary w-full sm:w-auto" %>
+      <%= form.submit t("sessions.new.submit"), class: "btn btn-primary btn-block" %>
     <% end %>
   <% end %>
+  </div>
 </div>

@@ -3,7 +3,7 @@
 <nav aria-label="<%= t("locale_switch.label") %>" class="flex items-center gap-3 text-sm">
   <% I18n.available_locales.each do |locale| %>
     <% if locale == I18n.locale %>
-      <span aria-current="true" class="font-semibold text-maroon-800"><%= t("locales.#{locale}") %></span>
+      <span aria-current="true" class="font-semibold text-accent"><%= t("locales.#{locale}") %></span>
     <% elsif persist %>
       <%= button_to t("locales.#{locale}"), locale_path, method: :patch, params: { locale: locale }, class: "link inline-flex min-h-10 items-center", form_class: "contents" %>
     <% else %>

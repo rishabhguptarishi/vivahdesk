@@ -22,9 +22,9 @@
 <% if @wedding.events.empty? %>
   <p class="mt-2 text-muted"><%= t("weddings.show.no_events") %></p>
 <% else %>
-  <ul class="mt-3 divide-y divide-gold-200 rounded-lg border border-gold-200 bg-white px-4">
+  <ul class="mt-3 list-card">
     <% @wedding.events.each do |event| %>
-      <li class="py-3"><span class="font-display text-lg text-maroon-800"><%= event.name %></span> <span class="text-sm text-muted">&middot; <%= l(event.starts_at.in_time_zone(@wedding.time_zone), format: :short) %></span></li>
+      <li class="py-3"><span class="font-display text-xl text-heading"><%= event.name %></span> <span class="text-sm text-muted">&middot; <%= l(event.starts_at.in_time_zone(@wedding.time_zone), format: :short) %></span></li>
     <% end %>
   </ul>
 <% end %>

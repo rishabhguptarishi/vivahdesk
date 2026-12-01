@@ -1,12 +1,14 @@
 <% content_for :title, @wedding.title %>
 
-<section class="card-ornate mt-2 text-center">
+<section class="card-ornate mt-4 text-center">
   <% if @wedding.cover_image.attached? %>
-    <%= image_tag @wedding.cover_image, class: "mb-4 w-full rounded-sm object-cover", alt: "", loading: "lazy" %>
+    <%= image_tag @wedding.cover_image, class: "mb-5 w-full rounded-2xl object-cover", alt: "", loading: "lazy" %>
   <% end %>
-  <h1 class="page-title text-4xl"><%= @wedding.title %></h1>
+  <div class="monogram rise" aria-hidden="true"><%= monogram(@wedding.title) %></div>
+  <h1 class="page-title rise mt-5 text-5xl" style="--d:.1s"><span class="shine"><%= @wedding.title %></span></h1>
+  <p class="eyebrow rise mt-3" style="--d:.2s"><%= wedding_date_range(@wedding) %></p>
   <div class="ornament mx-auto max-w-48" aria-hidden="true"><span></span></div>
-  <p class="text-lg text-ink"><%= t(".for_household", name: @household.name) %></p>
+  <p class="rise text-lg text-ink" style="--d:.3s"><%= t(".for_household", name: @household.name) %></p>
 </section>
 
 <% if @events.empty? %>
@@ -14,10 +16,23 @@
 <% else %>
   <%= render "family_summary", household: @household, members: @members, family_plan: @family_plan, confirmation: true if @summary && @household.response != "pending" %>
 
-  <h2 class="section-title mt-8 text-2xl"><%= t(".events") %></h2>
-  <ul class="mt-3 space-y-3">
-    <%= render partial: "event", collection: @events, locals: { wedding: @wedding } %>
-  </ul>
+  <h2 class="section-title mt-8 text-3xl"><%= t(".events") %></h2>
+  <section class="stories mt-3" data-controller="stories" aria-roledescription="carousel">
+    <% if @events.size > 1 %>
+      <div class="story-bars">
+        <% @events.each_with_index do |_event, index| %>
+          <button type="button" data-action="stories#goTo" data-index="<%= index %>"
+                  aria-label="<%= t(".stories.go_to", number: index + 1, total: @events.size) %>"><span><i data-stories-target="bar"></i></span></button>
+        <% end %>
+      </div>
+    <% end %>
+    <ul class="stories-track" data-stories-target="track" data-action="click->stories#tap scroll->stories#scrolled">
+      <%= render partial: "event", collection: @events, locals: { wedding: @wedding } %>
+    </ul>
+    <% if @events.size > 1 %>
+      <p class="hint mt-2 text-center"><%= t(".stories.hint") %></p>
+    <% end %>
+  </section>
   <p class="mt-4"><%= link_to t(".add_all"), guest_calendar_path(token: @household.token, locale: chosen_locale), class: "btn btn-secondary btn-block" %></p>
 
   <% if @open %>

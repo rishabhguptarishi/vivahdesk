@@ -1,7 +1,7 @@
 <%# locals: (household:, members:, family_plan:, confirmation:) %>
 <%# The saved answer: shown after saving, and as the read-only page once RSVPs close. %>
-<section <%= 'id="confirmation"'.html_safe if confirmation %> class="mt-6 <%= confirmation ? "alert-notice" : "card" %>" aria-live="polite">
-  <h2 class="section-title <%= confirmation ? "!text-green-900" : "" %>"><%= confirmation ? t(".thanks") : t(".your_answer") %></h2>
+<section <%= 'id="confirmation" data-controller="celebrate"'.html_safe if confirmation %> class="mt-6 <%= confirmation ? "alert-notice" : "card" %>" aria-live="polite">
+  <h2 class="section-title"><%= confirmation ? t(".thanks") : t(".your_answer") %></h2>
   <p class="mt-1">
     <%= { "pending" => t(".responses.pending"), "attending" => t(".responses.attending"), "declined" => t(".responses.declined") }[household.response] %>
   </p>

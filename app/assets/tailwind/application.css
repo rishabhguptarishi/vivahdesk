@@ -1,104 +1,286 @@
 @import "tailwindcss";
 
-/* VivahDesk look: "Royal Rajwada" colours and type, with "Big and clear" sizing.
-   Text is a little larger than usual and every control is at least 48px tall,
-   because many guests are older relatives opening a link on their phone. */
+/* VivahDesk look: "Noir Aurora".
+   Night (default): black and gold, with wine light drifting behind frosted-glass cards.
+   Day: the same layout on ivory with soft pastel light and maroon buttons.
+   The theme is a class on <html> (theme-night / theme-day), chosen by the header toggle.
+   Text stays large and every control is at least 48px tall, because many guests
+   are older relatives opening a link on their phone. Motion is slow and stops
+   entirely when the phone asks for reduced motion. */
 
 @theme {
-  --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif;
 
+  /* Fixed brand colours, the same in both themes. */
   --color-maroon-50: #fbf0f0;
-  --color-maroon-100: #f4dcdd;
-  --color-maroon-600: #8e2a36;
   --color-maroon-700: #7a1f2b;
   --color-maroon-800: #5e1520;
-  --color-maroon-900: #4a1018;
-
-  --color-gold-100: #f8ecd2;
-  --color-gold-200: #ecd9ae;
-  --color-gold-300: #d9bd7c;
+  --color-gold-300: #f3d78f;
   --color-gold-400: #e8a33d;
-  --color-gold-500: #c9a24a;
+  --color-gold-500: #d6ae60;
   --color-gold-600: #b8651a;
-  --color-gold-700: #8f4c10;
+  --color-gold-700: #a8823a;
+}
 
-  --color-cream-50: #fffbf4;
-  --color-cream-100: #fbf3e4;
-  --color-cream-200: #f3e6cc;
-
-  --color-ink: #2a1a1c;
-  --color-muted: #6b5459;
+/* Theme-aware colours: utilities like text-ink or border-line follow the active theme. */
+@theme inline {
+  --color-bg: var(--vd-bg);
+  --color-ink: var(--vd-ink);
+  --color-muted: var(--vd-muted);
+  --color-heading: var(--vd-heading);
+  --color-accent: var(--vd-accent);
+  --color-surface: var(--vd-surface);
+  --color-line: var(--vd-line);
+  --color-danger: var(--vd-danger);
+  --color-success: var(--vd-success);
 }
 
 @layer base {
-  html { font-size: 17px; }
-  body { @apply bg-cream-100 text-ink; }
+  :root, .theme-night {
+    color-scheme: dark;
+    --vd-bg: #0d0b0a;
+    --vd-ink: #f3e9d6;
+    --vd-muted: #b9a78c;
+    --vd-heading: #f6ecd9;
+    --vd-accent: #d6ae60;
+    --vd-surface: rgb(255 255 255 / 0.06);
+    --vd-surface-strong: rgb(255 255 255 / 0.08);
+    --vd-line: rgb(214 174 96 / 0.22);
+    --vd-field: rgb(214 174 96 / 0.4);
+    --vd-chip: rgb(255 255 255 / 0.09);
+    --vd-danger: #ffa3a3;
+    --vd-success: #a6e3b6;
+    --vd-shine-lo: #a8823a;
+    --vd-shine-hi: #fff1c4;
+    --vd-shine-mid: #d6ae60;
+    --vd-primary: linear-gradient(135deg, #a8823a, #f3d78f 55%, #c49a4c);
+    --vd-primary-ink: #1a1208;
+    --vd-blob-1: #7a1f2b;
+    --vd-blob-2: #b8651a;
+    --vd-blob-3: #4a1d5c;
+    --vd-blob-opacity: 0.5;
+  }
+  .theme-day {
+    color-scheme: light;
+    --vd-bg: #fbf6ee;
+    --vd-ink: #2a1a1c;
+    --vd-muted: #6b5459;
+    --vd-heading: #5e1520;
+    --vd-accent: #8f4c10;
+    --vd-surface: rgb(255 255 255 / 0.66);
+    --vd-surface-strong: #ffffff;
+    --vd-line: rgb(122 31 43 / 0.14);
+    --vd-field: rgb(184 101 26 / 0.42);
+    --vd-chip: rgb(122 31 43 / 0.07);
+    --vd-danger: #a11d2a;
+    --vd-success: #1d6b3a;
+    --vd-shine-lo: #7a1f2b;
+    --vd-shine-hi: #e8a33d;
+    --vd-shine-mid: #b8651a;
+    --vd-primary: linear-gradient(135deg, #7a1f2b, #a8323f 60%, #7a1f2b);
+    --vd-primary-ink: #ffffff;
+    --vd-blob-1: #f3b7b9;
+    --vd-blob-2: #f6d28e;
+    --vd-blob-3: #d9c2ef;
+    --vd-blob-opacity: 0.7;
+  }
 
-  h1, h2, h3 { font-family: var(--font-display); font-variant-numeric: lining-nums; @apply text-maroon-800; }
+  html { font-size: 17px; }
+  body { @apply bg-bg text-ink; isolation: isolate; }
+
+  h1, h2, h3, h4 { font-family: var(--font-display); font-variant-numeric: lining-nums; @apply font-semibold text-heading; }
 
   input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"], [type="file"]),
   select,
   textarea {
-    @apply block min-h-12 w-full rounded-md border border-gold-300 bg-white px-3 text-base text-ink;
+    @apply block min-h-12 w-full rounded-xl border px-3 text-base text-ink transition-colors;
+    background-color: var(--vd-surface-strong);
+    border-color: var(--vd-field);
   }
+  select option { background: var(--vd-bg); color: var(--vd-ink); }
   textarea { @apply py-2; }
+  ::placeholder { color: var(--vd-muted); opacity: 0.8; }
   input:focus-visible, select:focus-visible, textarea:focus-visible {
-    @apply border-maroon-700 outline-2 outline-offset-1 outline-gold-400;
+    @apply border-gold-500 outline-2 outline-offset-1 outline-gold-500;
   }
-  input[type="checkbox"], input[type="radio"] { @apply size-5 shrink-0 accent-maroon-700; }
+  input[type="checkbox"], input[type="radio"] { @apply size-5 shrink-0 accent-gold-500; }
+  .theme-day input[type="checkbox"], .theme-day input[type="radio"] { @apply accent-maroon-700; }
   input[type="file"] { @apply block w-full text-sm; }
   label { @apply text-ink; }
 
   a, button, summary, [role="button"] { @apply cursor-pointer; }
   a:focus-visible, button:focus-visible, summary:focus-visible, input[type="submit"]:focus-visible {
-    @apply outline-2 outline-offset-2 outline-gold-400;
+    @apply outline-2 outline-offset-2 outline-gold-500;
   }
 }
 
 @layer components {
+  /* Buttons */
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-2 text-center font-semibold transition-colors duration-200;
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-2 text-center font-semibold transition duration-200 active:scale-[0.97];
   }
-  .btn-primary { @apply bg-maroon-700 text-cream-50 hover:bg-maroon-800; }
-  .btn-secondary { @apply border border-maroon-700/40 bg-white text-maroon-800 hover:bg-maroon-50; }
-  .btn-gold { @apply bg-gold-400 text-maroon-900 hover:bg-gold-300; }
-  .btn-danger { @apply border border-red-700/50 bg-white text-red-800 hover:bg-red-50; }
-  .btn-sm { @apply min-h-10 px-3 py-1 text-sm; }
+  .btn-primary, .btn-gold {
+    @apply tracking-wide;
+    background: var(--vd-primary);
+    color: var(--vd-primary-ink);
+    box-shadow: 0 10px 28px -14px var(--vd-shine-mid);
+  }
+  .btn-gold { background: linear-gradient(135deg, #a8823a, #f3d78f 55%, #c49a4c); color: #1a1208; }
+  .btn-primary:hover, .btn-gold:hover { filter: brightness(1.06); }
+  .btn-primary::after, .btn-gold::after {
+    content: "";
+    position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: skewX(-20deg);
+    animation: vd-sweep 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .btn-secondary {
+    @apply border border-line text-ink backdrop-blur-md;
+    background: var(--vd-surface);
+  }
+  .btn-secondary:hover { border-color: var(--vd-accent); }
+  .btn-danger { @apply border border-danger/50 bg-transparent text-danger hover:bg-danger/10; }
+  .btn-sm { @apply min-h-10 rounded-lg px-3 py-1 text-sm; }
   .btn-block { @apply w-full; }
 
-  .card { @apply rounded-lg border border-gold-200 bg-white p-4; }
-  .card-ornate {
-    @apply rounded-sm border-[1.5px] border-gold-500 bg-white p-5;
-    outline: 1px solid var(--color-gold-500);
-    outline-offset: -6px;
+  /* Surfaces */
+  .glass {
+    @apply border border-line backdrop-blur-xl;
+    background: var(--vd-surface);
   }
-  .card-dashed { @apply rounded-lg border border-dashed border-gold-300 bg-cream-50 p-4; }
-  .panel { @apply rounded-lg bg-cream-200/60 p-4; }
+  .card { @apply border border-line backdrop-blur-xl rounded-2xl p-4; background: var(--vd-surface); }
+  .card-ornate { @apply border border-line backdrop-blur-xl rounded-3xl p-6; background: var(--vd-surface); outline: 1px solid var(--vd-line); outline-offset: -8px; }
+  .card-dashed { @apply rounded-2xl border border-dashed p-4; border-color: var(--vd-field); background: var(--vd-chip); }
+  .panel { @apply rounded-2xl p-4; background: var(--vd-chip); }
+  .topbar { background: color-mix(in srgb, var(--vd-bg) 70%, transparent); }
+  .list-card { @apply border border-line backdrop-blur-xl divide-y divide-line rounded-2xl px-4; background: var(--vd-surface); }
 
-  .page-title { @apply font-display text-3xl leading-tight text-maroon-800; }
-  .section-title { @apply font-display text-xl text-maroon-800; }
-  .eyebrow { @apply text-sm font-semibold tracking-wide text-gold-700 uppercase; }
+  /* Type */
+  .page-title { @apply font-display text-4xl leading-none font-semibold text-heading; }
+  .section-title { @apply font-display text-2xl font-semibold text-heading; }
+  .eyebrow { @apply text-xs font-bold tracking-[0.22em] text-accent uppercase; }
   .muted { @apply text-muted; }
   .field-label { @apply block text-sm font-semibold text-ink; }
   .hint { @apply text-sm text-muted; }
+  .shine {
+    background: linear-gradient(100deg, var(--vd-shine-lo) 20%, var(--vd-shine-hi) 40%, var(--vd-shine-mid) 55%, var(--vd-shine-lo) 80%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: vd-shine 4.5s linear infinite;
+  }
 
-  .link { @apply font-medium text-maroon-700 underline decoration-gold-400 decoration-2 underline-offset-4 hover:text-maroon-900; }
-  .back-link { @apply inline-flex min-h-10 items-center text-sm font-medium text-muted underline underline-offset-4 hover:text-maroon-800; }
+  .link { @apply font-medium text-accent underline decoration-gold-500/60 decoration-2 underline-offset-4 hover:decoration-gold-500; }
+  .back-link { @apply inline-flex min-h-10 items-center text-sm font-medium text-muted underline underline-offset-4 hover:text-ink; }
 
-  .alert-error { @apply rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-800; }
-  .alert-notice { @apply rounded-md border border-green-200 bg-green-50 px-4 py-3 text-green-900; }
-  .alert-warning { @apply rounded-md border border-gold-300 bg-gold-100 px-4 py-3 text-gold-700; }
+  /* Messages */
+  .alert-error { @apply rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-danger; }
+  .alert-notice { @apply rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-ink; }
+  .alert-warning { @apply rounded-xl border border-gold-500/50 bg-gold-500/10 px-4 py-3 text-accent; }
+  .badge { @apply inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-accent; background: var(--vd-chip); }
 
-  .stat { @apply rounded-lg border border-gold-200 bg-white p-4; }
-  .stat-value { @apply font-display text-3xl text-maroon-800 lining-nums tabular-nums; }
-  .stat-label { @apply text-sm text-muted; }
+  /* Numbers */
+  .stat { @apply border border-line backdrop-blur-xl rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-0.5; background: var(--vd-surface); }
+  .stat-value { @apply mt-1 font-display text-4xl leading-none font-semibold text-heading lining-nums tabular-nums; }
+  .stat-label { @apply text-xs font-bold tracking-[0.12em] text-muted uppercase; }
+  .progress { @apply mt-3 h-1.5 overflow-hidden rounded-full; background: var(--vd-chip); }
+  .progress > span {
+    @apply block h-full rounded-full;
+    width: var(--value, 0%);
+    background: linear-gradient(90deg, var(--vd-shine-lo), var(--vd-shine-hi));
+    animation: vd-grow 1.6s 0.3s cubic-bezier(.2, .8, .2, 1) both;
+  }
 
-  .choice { @apply flex min-h-12 items-center gap-3 rounded-md border border-gold-300 bg-white px-4 font-medium has-checked:border-maroon-700 has-checked:bg-maroon-50; }
+  /* Big tap cards for radio choices */
+  .choice {
+    @apply border border-line backdrop-blur-xl flex min-h-16 items-center gap-3 rounded-2xl px-4 font-semibold transition duration-200; background: var(--vd-surface);
+  }
+  .choice:has(:checked) { border-color: var(--vd-accent); box-shadow: 0 0 0 1px var(--vd-accent), 0 12px 30px -16px var(--vd-accent); }
 
-  .ornament { @apply my-4 flex items-center gap-3 text-gold-500; }
-  .ornament::before, .ornament::after { content: ""; @apply h-px flex-1 bg-gold-300; }
-  .ornament > span { @apply size-2 rotate-45 bg-gold-500; }
+  .ornament { @apply my-4 flex items-center gap-3; color: var(--vd-accent); }
+  .ornament::before, .ornament::after { content: ""; @apply h-px flex-1; background: var(--vd-line); }
+  .ornament > span { @apply size-2 rotate-45 bg-current; }
 
-  .rajwada-strip { border-top: 6px double var(--color-gold-500); }
+  /* Monogram with a slowly turning dashed ring */
+  .monogram { @apply relative mx-auto grid size-24 place-items-center font-display text-3xl font-semibold text-accent; }
+  .monogram::before { content: ""; @apply absolute inset-0 rounded-full border border-dashed border-current opacity-70; animation: vd-spin 20s linear infinite; }
+  .monogram::after { content: ""; @apply absolute inset-2 rounded-full border border-line; }
+
+  /* Drifting light behind everything */
+  .aurora { @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden; }
+  .aurora > span {
+    @apply absolute rounded-full;
+    filter: blur(60px);
+    opacity: var(--vd-blob-opacity);
+    animation: vd-drift 14s ease-in-out infinite alternate;
+  }
+  .aurora > span:nth-child(1) { width: 26rem; height: 26rem; left: -10rem; top: -8rem; background: var(--vd-blob-1); }
+  .aurora > span:nth-child(2) { width: 22rem; height: 22rem; right: -8rem; top: 35vh; background: var(--vd-blob-2); animation-delay: -5s; opacity: calc(var(--vd-blob-opacity) * 0.7); }
+  .aurora > span:nth-child(3) { width: 24rem; height: 24rem; left: -6rem; bottom: -10rem; background: var(--vd-blob-3); animation-delay: -9s; }
+
+  .float { animation: vd-float 5s ease-in-out infinite; }
+  .rise { animation: vd-rise 0.8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+
+  /* Theme toggle shows the mode you would switch to */
+
+  /* Event stories: one full-height card per event, swipe or tap through */
+  .stories { @apply relative; }
+  .stories-track { @apply relative flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth; scrollbar-width: none; }
+  .stories-track::-webkit-scrollbar { display: none; }
+  .story {
+    @apply relative flex min-h-[68vh] w-full shrink-0 snap-center flex-col justify-end overflow-hidden rounded-3xl border border-line p-5 pt-16;
+    background: var(--vd-surface);
+  }
+  .story::before, .story::after {
+    content: ""; @apply pointer-events-none absolute -z-10 rounded-full;
+    filter: blur(50px); opacity: var(--vd-blob-opacity);
+    animation: vd-drift 11s ease-in-out infinite alternate;
+  }
+  .story { isolation: isolate; }
+  .story::before { width: 18rem; height: 18rem; right: -7rem; top: 2rem; background: var(--story-a, #e8a33d); }
+  .story::after { width: 15rem; height: 15rem; left: -6rem; bottom: 5rem; background: var(--story-b, var(--vd-blob-1)); animation-delay: -4s; }
+  .story:nth-child(3n + 2) { --story-a: var(--vd-blob-3); --story-b: #c0283f; }
+  .story:nth-child(3n + 3) { --story-a: var(--vd-blob-1); --story-b: var(--vd-blob-2); }
+  .story-number { @apply pointer-events-none absolute top-14 right-5 font-display text-8xl leading-none text-accent opacity-20 select-none; }
+  .story-bars { @apply absolute inset-x-4 top-4 z-10 flex gap-1.5; }
+  .story-bars > button { @apply h-6 flex-1 cursor-pointer bg-transparent p-0; }
+  .story-bars > button > span { @apply block h-[3px] overflow-hidden rounded-full; background: var(--vd-line); }
+  .story-bars > button > span > i { @apply block h-full w-0; background: var(--vd-accent); }
+  .chip { @apply border border-line backdrop-blur-xl inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink; background: var(--vd-surface); }
+
+  /* Gold confetti after a guest saves their reply */
+  .confetti { @apply pointer-events-none fixed inset-0 z-50 overflow-hidden; }
+  .confetti > i {
+    @apply absolute block size-2 rounded-[2px];
+    left: 50%; top: 40%;
+    background: var(--c, #d6ae60);
+    animation: vd-confetti 1.3s cubic-bezier(.2, .7, .3, 1) forwards;
+  }
 }
+
+@keyframes vd-sweep { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@keyframes vd-shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes vd-spin { to { transform: rotate(360deg); } }
+@keyframes vd-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3rem, 2.5rem) scale(1.15); }
+  100% { transform: translate(-2rem, 4rem) scale(0.92); }
+}
+@keyframes vd-float { 50% { transform: translateY(-8px); } }
+@keyframes vd-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes vd-grow { from { width: 0; } }
+@keyframes vd-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(420deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .shine { background-position: 40% 0; }
+}
+
+/* Outside the layers so it beats utilities like inline-flex. */
+.theme-night .when-day, .theme-day .when-night { display: none; }

@@ -15,7 +15,7 @@ RSpec.describe "Organizer language switch", type: :request do
   it "uses the saved language on later requests" do
     patch locale_path, params: { locale: "hi" }
     get weddings_path
-    expect(response.body).to include('<html lang="hi">')
+    expect(response.body).to include('<html lang="hi"')
   end
 
   it "rejects a language that is not offered" do

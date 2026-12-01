@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" class="text-[18px]">
+<html lang="<%= I18n.locale %>" class="<%= theme_class %> text-[18px]">
   <head>
     <title><%= content_for(:title) || t("app.name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="<%= theme_class == "theme-day" ? "#fbf6ee" : "#0d0b0a" %>">
     <% if @wedding %>
       <meta property="og:type" content="website">
       <meta property="og:title" content="<%= @wedding.title %>">
@@ -21,16 +22,18 @@
     <link rel="apple-touch-icon" href="/icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Playfair+Display:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600&display=swap">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="rajwada-strip min-h-screen font-sans antialiased">
+  <body class="min-h-screen font-sans antialiased">
+    <%= render "shared/aurora" %>
     <main class="mx-auto w-full max-w-xl px-4 py-6">
-      <% unless content_for?(:hide_locale_switch) %>
-        <div class="flex justify-end"><%= render "shared/locale_switch", persist: false %></div>
-      <% end %>
+      <div class="flex items-center justify-end gap-3">
+        <%= render "shared/locale_switch", persist: false unless content_for?(:hide_locale_switch) %>
+        <%= render "shared/theme_toggle" %>
+      </div>
       <%= render "shared/flash" %>
       <%= yield %>
       <% if Ask.enabled? && @household %>
