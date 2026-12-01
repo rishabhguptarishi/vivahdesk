@@ -30,12 +30,13 @@ class Guest < ApplicationRecord
     errors.add(:main_contact, :taken) if others.exists?
   end
 
-  # A login number belongs to one family per wedding. Checked only when the
-  # number is added or changed, so old duplicates stay editable.
+  # A login number belongs to one family per wedding (members of the same
+  # family may share it). Checked only when the number is added or changed,
+  # so old duplicates stay editable.
   def phone_unique_in_wedding
     other = Guest.joins(:household).merge(Household.kept)
                  .where(households: { wedding_id: household.wedding_id }, phone:)
-                 .where.not(id:).includes(:household).first
+                 .where.not(household_id:).includes(:household).first
     errors.add(:phone, :taken_in_wedding, name: other.name, family: other.household.name) if other
   end
 end

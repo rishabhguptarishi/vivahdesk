@@ -42,6 +42,11 @@ RSpec.describe Guest do
       expect(guest.errors.details[:phone]).to include(a_hash_including(error: :taken_in_wedding, name: "Raj", family: "Sharma"))
     end
 
+    it "lets members of the same family share a number while another family still can't" do
+      expect(build(:guest, household: raj.household, phone: "+919876543210")).to be_valid
+      expect(build(:guest, household: create(:household, wedding:), phone: "+919876543210")).not_to be_valid
+    end
+
     it "allows it in another wedding and ignores unchanged old duplicates" do
       expect(build(:guest, phone: "+919876543210")).to be_valid
       dup = build(:guest, household: create(:household, wedding:), phone: "+919876543210")
