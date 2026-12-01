@@ -2,7 +2,7 @@ require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Host and protocol used to build the guest invite link (Wedding#invite_url). APP_HOST
-  # is required here; guest links raise a clear error until it is set.
+  # is required here; Wedding#invite_url raises a clear error while it is blank, so the invite link cannot be built (or shared) until it is set.
   config.x.app_host = ENV["APP_HOST"].presence
   config.x.app_protocol = ENV.fetch("APP_PROTOCOL", "https")
   config.x.otp_sender = ENV["OTP_SENDER"].presence || "Otp::Msg91Sender"
