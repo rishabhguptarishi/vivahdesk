@@ -1,0 +1,13 @@
+<%# locals: (wedding:, household: nil) %>
+<section class="card-ornate mt-4 text-center">
+  <% if wedding.cover_image.attached? %>
+    <%= image_tag wedding.cover_image, class: "mb-5 w-full rounded-2xl object-cover", alt: "", loading: "lazy" %>
+  <% end %>
+  <div class="monogram rise" aria-hidden="true"><%= monogram(wedding.title) %></div>
+  <h1 class="page-title rise mt-5 text-5xl" style="--d:.1s"><span class="shine"><%= wedding.title %></span></h1>
+  <p class="eyebrow rise mt-3" style="--d:.2s"><%= wedding_date_range(wedding) %></p>
+  <div class="ornament mx-auto max-w-48" aria-hidden="true"><span></span></div>
+  <% if household %>
+    <p class="rise text-lg text-ink" style="--d:.3s"><%= t(".for_household", name: household.name) %></p>
+  <% end %>
+</section>

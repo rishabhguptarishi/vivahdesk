@@ -184,6 +184,36 @@ RSpec.describe "Guest page protection", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "throttles one invite link after 300 requests a minute" do
+      invite = wedding.invite_token
+      300.times { |i| get guest_invite_path(invite_token: invite), env: { "REMOTE_ADDR" => "10.3.#{i / 50}.#{i % 50 + 1}" } }
+      expect(response).to have_http_status(:ok)
+
+      get guest_invite_path(invite_token: invite), env: { "REMOTE_ADDR" => "10.4.0.1" }
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it "limits code sends to 10 an hour per IP and invite link" do
+      path = "/w/#{wedding.invite_token}/login"
+      10.times { post path, env: { "REMOTE_ADDR" => "7.7.7.7" } }
+      expect(response).not_to have_http_status(:too_many_requests)
+
+      post path, env: { "REMOTE_ADDR" => "7.7.7.7" }
+      expect(response).to have_http_status(:too_many_requests)
+
+      post path, env: { "REMOTE_ADDR" => "7.7.7.8" }
+      expect(response).not_to have_http_status(:too_many_requests)
+    end
+
+    it "limits code checks to 30 per 10 minutes per IP" do
+      path = "/w/#{wedding.invite_token}/login/verify"
+      30.times { post path, env: { "REMOTE_ADDR" => "6.6.6.6" } }
+      expect(response).not_to have_http_status(:too_many_requests)
+
+      post path, env: { "REMOTE_ADDR" => "6.6.6.6" }
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
     it "counts format and trailing-slash variants against the same token" do
       30.times { |i| get "/i/#{household.token}", env: { "REMOTE_ADDR" => "10.1.0.#{i + 1}" } }
       expect(response).to have_http_status(:ok)

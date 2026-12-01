@@ -402,11 +402,18 @@ en:
   whatsapp:
     default_template: "Hi {household}! You are invited to {wedding}. Please let us know if you can come: {link}"
   guest:
+    invites:
+      show:
+        reply: "Reply / update my family"
+        add_all: "Add all events (.ics)"
+        nothing_yet: "The events will appear here once the hosts add them. Please check back soon."
+      invalid:
+        title: "Link not found"
+        body: "This link is not valid. Please check it, or contact the hosts."
+    logins:
+      new:
+        title: "Log in"
     rsvps:
-      time_format: "%a %-d %b %Y, %-I:%M %p"
-      map: "Open map"
-      dress_code: "Dress code: %{value}"
-      add_google: "Add to Google Calendar"
       reminders:
         turn_on: "Remind me when events start"
         enabled: "Reminders on"
@@ -414,8 +421,6 @@ en:
         blocked: "Not allowed"
         error: "Could not turn on reminders. Please try again."
         iphone_hint: "On iPhone, reminders only work after you add this page to your Home Screen (Share, then Add to Home Screen)."
-      menu:
-        title: "Menu"
       invalid:
         title: "Link not found"
         body: "This link is not valid. Please check it, or contact the hosts."
@@ -479,18 +484,27 @@ en:
         travel: "Travel"
         dietary_note: "Dietary needs"
       show:
-        for_household: "For %{name}"
-        events: "The events"
         add_all: "Add all events (.ics)"
         nothing_yet: "There is nothing to answer yet. The hosts will update this page when events are ready, so please check back soon."
         save: "Save my answers"
         closed: "RSVPs closed on %{date}. To make a change, please contact the hosts."
-        stories:
-          go_to: "Show event %{number} of %{total}"
-          hint: "Swipe or tap for the next event"
     rate_limited:
       title: "Too many requests"
       body: "Please wait a minute and try again."
+    shared:
+      event:
+        time_format: "%a %-d %b %Y, %-I:%M %p"
+        map: "Open map"
+        dress_code: "Dress code: %{value}"
+        add_google: "Add to Google Calendar"
+      hero:
+        for_household: "For %{name}"
+      menu:
+        title: "Menu"
+      stories:
+        events: "The events"
+        go_to: "Show event %{number} of %{total}"
+        hint: "Swipe or tap for the next event"
   guests:
     age_groups:
       adult: "Adult"

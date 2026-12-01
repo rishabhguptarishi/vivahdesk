@@ -36,7 +36,7 @@
       </div>
       <%= render "shared/flash" %>
       <%= yield %>
-      <% if Ask.enabled? && @household %>
+      <% if Ask.enabled? && @household.present? %>
         <%= render "asks/box", url: guest_asks_path(token: @household.token, locale: chosen_locale), questions: recent_ask_questions(household: @household) %>
       <% end %>
     </main>

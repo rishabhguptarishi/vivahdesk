@@ -1,0 +1,13 @@
+<% content_for :title, @wedding.title %>
+
+<%= render "guest/shared/hero", wedding: @wedding %>
+
+<% if @events.empty? %>
+  <p class="panel mt-6"><%= t(".nothing_yet") %></p>
+<% else %>
+  <%= render "guest/shared/stories", events: @events, wedding: @wedding %>
+  <p class="mt-4"><%= link_to t(".add_all"), guest_invite_calendar_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "btn btn-secondary btn-block" %></p>
+<% end %>
+
+<div class="ornament mt-8" aria-hidden="true"><span></span></div>
+<p class="mt-4"><%= link_to t(".reply"), new_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "btn btn-primary btn-block" %></p>

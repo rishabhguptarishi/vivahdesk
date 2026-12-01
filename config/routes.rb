@@ -41,6 +41,10 @@ Rails.application.routes.draw do
       end
     end
   end
+  # The public invite link: one per wedding, public details and the phone login.
+  get "w/:invite_token", to: "guest/invites#show", as: :guest_invite, format: false
+  get "w/:invite_token/calendar.ics", to: "guest/invites#calendar", as: :guest_invite_calendar, format: false
+  get "w/:invite_token/login", to: "guest/logins#new", as: :new_guest_login, format: false
   # The personal household link; Household#guest_url builds the same path.
   get "i/:token", to: "guest/rsvps#show", as: :guest_rsvp, format: false
   patch "i/:token", to: "guest/rsvps#update", format: false

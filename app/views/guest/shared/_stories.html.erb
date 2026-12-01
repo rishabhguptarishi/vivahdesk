@@ -1,0 +1,18 @@
+<%# locals: (events:, wedding:) %>
+<h2 class="section-title mt-8 text-3xl"><%= t(".events") %></h2>
+<section class="stories mt-3" data-controller="stories" aria-roledescription="carousel">
+  <% if events.size > 1 %>
+    <div class="story-bars">
+      <% events.each_with_index do |_event, index| %>
+        <button type="button" data-action="stories#goTo" data-index="<%= index %>"
+                aria-label="<%= t(".go_to", number: index + 1, total: events.size) %>"><span><i data-stories-target="bar"></i></span></button>
+      <% end %>
+    </div>
+  <% end %>
+  <ul class="stories-track" data-stories-target="track" data-action="click->stories#tap scroll->stories#scrolled">
+    <%= render partial: "guest/shared/event", collection: events, locals: { wedding: } %>
+  </ul>
+  <% if events.size > 1 %>
+    <p class="hint mt-2 text-center"><%= t(".hint") %></p>
+  <% end %>
+</section>
