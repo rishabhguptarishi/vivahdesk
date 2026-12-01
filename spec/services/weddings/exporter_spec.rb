@@ -24,7 +24,7 @@ RSpec.describe Weddings::Exporter do
 
   it "returns a zip with every data file and the cover image" do
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "wedding.json", "cover.png")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "guest_requests.csv", "wedding.json", "cover.png")
   end
 
   it "exports push subscriptions with the endpoint host only, never keys or the full endpoint" do
@@ -42,6 +42,15 @@ RSpec.describe Weddings::Exporter do
     expect(rows.headers).to eq(%w[event_name household_name channel sent_at])
     expect(rows.first.to_h).to include("event_name" => "'=cmd|calc", "household_name" => "शर्मा परिवार", "channel" => "whatsapp")
     expect(rows.first["sent_at"]).to be_present
+  end
+
+  it "exports this wedding's guest requests, guarding formulas" do
+    create(:guest_request, wedding:, kind: "join", name: "=evil", phone: "+919811100001", note: "hi")
+    create(:guest_request)
+    rows = CSV.parse(entries["guest_requests.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(rows.headers).to eq(%w[kind name phone note status created_at decided_at])
+    expect(rows.size).to eq(1)
+    expect(rows.first.to_h).to include("kind" => "join", "name" => "'=evil", "phone" => "'+919811100001", "note" => "hi", "status" => "pending")
   end
 
   it "has no per-event rsvps file" do
@@ -103,7 +112,7 @@ RSpec.describe Weddings::Exporter do
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "wedding.json", "cover.csv")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "guest_requests.csv", "wedding.json", "cover.csv")
     expect(entries["guests.csv"]).to include("राज शर्मा")
   end
 

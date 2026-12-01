@@ -17,6 +17,10 @@ production:
     class: PurgeWeddingJob
     queue: default
     schedule: every day at 3am
+  guest_cleanup:
+    class: GuestCleanupJob
+    queue: default
+    schedule: every day at 4am
   event_reminders:
     class: EventRemindersJob
     queue: default

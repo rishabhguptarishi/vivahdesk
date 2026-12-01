@@ -28,6 +28,7 @@ module Weddings
         add(zip, "push_subscriptions.csv", csv(*push_subscriptions))
         add(zip, "event_reminders.csv", csv(*event_reminders))
         add(zip, "ask_questions.csv", csv(*ask_questions))
+        add(zip, "guest_requests.csv", csv(*guest_requests))
         add(zip, "wedding.json", JSON.pretty_generate(wedding_json))
         add(zip, "cover#{File.extname(@wedding.cover_image.filename.to_s)}", @wedding.cover_image.download) if @wedding.cover_image.attached?
       end
@@ -104,6 +105,12 @@ module Weddings
     def ask_questions
       cols = %w[created_at asker_type question answer status]
       rows = AskQuestion.where(wedding_id: @wedding.id).order(:id).map { |q| [ q.created_at, q.asker_type, q.question, q.answer, q.status ] }
+      [ cols, rows ]
+    end
+
+    def guest_requests
+      cols = %w[kind name phone note status created_at decided_at]
+      rows = GuestRequest.where(wedding_id: @wedding.id).order(:id).map { |r| cols.map { |c| r[c] } }
       [ cols, rows ]
     end
 

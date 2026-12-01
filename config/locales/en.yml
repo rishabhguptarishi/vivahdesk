@@ -533,7 +533,7 @@ en:
         iphone_hint: "On iPhone, reminders only work after you add this page to your Home Screen (Share, then Add to Home Screen)."
       privacy:
         title: "What we keep"
-        body: "This page stores the names and phone numbers of your family, your answers, your travel plans and your dietary note. Only the wedding's organizers can see them, and they can delete them at any time."
+        body: "This page stores the names and phone numbers of your family, your answers, your travel plans and your dietary note. Only the wedding's organizers can see them, and they can delete them at any time. Your family's login numbers are seen only by your family and the hosts. If you ask the hosts to add your number, they see your name, number and note."
       response_form:
         attend: "Will you attend?"
         coming: "Yes, we are coming"
