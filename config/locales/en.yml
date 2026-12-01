@@ -435,6 +435,7 @@ en:
         response_required: "Please choose whether your family is coming."
         arrival_required: "Please enter your family's arrival date."
         duplicate_name: "Another person in the family is already called %{name}."
+        remove_number_first: "%{name} has a login number. Remove the number under Login numbers first, then remove the person."
   whatsapp:
     default_template: "You are invited to {wedding}. Please let us know if you can come: {link}"
   guest:

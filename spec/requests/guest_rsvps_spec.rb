@@ -255,4 +255,26 @@ RSpec.describe "Guest RSVP page", type: :request do
     expect(response.body).to include("nothing to answer yet")
     expect(response.body).not_to include("Save my answers")
   end
+
+  context "with a member who holds a login number" do
+    let!(:meera) { create(:guest, household:, name: "Meera", phone: "+919811111222", added_by_guest: true) }
+
+    it "refuses removing them through the reply form and keeps the number" do
+      patch guest_rsvp_path(invite_token: wedding.invite_token),
+            params: { response: "attending", travel:, members: { "0" => { id: meera.id, name: "Meera", _destroy: "1" } } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Remove the number under Login numbers first")
+      expect(meera.reload.phone).to eq("+919811111222")
+      expect(RsvpChange.where(kind: "member_removed")).to be_empty
+    end
+
+    it "shows no Remove control for them, but does for an added member without a number" do
+      create(:guest, household:, name: "Kabir", added_by_guest: true)
+      get guest_rsvp_path(invite_token: wedding.invite_token)
+      doc = Nokogiri::HTML(response.body)
+
+      expect(doc.css("input[type=checkbox][name$='[_destroy]']").size).to eq(1)
+    end
+  end
 end

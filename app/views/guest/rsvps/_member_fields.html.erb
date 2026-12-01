@@ -4,7 +4,7 @@
 <% prefix = "members[#{index}]" %>
 <% dom = "members_#{index}" %>
 <% saved = member&.persisted? %>
-<% removable = saved && !member.main_contact? && (organizer || member.added_by_guest?) %>
+<% removable = saved && !member.main_contact? && (organizer || (member.added_by_guest? && member.phone.blank?)) %>
 <div data-member-row class="<%= saved ? "card" : "card-dashed" %>">
   <%= hidden_field_tag "#{prefix}[id]", member.id, id: nil if saved %>
   <% if saved && member.main_contact? %>

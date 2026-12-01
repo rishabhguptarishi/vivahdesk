@@ -179,12 +179,19 @@ module Households
       @members_by_name[name_key(guest.name)] = guest
     end
 
-    # Guests may only remove people they added, never the main contact;
-    # organizers may remove anyone but the main contact. Anything else a
+    # Guests may only remove people they added, never the main contact, and
+    # never a member who holds a login number (that goes through Login numbers,
+    # which keeps its rules and history); organizers may remove anyone but the
+    # main contact. Anything else a
     # crafted request asks for is ignored.
     def remove_member(guest)
       return if guest.main_contact?
       return unless organizer? || guest.added_by_guest?
+
+      if !organizer? && guest.phone.present?
+        @errors << I18n.t("households.submit_response.errors.remove_number_first", name: guest.name)
+        return
+      end
 
       guest.destroy!
       @members_by_id.delete(guest.id.to_s)

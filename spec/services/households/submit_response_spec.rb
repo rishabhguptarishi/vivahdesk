@@ -177,6 +177,31 @@ RSpec.describe Households::SubmitResponse do
         expect(household.rsvp_changes.find_by!(kind: "member_removed").old_value).to eq("Meera")
       end
 
+      it "refuses a guest removing a member who holds a login number" do
+        added.update!(phone: "+919811111222")
+        result = submit(response: "attending", travel:, members: [ { id: added.id, name: "Meera", _destroy: "1" } ])
+
+        expect(result.ok).to be(false)
+        expect(result.errors).to include(I18n.t("households.submit_response.errors.remove_number_first", name: "Meera"))
+        expect(Guest.find(added.id).phone).to eq("+919811111222")
+        expect(change_kinds).not_to include("member_removed")
+      end
+
+      it "refuses it on a declined submit too" do
+        added.update!(phone: "+919811111222")
+        submit(response: "declined", members: [ { id: added.id, name: "Meera", _destroy: "1" } ])
+
+        expect(Guest.exists?(added.id)).to be(true)
+      end
+
+      it "lets an organizer remove a member who holds a number" do
+        added.update!(phone: "+919811111222")
+        submit({ response: "attending", travel:, members: [ { id: added.id, _destroy: "1" } ] },
+               source: :organizer, actor: user, enforce_deadline: false)
+
+        expect(Guest.exists?(added.id)).to be(false)
+      end
+
       it "keeps organizer-added members and the main contact despite a crafted _destroy" do
         submit(response: "attending", travel:,
                members: [ { id: by_organizer.id, name: "Ravi", _destroy: "1" }, { id: asha.id, name: "Asha", _destroy: "1" } ])
