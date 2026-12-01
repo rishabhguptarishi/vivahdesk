@@ -1,0 +1,11 @@
+<% content_for :title, t(".title") %>
+<div class="card-ornate mt-6">
+  <h1 class="page-title"><%= t(".title") %></h1>
+  <p class="mt-2 text-muted"><%= t(".hint") %></p>
+  <div class="mt-5 space-y-3">
+    <% @households.each do |household| %>
+      <%= button_to household.name, choose_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale),
+            params: { household_id: household.id }, class: "btn btn-secondary btn-block min-h-14 text-lg" %>
+    <% end %>
+  </div>
+</div>

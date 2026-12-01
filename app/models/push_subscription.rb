@@ -8,6 +8,7 @@ class PushSubscription < ApplicationRecord
   MAX_PER_HOUSEHOLD = 10
 
   belongs_to :household
+  belongs_to :guest_session, optional: true
 
   validates :endpoint, presence: true, length: { maximum: 2000 }, uniqueness: true
   validates :p256dh, presence: true, length: { maximum: 200 }

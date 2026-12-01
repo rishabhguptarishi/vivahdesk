@@ -68,11 +68,10 @@ class Wedding < ApplicationRecord
       households = Household.where(wedding_id: id).select(:id)
       AskQuestion.where(wedding_id: id).delete_all
       PhoneLoginCode.where(wedding_id: id).delete_all
-      # Plain SQL until the guest session and request models exist; push
-      # subscriptions of these sessions go with them (on_delete: :cascade).
-      %w[guest_requests guest_sessions].each do |table|
-        self.class.connection.delete("DELETE FROM #{table} WHERE wedding_id = #{id.to_i}")
-      end
+      # Push subscriptions of these sessions go with them (on_delete: :cascade).
+      GuestSession.where(wedding_id: id).delete_all
+      # Plain SQL until the request model exists.
+      self.class.connection.delete("DELETE FROM guest_requests WHERE wedding_id = #{id.to_i}")
       RsvpChange.where(wedding_id: id).delete_all
       EventReminder.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
       PushSubscription.where(household_id: households).delete_all

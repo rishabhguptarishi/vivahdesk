@@ -1,2 +1,35 @@
 <% content_for :title, t(".title") %>
-<h1 class="section-title mt-4"><%= t(".title") %></h1>
+<div class="card-ornate mt-6">
+  <h1 class="page-title"><%= t(".title") %></h1>
+  <% if @pending_phone %>
+    <p class="mt-2 text-muted"><%= t(".code_hint", phone: PhoneNumber.mask(@pending_phone)) %></p>
+    <%= form_with url: verify_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents" do |form| %>
+      <div class="my-5">
+        <%= form.label :code, t(".code_label"), class: "field-label" %>
+        <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code",
+              maxlength: 6, pattern: "[0-9]{6}", placeholder: t(".code_placeholder"),
+              class: "mt-2 min-h-14 text-2xl tracking-widest" %>
+      </div>
+      <%= form.submit t(".verify"), class: "btn btn-primary btn-block min-h-14 text-lg" %>
+    <% end %>
+    <div class="mt-6 flex flex-wrap gap-4 text-sm">
+      <% if @offer_sms %>
+        <%= button_to t(".send_sms"), guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale),
+              params: { phone: @pending_phone, channel: "sms" }, class: "btn btn-secondary" %>
+      <% end %>
+      <%= button_to t(".change_number"), pending_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale),
+            method: :delete, class: "btn btn-secondary" %>
+    </div>
+  <% else %>
+    <p class="mt-2 text-muted"><%= t(".hint") %></p>
+    <%= form_with url: guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents" do |form| %>
+      <div class="my-5">
+        <%= form.label :phone, t(".phone_label"), class: "field-label" %>
+        <%= form.telephone_field :phone, required: true, autofocus: true, autocomplete: "tel",
+              placeholder: t(".phone_placeholder"), class: "mt-2 min-h-14 text-xl" %>
+        <p class="hint mt-1"><%= t(".phone_hint") %></p>
+      </div>
+      <%= form.submit t(".send_code"), class: "btn btn-primary btn-block min-h-14 text-lg" %>
+    <% end %>
+  <% end %>
+</div>

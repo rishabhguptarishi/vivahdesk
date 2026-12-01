@@ -194,23 +194,24 @@ RSpec.describe "Guest page protection", type: :request do
     end
 
     it "limits code sends to 10 an hour per IP and invite link" do
-      path = "/w/#{wedding.invite_token}/login"
-      10.times { post path, env: { "REMOTE_ADDR" => "7.7.7.7" } }
-      expect(response).not_to have_http_status(:too_many_requests)
+      path = guest_login_path(invite_token: wedding.invite_token)
+      send_code = ->(ip) { post path, params: { phone: "9876543210" }, env: { "REMOTE_ADDR" => ip } }
+      10.times { send_code.call("7.7.7.7") }
+      expect(response).to have_http_status(:found)
 
-      post path, env: { "REMOTE_ADDR" => "7.7.7.7" }
+      send_code.call("7.7.7.7")
       expect(response).to have_http_status(:too_many_requests)
 
-      post path, env: { "REMOTE_ADDR" => "7.7.7.8" }
-      expect(response).not_to have_http_status(:too_many_requests)
+      send_code.call("7.7.7.8")
+      expect(response).to have_http_status(:found)
     end
 
     it "limits code checks to 30 per 10 minutes per IP" do
-      path = "/w/#{wedding.invite_token}/login/verify"
-      30.times { post path, env: { "REMOTE_ADDR" => "6.6.6.6" } }
-      expect(response).not_to have_http_status(:too_many_requests)
+      path = verify_guest_login_path(invite_token: wedding.invite_token)
+      30.times { post path, params: { code: "123456" }, env: { "REMOTE_ADDR" => "6.6.6.6" } }
+      expect(response).to have_http_status(:found)
 
-      post path, env: { "REMOTE_ADDR" => "6.6.6.6" }
+      post path, params: { code: "123456" }, env: { "REMOTE_ADDR" => "6.6.6.6" }
       expect(response).to have_http_status(:too_many_requests)
     end
 

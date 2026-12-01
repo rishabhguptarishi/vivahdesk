@@ -45,6 +45,12 @@ Rails.application.routes.draw do
   get "w/:invite_token", to: "guest/invites#show", as: :guest_invite, format: false
   get "w/:invite_token/calendar.ics", to: "guest/invites#calendar", as: :guest_invite_calendar, format: false
   get "w/:invite_token/login", to: "guest/logins#new", as: :new_guest_login, format: false
+  post "w/:invite_token/login", to: "guest/logins#create", as: :guest_login, format: false
+  delete "w/:invite_token/login", to: "guest/logins#destroy", format: false
+  post "w/:invite_token/login/verify", to: "guest/logins#verify", as: :verify_guest_login, format: false
+  delete "w/:invite_token/login/pending", to: "guest/logins#change_number", as: :pending_guest_login, format: false
+  get "w/:invite_token/login/choose", to: "guest/logins#choose", as: :choose_guest_login, format: false
+  post "w/:invite_token/login/choose", to: "guest/logins#pick", format: false
   # The personal household link; Household#guest_url builds the same path.
   get "i/:token", to: "guest/rsvps#show", as: :guest_rsvp, format: false
   patch "i/:token", to: "guest/rsvps#update", format: false

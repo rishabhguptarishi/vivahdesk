@@ -9,6 +9,7 @@ class Household < ApplicationRecord
   has_many :rsvp_changes, dependent: :delete_all
   has_many :ask_questions, dependent: :delete_all
   has_many :travel_plans, dependent: :destroy
+  has_many :guest_sessions, dependent: :delete_all
   has_many :push_subscriptions, dependent: :delete_all
   has_many :event_reminders, dependent: :delete_all
   has_one :family_travel_plan, -> { where(guest_id: nil) }, class_name: "TravelPlan", inverse_of: :household
@@ -42,6 +43,7 @@ class Household < ApplicationRecord
     transaction do
       update!(discarded_at: Time.current)
       push_subscriptions.delete_all
+      guest_sessions.delete_all
     end
   end
 

@@ -14,12 +14,23 @@ class Guest < ApplicationRecord
   validate :phone_unique_in_wedding, if: -> { phone.present? && will_save_change_to_phone? }
 
   before_create :claim_main_contact
+  after_commit :end_sessions_for_dropped_phone, on: %i[update destroy]
 
   # Organizer-added members are always reviewed; a member the family added
   # themselves waits until an organizer has looked at them.
   def reviewed? = !added_by_guest || reviewed_at.present?
 
   private
+
+  # Logging in is by phone, so a number nobody in the family holds any more
+  # can no longer keep a session (or its devices) alive.
+  def end_sessions_for_dropped_phone
+    previous = destroyed? ? phone : saved_change_to_phone&.first
+    return if previous.blank?
+    return if Guest.where(household_id:, phone: previous).exists?
+
+    GuestSession.where(household_id:, phone: previous).destroy_all
+  end
 
   def claim_main_contact
     self.main_contact = true unless household.guests.exists?

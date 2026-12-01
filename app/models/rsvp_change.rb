@@ -18,6 +18,7 @@ class RsvpChange < ApplicationRecord
     case actor
     when User then actor.name.presence || actor.email
     when :guest_link then GUEST_LINK_LABEL
+    when GuestSession then "family (#{PhoneNumber.mask(actor.phone)})"
     else raise ArgumentError, "unknown actor: #{actor.inspect}"
     end
   end

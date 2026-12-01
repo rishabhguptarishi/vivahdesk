@@ -32,6 +32,51 @@ module GuestAuthentication
     end
   end
 
+  def guest_cookie_name = "vd_guest_#{@wedding.id}"
+  def verified_cookie_name = "vd_verified_#{@wedding.id}"
+
+  # The family session of this wedding, or nil. One that is no longer usable
+  # (number removed, family discarded, expired) is deleted on the spot.
+  def current_guest_session
+    return @current_guest_session if defined?(@current_guest_session)
+
+    @current_guest_session = begin
+      record = GuestSession.find_by(id: cookies.signed[guest_cookie_name], wedding_id: @wedding.id) if cookies.signed[guest_cookie_name]
+      if record&.usable?
+        record.seen!
+        record
+      else
+        record&.destroy
+        cookies.delete(guest_cookie_name)
+        nil
+      end
+    end
+  end
+
+  def start_guest_session(household, phone)
+    current_guest_session&.destroy
+    session = GuestSession.create!(wedding: @wedding, household:, phone:, user_agent: request.user_agent.to_s.first(255),
+                                   ip_address: request.remote_ip, last_seen_at: Time.current)
+    cookies.signed[guest_cookie_name] = { value: session.id, httponly: true, same_site: :lax, expires: GuestSession::LIFETIME.from_now }
+    @current_guest_session = session
+  end
+
+  def require_guest_session
+    return if current_guest_session
+
+    redirect_to new_guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale), notice: t("guest.logins.please_log_in")
+  end
+
+  # A number that proved itself by code but is on no family (or on several):
+  # remembered for a short while, only in an encrypted cookie.
+  def verified_phone = cookies.encrypted[verified_cookie_name]
+
+  def remember_verified_phone(phone)
+    cookies.encrypted[verified_cookie_name] = { value: phone, httponly: true, same_site: :lax, expires: 30.minutes.from_now }
+  end
+
+  def forget_verified_phone = cookies.delete(verified_cookie_name)
+
   # ?locale=, then the household's language once one is resolved, then the
   # wedding's default.
   def set_locale(&action)
