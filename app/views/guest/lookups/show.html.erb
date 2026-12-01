@@ -5,7 +5,7 @@
   <% if @declined %>
     <p class="alert-warning mt-4"><%= t("guest.lookups.declined") %></p>
   <% end %>
-  <%= form_with url: guest_lookup_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents" do |form| %>
+  <%= form_with url: guest_lookup_path(invite_token: @wedding.invite_token, locale: chosen_locale), class: "contents", data: { turbo: false } do |form| %>
     <div class="my-5">
       <%= form.label :name, t(".name_label"), class: "field-label" %>
       <%= form.text_field :name, required: true, autofocus: true, maxlength: 100, autocomplete: "name",
