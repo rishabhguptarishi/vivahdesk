@@ -26,4 +26,14 @@ RSpec.describe CopyHouseholdPhoneToMainContact do
     described_class.new.copy_phones
     expect(main.reload.phone).to eq("+919811111111")
   end
+
+  it "gives a phone shared by two families in one wedding only to the lower-id household" do
+    first = create(:household, phone: "+919876543210")
+    second = create(:household, wedding: first.wedding, phone: "+919876543210")
+    first_main = create(:guest, household: first)
+    second_main = create(:guest, household: second)
+    described_class.new.copy_phones
+    expect(first_main.reload.phone).to eq("+919876543210")
+    expect(second_main.reload.phone).to be_nil
+  end
 end

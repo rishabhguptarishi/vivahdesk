@@ -8,7 +8,7 @@ class CreateGuestRequests < ActiveRecord::Migration[8.1]
       t.text :note
       t.references :household, foreign_key: true
       t.string :status, null: false, default: "pending"
-      t.references :decided_by_user, foreign_key: { to_table: :users }
+      t.references :decided_by_user, foreign_key: { to_table: :users, on_delete: :nullify }
       t.datetime :decided_at
       t.timestamps
       t.index %i[wedding_id phone], unique: true, where: "status = 'pending'",

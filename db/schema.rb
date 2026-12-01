@@ -57,7 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100005) do
     t.index ["household_id"], name: "index_ask_questions_on_household_id"
     t.index ["user_id"], name: "index_ask_questions_on_user_id"
     t.index ["wedding_id"], name: "index_ask_questions_on_wedding_id"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'answered'::character varying::text, 'failed'::character varying::text, 'refused'::character varying::text])", name: "ask_questions_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'answered'::character varying, 'failed'::character varying, 'refused'::character varying]::text[])", name: "ask_questions_status_check"
   end
 
   create_table "event_reminders", force: :cascade do |t|
@@ -499,7 +499,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100005) do
   add_foreign_key "event_reminders", "households"
   add_foreign_key "events", "weddings"
   add_foreign_key "guest_requests", "households"
-  add_foreign_key "guest_requests", "users", column: "decided_by_user_id"
+  add_foreign_key "guest_requests", "users", column: "decided_by_user_id", on_delete: :nullify
   add_foreign_key "guest_requests", "weddings"
   add_foreign_key "guest_sessions", "households"
   add_foreign_key "guest_sessions", "weddings"
