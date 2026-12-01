@@ -164,4 +164,24 @@ RSpec.describe "Guest login", type: :request do
     get new_guest_login_path(invite_token: "nope")
     expect(response).to have_http_status(:not_found)
   end
+
+  describe "session lifetime" do
+    it "lasts 90 days from last use, not from login" do
+      guest_log_in(wedding, "9876543210")
+      id = GuestSession.last.id
+      travel(60.days) { get new_guest_login_path(invite_token: token) }
+      travel(120.days) do
+        get new_guest_login_path(invite_token: token)
+        expect(GuestSession.find(id).last_seen_at).to be_within(1.minute).of(Time.current)
+      end
+    end
+
+    it "ends after 91 days without a request" do
+      guest_log_in(wedding, "9876543210")
+      id = GuestSession.last.id
+      seen = GuestSession.find(id).last_seen_at
+      travel(91.days) { get new_guest_login_path(invite_token: token) }
+      expect(GuestSession.find_by(id:)&.last_seen_at).to eq(seen)
+    end
+  end
 end

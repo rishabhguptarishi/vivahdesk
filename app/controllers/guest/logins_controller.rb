@@ -2,6 +2,7 @@ class Guest::LoginsController < ApplicationController
   include GuestAuthentication
 
   def new
+    current_guest_session # renews a live session's last use
     load_pending
   end
 

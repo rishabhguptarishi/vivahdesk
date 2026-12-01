@@ -43,7 +43,7 @@ module GuestAuthentication
     @current_guest_session = begin
       record = GuestSession.find_by(id: cookies.signed[guest_cookie_name], wedding_id: @wedding.id) if cookies.signed[guest_cookie_name]
       if record&.usable?
-        record.seen!
+        set_guest_cookie(record) if record.seen!
         record
       else
         record&.destroy
@@ -57,8 +57,13 @@ module GuestAuthentication
     current_guest_session&.destroy
     session = GuestSession.create!(wedding: @wedding, household:, phone:, user_agent: request.user_agent.to_s.first(255),
                                    ip_address: request.remote_ip, last_seen_at: Time.current)
-    cookies.signed[guest_cookie_name] = { value: session.id, httponly: true, same_site: :lax, expires: GuestSession::LIFETIME.from_now }
+    set_guest_cookie(session)
     @current_guest_session = session
+  end
+
+  # Rewritten whenever last use is renewed, so the cookie lasts 90 days from last use.
+  def set_guest_cookie(session)
+    cookies.signed[guest_cookie_name] = { value: session.id, httponly: true, same_site: :lax, expires: GuestSession::LIFETIME.from_now }
   end
 
   def require_guest_session

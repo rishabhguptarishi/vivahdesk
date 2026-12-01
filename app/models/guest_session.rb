@@ -14,7 +14,11 @@ class GuestSession < ApplicationRecord
       household.login_numbers.include?(phone) && last_seen_at > LIFETIME.ago
   end
 
+  # True when it wrote, so the caller can renew the cookie to match.
   def seen!
-    update_column(:last_seen_at, Time.current) if last_seen_at < SEEN_INTERVAL.ago
+    return false unless last_seen_at < SEEN_INTERVAL.ago
+
+    update_column(:last_seen_at, Time.current)
+    true
   end
 end
