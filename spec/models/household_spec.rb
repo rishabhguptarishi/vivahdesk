@@ -164,4 +164,14 @@ RSpec.describe Household, "#regenerate_token!" do
     expect { household.regenerate_token!(actor: create(:user)) }.to raise_error(ActiveRecord::RecordInvalid)
     expect(household.reload.push_subscriptions.count).to eq(1)
   end
+
+  it "lists member phones as login numbers and finds households by phone" do
+    household = create(:household)
+    create(:guest, household:, phone: "+919876543210")
+    create(:guest, household:, phone: nil)
+    expect(household.login_numbers).to eq([ "+919876543210" ])
+    expect(household.wedding.households_for_phone("+919876543210")).to eq([ household ])
+    household.discard!
+    expect(household.wedding.households_for_phone("+919876543210")).to be_empty
+  end
 end

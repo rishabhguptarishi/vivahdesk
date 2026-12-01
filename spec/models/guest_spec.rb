@@ -31,4 +31,22 @@ RSpec.describe Guest do
     expect(build(:guest, relation: "a" * 51)).not_to be_valid
     expect(build(:guest, relation: "a" * 50)).to be_valid
   end
+
+  describe "login number uniqueness" do
+    let(:wedding) { create(:wedding) }
+    let!(:raj) { create(:guest, household: create(:household, wedding:, name: "Sharma"), name: "Raj", phone: "+919876543210") }
+
+    it "rejects the same number on another family in the wedding" do
+      guest = build(:guest, household: create(:household, wedding:), phone: "98765 43210")
+      expect(guest).not_to be_valid
+      expect(guest.errors.details[:phone]).to include(a_hash_including(error: :taken_in_wedding, name: "Raj", family: "Sharma"))
+    end
+
+    it "allows it in another wedding and ignores unchanged old duplicates" do
+      expect(build(:guest, phone: "+919876543210")).to be_valid
+      dup = build(:guest, household: create(:household, wedding:), phone: "+919876543210")
+      dup.save!(validate: false)
+      expect(dup.reload.update(name: "Renamed")).to be(true)
+    end
+  end
 end

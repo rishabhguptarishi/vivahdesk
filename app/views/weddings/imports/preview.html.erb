@@ -11,6 +11,13 @@
   <p class="mt-3 text-sm text-muted"><%= t(".fix_and_retry") %></p>
 <% else %>
   <p class="mt-3 text-muted"><%= t(".summary", count: @result.rows.size) %></p>
+  <% if @result.warnings.any? %>
+    <ul class="mt-3 space-y-1 text-sm text-muted">
+      <% @result.warnings.each do |warning| %>
+        <li><%= warning.message %></li>
+      <% end %>
+    </ul>
+  <% end %>
   <ul class="mt-3 space-y-2">
     <% @result.rows.each do |row| %>
       <li class="card">

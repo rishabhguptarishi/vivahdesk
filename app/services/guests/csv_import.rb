@@ -14,8 +14,8 @@ module Guests
 
     Error = Data.define(:line, :message)
     GuestRow = Data.define(:name, :age_group, :relation)
-    HouseholdRow = Data.define(:line, :name, :side, :phone, :guests)
-    Result = Data.define(:rows, :errors)
+    HouseholdRow = Data.define(:line, :name, :side, :phone, :login_phone, :guests)
+    Result = Data.define(:rows, :errors, :warnings)
 
     # Header row plus one example family. Columns it does not list (the old
     # events and meal ones, say) are ignored on import.
@@ -61,10 +61,12 @@ module Guests
       return failure(1, :too_large) if @raw.bytesize > MAX_BYTES
 
       @errors = []
+      @warnings = []
       @groups = {}
       @existing = @wedding.households.kept.pluck(:name).to_set { |name| name.strip.downcase }
       read_rows
-      Result.new(rows: @errors.empty? ? @groups.values.map { |row| row.with(side: row.side || "both") } : [], errors: @errors.sort_by(&:line))
+      rows = @errors.empty? ? finish_rows : []
+      Result.new(rows:, errors: @errors.sort_by(&:line), warnings: @errors.empty? ? @warnings.sort_by(&:line) : [])
     rescue CSV::MalformedCSVError => e
       failure(e.line_number || 1, :malformed, detail: e.message)
     end
@@ -82,6 +84,22 @@ module Guests
       end
       missing = REQUIRED - (csv.headers.is_a?(Array) ? csv.headers : [])
       @errors = [ error(1, :missing_columns, columns: missing.join(", ")) ] if missing.any?
+    end
+
+    # Defaults the side and decides whether the family phone can also be a
+    # login number: it can't if a kept member in this wedding or an earlier
+    # household in the file already has it.
+    def finish_rows
+      taken = Guest.joins(:household).merge(Household.kept).where(households: { wedding_id: @wedding.id })
+                   .where.not(phone: nil).pluck(:phone).to_set
+      @groups.values.map do |row|
+        login = row.phone
+        if login && !taken.add?(login)
+          @warnings << warning(row.line, :duplicate_phone, line: row.line, phone: login)
+          login = nil
+        end
+        row.with(side: row.side || "both", login_phone: login)
+      end
     end
 
     def absorb(row, line)
@@ -103,7 +121,7 @@ module Guests
         @groups[key] = merge(group, line, side:, phone:, guest_row:)
       else
         @errors << error(line, :household_exists, name: household) if @existing.include?(key)
-        @groups[key] = HouseholdRow.new(line, household, side, phone, [ guest_row ])
+        @groups[key] = HouseholdRow.new(line, household, side, phone, nil, [ guest_row ])
       end
     end
 
@@ -146,15 +164,21 @@ module Guests
 
     # Households start pending; the first row's member becomes the main contact
     # (the first member created claims it) and every member is organizer-added.
+    # The family phone goes on the household and on that main contact.
     def create_household(row)
       household = @wedding.households.create!(name: row.name, side: row.side, phone: row.phone)
-      row.guests.each do |guest|
-        household.guests.create!(name: guest.name, age_group: guest.age_group, relation: guest.relation)
+      row.guests.each_with_index do |guest, index|
+        household.guests.create!(name: guest.name, age_group: guest.age_group, relation: guest.relation,
+                                 phone: index.zero? ? row.login_phone : nil)
       end
     end
 
     def failure(line, key, **options)
-      Result.new(rows: [], errors: [ error(line, key, **options) ])
+      Result.new(rows: [], errors: [ error(line, key, **options) ], warnings: [])
+    end
+
+    def warning(line, key, **options)
+      Error.new(line, I18n.t("guests.import.warnings.#{key}", **options))
     end
 
     def error(line, key, **options)

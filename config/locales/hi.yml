@@ -142,6 +142,10 @@ hi:
           member_added: "परिवार का सदस्य जोड़ा गया"
           member_removed: "परिवार का सदस्य हटाया गया"
           travel_changed: "यात्रा योजना बदली गई"
+          login_number_added: "लॉगिन नंबर जोड़ा गया"
+          login_number_removed: "लॉगिन नंबर हटाया गया"
+          request_approved: "अनुरोध स्वीकार किया गया"
+          request_declined: "अनुरोध अस्वीकार किया गया"
     arrivals:
       index:
         title: "आगमन और प्रस्थान"
@@ -286,6 +290,10 @@ hi:
         member_added: "परिवार में %{name} जोड़े गए"
         member_removed: "परिवार से %{name} हटाए गए"
         travel_changed: "यात्रा की जानकारी बदली गई"
+        login_number_added: "लॉगिन नंबर जोड़ा गया: %{value}"
+        login_number_removed: "लॉगिन नंबर हटाया गया: %{value}"
+        request_approved: "अनुरोध स्वीकार किया गया"
+        request_declined: "अनुरोध अस्वीकार किया गया"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "परिवार जोड़ दिया गया।"
@@ -484,6 +492,8 @@ hi:
         conflicting_phone: "इस परिवार का फ़ोन नंबर पहले से अलग दर्ज है (मिला: \"%{value}\")।"
         invalid_phone: "\"%{value}\" सही फ़ोन नंबर नहीं है।"
         household_exists: "इस विवाह में \"%{name}\" नाम का परिवार पहले से मौजूद है।"
+      warnings:
+        duplicate_phone: "पंक्ति %{line}: %{phone} पहले से किसी दूसरे मेहमान का लॉगिन नंबर है, इसलिए उसे छोड़ दिया गया।"
   calendar:
     dress_code: "परिधान: %{value}"
   menu_items:
@@ -578,6 +588,8 @@ hi:
           attributes:
             main_contact:
               taken: "इस परिवार के किसी दूसरे सदस्य के लिए पहले से तय है"
+            phone:
+              taken_in_wedding: "पहले से %{name} (%{family}) का लॉगिन नंबर है"
         travel_plan:
           attributes:
             arrival_on:

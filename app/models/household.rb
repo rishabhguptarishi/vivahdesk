@@ -47,6 +47,9 @@ class Household < ApplicationRecord
 
   def main_contact = guests.find_by(main_contact: true)
 
+  # The phones of its members, which are how the family logs in.
+  def login_numbers = guests.where.not(phone: nil).order(:id).pluck(:phone).uniq
+
   # Rotates the household link; the old link stops resolving. Only a short
   # fingerprint of each token is logged, never the token itself.
   def regenerate_token!(actor:)

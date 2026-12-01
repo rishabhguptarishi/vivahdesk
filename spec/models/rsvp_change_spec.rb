@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe RsvpChange do
-  %w[response member_added member_removed travel_changed].each do |kind|
+  %w[response member_added member_removed travel_changed login_number_added login_number_removed request_approved request_declined].each do |kind|
     it "accepts the #{kind} kind" do
       household = create(:household)
       change = described_class.new(wedding: household.wedding, household:, kind:, actor_label: "Guest")

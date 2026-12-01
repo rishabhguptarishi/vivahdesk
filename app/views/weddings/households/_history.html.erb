@@ -19,6 +19,14 @@
             <span><%= t("weddings.households.history.member_added", name: change.new_value) %></span>
           <% when "member_removed" %>
             <span><%= t("weddings.households.history.member_removed", name: change.old_value) %></span>
+          <% when "login_number_added" %>
+            <span><%= t("weddings.households.history.login_number_added", value: change.new_value) %></span>
+          <% when "login_number_removed" %>
+            <span><%= t("weddings.households.history.login_number_removed", value: change.old_value) %></span>
+          <% when "request_approved" %>
+            <span><%= t("weddings.households.history.request_approved") %></span>
+          <% when "request_declined" %>
+            <span><%= t("weddings.households.history.request_declined") %></span>
           <% when "travel_changed" %>
             <span><%= t("weddings.households.history.travel_changed") %></span>
           <% else %>

@@ -92,6 +92,11 @@ class Wedding < ApplicationRecord
   end
 
   # End of the RSVP deadline date (23:59:59) in the wedding's time zone.
+  # Kept families with a member whose login number is this E.164 phone.
+  def households_for_phone(phone)
+    households.kept.where(id: Guest.where(phone:).select(:household_id))
+  end
+
   def deadline_at
     return unless rsvp_deadline_on
 

@@ -166,6 +166,10 @@ en:
           member_added: "Family member added"
           member_removed: "Family member removed"
           travel_changed: "Travel plan changed"
+          login_number_added: "Login number added"
+          login_number_removed: "Login number removed"
+          request_approved: "Request approved"
+          request_declined: "Request declined"
     arrivals:
       index:
         title: "Arrivals and departures"
@@ -310,6 +314,10 @@ en:
         member_added: "Added %{name} to the family"
         member_removed: "Removed %{name} from the family"
         travel_changed: "Travel plan changed"
+        login_number_added: "Login number added: %{value}"
+        login_number_removed: "Login number removed: %{value}"
+        request_approved: "Request approved"
+        request_declined: "Request declined"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "Household added."
@@ -508,6 +516,8 @@ en:
         conflicting_phone: "This household already has a different phone number (got \"%{value}\")."
         invalid_phone: "\"%{value}\" is not a valid phone number."
         household_exists: "A household named \"%{name}\" already exists in this wedding."
+      warnings:
+        duplicate_phone: "Line %{line}: %{phone} is already a login number for another guest, so it was left off."
   calendar:
     dress_code: "Dress code: %{value}"
   menu_items:
@@ -602,6 +612,8 @@ en:
           attributes:
             main_contact:
               taken: "is already set for another member of this household"
+            phone:
+              taken_in_wedding: "is already a login number for %{name} (%{family})"
         travel_plan:
           attributes:
             arrival_on:

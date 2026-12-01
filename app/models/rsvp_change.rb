@@ -3,7 +3,8 @@
 # history written before that model was removed still loads.
 class RsvpChange < ApplicationRecord
   GUEST_LINK_LABEL = "guest link".freeze
-  KINDS = %w[rsvp token_regenerated response member_added member_removed travel_changed].freeze
+  KINDS = %w[rsvp token_regenerated response member_added member_removed travel_changed
+                login_number_added login_number_removed request_approved request_declined].freeze
 
   belongs_to :wedding
   belongs_to :household

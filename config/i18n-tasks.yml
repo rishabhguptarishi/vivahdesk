@@ -23,6 +23,7 @@ ignore_unused:
   - "guest.rate_limited.*"         # Rack::Attack throttled page (config/initializers)
   - "guests.age_groups.*"          # Guest::AGE_GROUPS
   - "guests.import.errors.*"       # Guests::CsvImport error keys
+  - "guests.import.warnings.*"     # Guests::CsvImport warning keys
   - "guests.statuses.*"            # Household::RESPONSES
   - "reminders.clock.*"            # Reminders::Message#clock (by time of day)
   - "locales.*"                    # I18n.available_locales

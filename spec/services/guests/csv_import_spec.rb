@@ -157,4 +157,23 @@ RSpec.describe Guests::CsvImport do
     expect(template.lines.first.strip).to eq("household,guest,relation,side,phone,age_group")
     expect(import(template).preview.errors).to be_empty
   end
+
+  it "puts the family phone on the main contact and leaves duplicates off with a warning" do
+    create(:guest, household: create(:household, wedding:), phone: "+919876543210")
+    csv = "household,guest,phone\nVerma,Anil,+919876543210\nGupta,Rita,+919812345678\n"
+    import = described_class.new(wedding, csv)
+    expect(import.preview.warnings.map(&:message)).to include(a_string_including("+919876543210"))
+    import.commit
+    expect(wedding.households.find_by(name: "Gupta").main_contact.phone).to eq("+919812345678")
+    expect(wedding.households.find_by(name: "Verma").main_contact.phone).to be_nil
+  end
+
+  it "warns when an earlier household in the same file already uses the number" do
+    csv = "household,guest,phone\nVerma,Anil,9876543210\nGupta,Rita,+919876543210\n"
+    import = described_class.new(wedding, csv)
+    expect(import.preview.warnings.map(&:line)).to eq([ 3 ])
+    expect(import.commit).to eq(2)
+    expect(wedding.households.find_by(name: "Verma").main_contact.phone).to eq("+919876543210")
+    expect(wedding.households.find_by(name: "Gupta").main_contact.phone).to be_nil
+  end
 end
