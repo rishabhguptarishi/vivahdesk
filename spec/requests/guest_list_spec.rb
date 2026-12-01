@@ -150,9 +150,41 @@ RSpec.describe "Guest list", type: :request do
       expect(response).to redirect_to(wedding_households_path(wedding))
       expect(household).to have_attributes(locale: "hi", side: "groom", response: "pending", notes: "Cousins")
       members = household.guests.order(:id)
-      expect(members.pluck(:name, :relation, :phone)).to eq([ [ "Anil Gupta", "Father", "+919123456780" ], [ "Meena Gupta", "Mother", nil ] ])
+      expect(members.pluck(:name, :relation, :phone)).to eq([ [ "Anil Gupta", "Father", "+919123456780" ], [ "Meena Gupta", "Mother", "+919876543210" ] ])
       expect(members.map(&:reviewed?)).to eq([ true, true ])
       expect(members.pluck(:main_contact)).to eq([ false, true ])
+    end
+
+    it "turns the family phone into a login number on the main contact, and the guest can log in with it" do
+      post wedding_households_path(wedding), params: params
+      household = Household.last
+
+      expect(household.main_contact).to have_attributes(name: "Meena Gupta", phone: "+919876543210")
+      expect(household.login_numbers).to include("+919876543210")
+      reset!
+      guest_log_in(wedding, "9876543210")
+      expect(response).to redirect_to(guest_rsvp_path(invite_token: wedding.invite_token))
+    end
+
+    it "does not overwrite a main contact who already has a number" do
+      params[:household][:guests_attributes]["1"][:phone] = "9000000001"
+      post wedding_households_path(wedding), params: params
+      expect(Household.last.login_numbers).to contain_exactly("+919123456780", "+919000000001")
+    end
+
+    it "copies the family phone onto the main contact of an existing family on update" do
+      household = household("Rao", guests: [])
+      main = create(:guest, household:, name: "Rao Sr", main_contact: true)
+      patch wedding_household_path(wedding, household),
+            params: { household: { name: "Rao", side: "both", phone: "9811111222", guests_attributes: { "0" => { id: main.id, name: "Rao Sr" } } } }
+      expect(main.reload.phone).to eq("+919811111222")
+    end
+
+    it "shows the conflict when the family phone is already another family's login number" do
+      create(:guest, household: household("Other"), name: "Mohan", phone: "+919876543210")
+      expect { post wedding_households_path(wedding), params: params }.not_to change(Household, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Mohan")
     end
 
     it "makes the first member the main contact when none is chosen" do

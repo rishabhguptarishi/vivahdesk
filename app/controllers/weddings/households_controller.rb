@@ -77,12 +77,25 @@ class Weddings::HouseholdsController < ApplicationController
     protect_main_contact(attrs[:guests_attributes])
     @household.assign_attributes(attrs)
     target = chosen_main_contact(attrs[:guests_attributes])
+    copy_phone_to_main_contact(target)
     Household.transaction do
       raise ActiveRecord::Rollback unless @household.save
 
       move_main_contact(target) if target
       true
     end
+  end
+
+  # The household-level phone is not a login number by itself: logging in is by
+  # members' phones. So it goes onto the main contact when they have none (the
+  # Guest validation then keeps it unique in the wedding). A family without
+  # members has nowhere to put it.
+  def copy_phone_to_main_contact(target)
+    return if @household.phone.blank?
+
+    members = @household.guests.reject(&:marked_for_destruction?)
+    main = target || members.find(&:main_contact?) || members.first
+    main.phone = @household.phone if main && main.phone.blank?
   end
 
   def protect_main_contact(guests)

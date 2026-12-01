@@ -321,7 +321,7 @@ en:
       form:
         name: "Household name"
         side: "Side"
-        phone: "Phone"
+        phone: "Family phone (if the main contact has no number, it becomes their login number)"
         locale: "Language"
         members: "Family members"
         add_member: "Add member"
