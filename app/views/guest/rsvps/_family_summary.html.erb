@@ -1,30 +1,30 @@
 <%# locals: (household:, members:, family_plan:, confirmation:) %>
 <%# The saved answer: shown after saving, and as the read-only page once RSVPs close. %>
-<section <%= 'id="confirmation"'.html_safe if confirmation %> class="mt-6 rounded-md <%= confirmation ? "bg-green-50" : "bg-gray-50" %> p-4" aria-live="polite">
-  <h2 class="font-semibold <%= confirmation ? "text-green-900" : "" %>"><%= confirmation ? t(".thanks") : t(".your_answer") %></h2>
+<section <%= 'id="confirmation"'.html_safe if confirmation %> class="mt-6 <%= confirmation ? "alert-notice" : "card" %>" aria-live="polite">
+  <h2 class="section-title <%= confirmation ? "!text-green-900" : "" %>"><%= confirmation ? t(".thanks") : t(".your_answer") %></h2>
   <p class="mt-1">
     <%= { "pending" => t(".responses.pending"), "attending" => t(".responses.attending"), "declined" => t(".responses.declined") }[household.response] %>
   </p>
 
   <% if household.response_attending? %>
     <h3 class="mt-3 text-sm font-semibold"><%= t(".members") %></h3>
-    <ul class="text-sm text-gray-800">
+    <ul class="text-sm text-ink">
       <% members.each do |member| %>
         <li>
           <%= member.name %><%= " (#{member.relation})" if member.relation.present? %>
           <% if (plan = member.travel_plan) %>
-            <br><span class="text-gray-600"><%= t(".travelling_separately") %> <%= travel_line(plan) %></span>
+            <br><span class="text-muted"><%= t(".travelling_separately") %> <%= travel_line(plan) %></span>
           <% end %>
         </li>
       <% end %>
     </ul>
     <% if family_plan.persisted? %>
       <h3 class="mt-3 text-sm font-semibold"><%= t(".travel") %></h3>
-      <p class="text-sm text-gray-800"><%= travel_line(family_plan) %></p>
+      <p class="text-sm text-ink"><%= travel_line(family_plan) %></p>
     <% end %>
   <% end %>
   <% if household.dietary_note.present? %>
     <h3 class="mt-3 text-sm font-semibold"><%= t(".dietary_note") %></h3>
-    <p class="text-sm text-gray-800"><%= household.dietary_note %></p>
+    <p class="text-sm text-ink"><%= household.dietary_note %></p>
   <% end %>
 </section>

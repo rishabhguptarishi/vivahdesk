@@ -3,11 +3,11 @@
 <nav aria-label="<%= t("locale_switch.label") %>" class="flex items-center gap-3 text-sm">
   <% I18n.available_locales.each do |locale| %>
     <% if locale == I18n.locale %>
-      <span aria-current="true" class="font-semibold"><%= t("locales.#{locale}") %></span>
+      <span aria-current="true" class="font-semibold text-maroon-800"><%= t("locales.#{locale}") %></span>
     <% elsif persist %>
-      <%= button_to t("locales.#{locale}"), locale_path, method: :patch, params: { locale: locale }, class: "underline", form_class: "contents" %>
+      <%= button_to t("locales.#{locale}"), locale_path, method: :patch, params: { locale: locale }, class: "link inline-flex min-h-10 items-center", form_class: "contents" %>
     <% else %>
-      <%= link_to t("locales.#{locale}"), url_for(locale: locale, only_path: true), class: "underline", hreflang: locale, lang: locale %>
+      <%= link_to t("locales.#{locale}"), url_for(locale: locale, only_path: true), class: "link inline-flex min-h-10 items-center", hreflang: locale, lang: locale %>
     <% end %>
   <% end %>
 </nav>

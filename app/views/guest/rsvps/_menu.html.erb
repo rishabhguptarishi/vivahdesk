@@ -1,13 +1,13 @@
 <% by_course = event.menu_items.group_by(&:course) %>
 <% if by_course.any? %>
-  <div class="mt-2">
-    <h4 class="text-sm font-semibold"><%= t(".title") %></h4>
+  <div class="panel mt-3">
+    <h4 class="eyebrow"><%= t(".title") %></h4>
     <% MenuItem::COURSES.each do |course| %>
       <% next unless by_course[course] %>
-      <p class="mt-1 text-sm font-medium text-gray-800"><%= t("menu_items.courses.#{course}") %></p>
-      <ul class="text-sm text-gray-700">
+      <p class="mt-2 text-sm font-semibold text-maroon-800"><%= t("menu_items.courses.#{course}") %></p>
+      <ul class="text-sm text-muted">
         <% by_course[course].each do |item| %>
-          <li><%= item.name %> <span class="text-xs text-gray-500">(<%= t("menu_items.diets.#{item.diet}") %>)</span></li>
+          <li><%= item.name %> <span class="text-xs text-muted">(<%= t("menu_items.diets.#{item.diet}") %>)</span></li>
         <% end %>
       </ul>
     <% end %>

@@ -1,29 +1,31 @@
 <%= render "shared/flash" %>
-<%= link_to t("weddings.show.back"), weddings_path, class: "text-sm text-gray-600 underline" %>
+<%= link_to t("weddings.show.back"), weddings_path, class: "back-link" %>
 <% if @wedding.cover_image.attached? %>
   <%= image_tag @wedding.cover_image, class: "mt-4 w-full rounded-md object-cover", alt: "" %>
 <% end %>
-<h1 class="mt-4 text-2xl font-bold"><%= @wedding.title %></h1>
-<p class="mt-1 text-gray-600"><%= l(@wedding.starts_on, format: :long) %> &ndash; <%= l(@wedding.ends_on, format: :long) %></p>
+<p class="eyebrow mt-4"><%= l(@wedding.starts_on, format: :long) %> &ndash; <%= l(@wedding.ends_on, format: :long) %></p>
+<h1 class="page-title mt-1"><%= @wedding.title %></h1>
 <% if @wedding.rsvp_deadline_on %>
   <p class="mt-2"><%= t("weddings.show.rsvp_deadline", date: l(@wedding.rsvp_deadline_on, format: :long)) %></p>
 <% end %>
-<p class="mt-2 text-sm text-gray-600"><%= t("weddings.show.role", role: t("weddings.roles.#{Current.membership.role}")) %></p>
-<%= link_to t("weddings.show.dashboard"), wedding_dashboard_path(@wedding), class: "mt-4 block rounded-md bg-gray-900 px-4 py-3 text-center font-semibold text-white" %>
-<%= link_to t("weddings.show.guests"), wedding_households_path(@wedding), class: "mt-4 inline-block underline" %>
-<%= link_to t("weddings.show.settings"), edit_wedding_path(@wedding), class: "mt-4 inline-block underline" %>
-<%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "mt-4 inline-block underline" %>
-<% if Ask.enabled? && Current.membership.owner? %>
-  <%= link_to t("weddings.show.ask_log"), wedding_asks_path(@wedding), class: "mt-4 inline-block underline" %>
-<% end %>
-<h2 class="mt-6 text-lg font-semibold"><%= t("weddings.show.events") %></h2>
+<p class="mt-2 text-sm text-muted"><%= t("weddings.show.role", role: t("weddings.roles.#{Current.membership.role}")) %></p>
+<%= link_to t("weddings.show.dashboard"), wedding_dashboard_path(@wedding), class: "btn btn-primary btn-block mt-4" %>
+<div class="mt-3 grid grid-cols-2 gap-3">
+  <%= link_to t("weddings.show.guests"), wedding_households_path(@wedding), class: "btn btn-secondary" %>
+  <%= link_to t("weddings.show.members"), wedding_members_path(@wedding), class: "btn btn-secondary" %>
+  <%= link_to t("weddings.show.settings"), edit_wedding_path(@wedding), class: "btn btn-secondary" %>
+  <% if Ask.enabled? && Current.membership.owner? %>
+    <%= link_to t("weddings.show.ask_log"), wedding_asks_path(@wedding), class: "btn btn-secondary" %>
+  <% end %>
+</div>
+<h2 class="section-title mt-6"><%= t("weddings.show.events") %></h2>
 <% if @wedding.events.empty? %>
-  <p class="mt-2 text-gray-600"><%= t("weddings.show.no_events") %></p>
+  <p class="mt-2 text-muted"><%= t("weddings.show.no_events") %></p>
 <% else %>
-  <ul class="mt-2 space-y-1">
+  <ul class="mt-3 divide-y divide-gold-200 rounded-lg border border-gold-200 bg-white px-4">
     <% @wedding.events.each do |event| %>
-      <li><span class="font-medium"><%= event.name %></span> <span class="text-sm text-gray-600">&middot; <%= l(event.starts_at.in_time_zone(@wedding.time_zone), format: :short) %></span></li>
+      <li class="py-3"><span class="font-display text-lg text-maroon-800"><%= event.name %></span> <span class="text-sm text-muted">&middot; <%= l(event.starts_at.in_time_zone(@wedding.time_zone), format: :short) %></span></li>
     <% end %>
   </ul>
 <% end %>
-<%= link_to t("weddings.show.manage_events"), wedding_events_path(@wedding), class: "mt-2 inline-block underline" %>
+<%= link_to t("weddings.show.manage_events"), wedding_events_path(@wedding), class: "btn btn-secondary mt-3" %>

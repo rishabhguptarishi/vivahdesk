@@ -1,24 +1,24 @@
 <% content_for :title, t(".title") %>
-<%= link_to t(".back"), wedding_path(@wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
-<p class="mt-1 text-sm text-gray-600"><%= t(".hint") %></p>
+<%= link_to t(".back"), wedding_path(@wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
+<p class="mt-1 text-sm text-muted"><%= t(".hint") %></p>
 
 <% if @ask_questions.empty? %>
-  <p class="mt-4 text-gray-600"><%= t(".empty") %></p>
+  <p class="mt-4 text-muted"><%= t(".empty") %></p>
 <% else %>
   <ul class="mt-4 space-y-4">
     <% @ask_questions.each do |ask_question| %>
-      <li class="rounded-md border border-gray-200 p-3">
-        <p class="text-sm text-gray-600">
+      <li class="card">
+        <p class="text-sm text-muted">
           <%= l(ask_question.created_at.in_time_zone(@wedding.time_zone), format: :short) %>
           &middot; <%= ask_question.user ? t(".by_organizer", email: ask_question.user.email) : t(".by_guest", household: ask_question.household&.name.to_s) %>
           &middot; <%= t(".statuses.#{ask_question.status}") %>
           &middot; <%= t(".tokens", count: ask_question.input_tokens + ask_question.output_tokens) %>
         </p>
         <p class="mt-1 font-medium"><%= ask_question.question %></p>
-        <p class="mt-1 whitespace-pre-line text-gray-800"><%= ask_question.answer.presence || t(".no_answer") %></p>
+        <p class="mt-1 whitespace-pre-line text-ink"><%= ask_question.answer.presence || t(".no_answer") %></p>
         <% if ask_question.tools_used.present? %>
-          <p class="mt-1 text-xs text-gray-500"><%= t(".tools", names: ask_question.tools_used.map { |tool| tool["name"] }.join(", ")) %></p>
+          <p class="mt-1 text-xs text-muted"><%= t(".tools", names: ask_question.tools_used.map { |tool| tool["name"] }.join(", ")) %></p>
         <% end %>
       </li>
     <% end %>

@@ -65,14 +65,16 @@ RSpec.describe "Languages", type: :system do
       expect(page).to have_content("01 फरवरी 2020")
     end
 
-    it "renders a Devanagari name in Noto Sans Devanagari", js: true do
+    it "renders Devanagari in Noto Devanagari fonts: sans for text, serif for headings", js: true do
       visit guest_rsvp_path(token: household.token)
 
       expect(page).to have_field("members_0_name", with: "आशा शर्मा")
-      family = page.evaluate_script("getComputedStyle(document.querySelector('h1')).fontFamily")
-      expect(family).to include("Noto Sans Devanagari")
+      body_family = page.evaluate_script("getComputedStyle(document.querySelector('#members_0_name')).fontFamily")
+      expect(body_family).to include("Noto Sans Devanagari")
+      heading_family = page.evaluate_script("getComputedStyle(document.querySelector('h1')).fontFamily")
+      expect(heading_family).to include("Noto Serif Devanagari")
       stylesheets = page.evaluate_script("Array.from(document.querySelectorAll('link[rel=stylesheet]')).map(l => l.href).join(' ')")
-      expect(stylesheets).to include("Noto+Sans+Devanagari")
+      expect(stylesheets).to include("Noto+Sans+Devanagari").and include("Noto+Serif+Devanagari")
     end
 
     it "loads the Devanagari font even when the page is in English" do

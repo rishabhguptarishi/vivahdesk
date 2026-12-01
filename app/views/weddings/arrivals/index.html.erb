@@ -1,32 +1,32 @@
 <% content_for :title, "#{t(".title")} · #{@wedding.title}" %>
-<%= link_to t(".back"), wedding_dashboard_path(@wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
+<%= link_to t(".back"), wedding_dashboard_path(@wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
 
 <nav class="mt-3 flex gap-4">
   <% %w[arrivals departures].each do |kind| %>
     <%= link_to t(".#{kind}"), wedding_arrivals_path(@wedding, kind: kind, from: @from, to: @to),
-                class: (kind == @kind ? "font-semibold underline" : "text-gray-600 underline") %>
+                class: (kind == @kind ? "font-semibold underline" : "text-muted underline") %>
   <% end %>
 </nav>
 
 <%= form_with url: wedding_arrivals_path(@wedding), method: :get, class: "mt-4 flex flex-wrap items-end gap-3" do |f| %>
   <%= hidden_field_tag :kind, @kind %>
   <div>
-    <%= f.label :from, t(".from"), class: "block text-sm text-gray-600" %>
-    <%= f.date_field :from, value: @from, class: "rounded-md border border-gray-300 px-2 py-1" %>
+    <%= f.label :from, t(".from"), class: "block text-sm text-muted" %>
+    <%= f.date_field :from, value: @from, class: "w-full sm:w-auto" %>
   </div>
   <div>
-    <%= f.label :to, t(".to"), class: "block text-sm text-gray-600" %>
-    <%= f.date_field :to, value: @to, class: "rounded-md border border-gray-300 px-2 py-1" %>
+    <%= f.label :to, t(".to"), class: "block text-sm text-muted" %>
+    <%= f.date_field :to, value: @to, class: "w-full sm:w-auto" %>
   </div>
-  <%= f.submit t(".filter"), name: nil, class: "rounded-md bg-gray-900 px-4 py-2 font-semibold text-white" %>
+  <%= f.submit t(".filter"), name: nil, class: "btn btn-primary" %>
 <% end %>
-<%= link_to t(".download"), wedding_arrivals_path(@wedding, kind: @kind, from: @from, to: @to, format: :csv), class: "mt-3 inline-block underline" %>
+<%= link_to t(".download"), wedding_arrivals_path(@wedding, kind: @kind, from: @from, to: @to, format: :csv), class: "link mt-3 inline-block" %>
 
 <% if @rows.empty? %>
-  <p class="mt-6 text-gray-600"><%= t(".empty") %></p>
+  <p class="mt-6 text-muted"><%= t(".empty") %></p>
 <% else %>
-  <ul class="mt-4 divide-y divide-gray-200">
+  <ul class="mt-4 divide-y divide-gold-200">
     <% @rows.each do |row| %>
       <li class="py-3 text-sm">
         <p class="font-medium">
@@ -35,7 +35,7 @@
           <%= row.household.name %>
         </p>
         <p><%= t(".count", count: row.count) %>: <%= row.people.join(", ") %></p>
-        <p class="text-gray-600">
+        <p class="text-muted">
           <%= t(".transport") %>:
           <%= row.transport_mode ? t("guest.rsvps.travel_fields.modes.#{row.transport_mode}") : t(".no_transport") %>
           <%= row.transport_number %>

@@ -1,6 +1,6 @@
 <%# locals: (f:, main_key:) %>
-<% field = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
-<div data-guest-row class="rounded-md border border-gray-200 p-3">
+<% field = "mt-1 block w-full" %>
+<div data-guest-row class="card">
   <%= f.hidden_field :id if f.object.persisted? %>
   <div>
     <%= f.label :name, t("weddings.households.form.guest_name"), class: "text-sm font-medium" %>

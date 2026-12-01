@@ -1,43 +1,43 @@
 <%= render "shared/flash" %>
-<%= link_to t("weddings.show.back"), wedding_path(Current.wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
+<%= link_to t("weddings.show.back"), wedding_path(Current.wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
 <ul class="mt-4 space-y-2">
   <% @memberships.each do |membership| %>
-    <li class="rounded-md border border-gray-200 p-4">
+    <li class="card">
       <span class="font-semibold"><%= membership.user.name.presence || membership.user.email %></span>
-      <span class="block text-sm text-gray-600"><%= t("weddings.roles.#{membership.role}") %><% if membership.label.present? %> &middot; <%= membership.label %><% end %></span>
+      <span class="block text-sm text-muted"><%= t("weddings.roles.#{membership.role}") %><% if membership.label.present? %> &middot; <%= membership.label %><% end %></span>
       <% if Current.membership.owner? %>
         <div class="mt-2 flex gap-2">
           <% new_role = membership.owner? ? "organizer" : "owner" %>
           <%= button_to t(".make_#{new_role}"), wedding_member_path(Current.wedding, membership), method: :patch,
-                params: { membership: { role: new_role } }, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+                params: { membership: { role: new_role } }, class: "btn btn-secondary btn-sm" %>
           <%= button_to t(".remove"), wedding_member_path(Current.wedding, membership), method: :delete,
-                class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
+                class: "btn btn-secondary btn-sm" %>
         </div>
       <% end %>
     </li>
   <% end %>
 </ul>
 <% if Current.membership.owner? %>
-  <h2 class="mt-8 text-lg font-semibold"><%= t(".pending") %></h2>
+  <h2 class="section-title mt-8"><%= t(".pending") %></h2>
   <% if @invites.empty? %>
-    <p class="mt-2 text-gray-600"><%= t(".no_pending") %></p>
+    <p class="mt-2 text-muted"><%= t(".no_pending") %></p>
   <% else %>
     <ul class="mt-2 space-y-2">
       <% @invites.each do |invite| %>
-        <li class="rounded-md border border-gray-200 p-4">
+        <li class="card">
           <span class="font-semibold"><%= invite.email %></span>
-          <span class="block text-sm text-gray-600"><%= t("weddings.roles.#{invite.role}") %> &middot; <%= t(".expires", date: l(invite.expires_at.to_date, format: :long)) %></span>
+          <span class="block text-sm text-muted"><%= t("weddings.roles.#{invite.role}") %> &middot; <%= t(".expires", date: l(invite.expires_at.to_date, format: :long)) %></span>
         </li>
       <% end %>
     </ul>
   <% end %>
-  <h2 class="mt-8 text-lg font-semibold"><%= t(".invite") %></h2>
+  <h2 class="section-title mt-8"><%= t(".invite") %></h2>
   <%= form_with scope: :member_invite, url: wedding_member_invites_path(Current.wedding), class: "mt-2 space-y-3" do |f| %>
     <%= f.email_field :email, required: true, placeholder: t(".email_placeholder"), autocomplete: "off",
-          class: "w-full rounded-md border border-gray-300 px-3 py-2", "aria-label": t(".email") %>
+          class: "w-full", "aria-label": t(".email") %>
     <%= f.select :role, Membership::ROLES.map { |role| [ t("weddings.roles.#{role}"), role ] }, {},
-          class: "w-full rounded-md border border-gray-300 px-3 py-2", "aria-label": t(".role") %>
-    <%= f.submit t(".send"), class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
+          class: "w-full", "aria-label": t(".role") %>
+    <%= f.submit t(".send"), class: "btn btn-primary" %>
   <% end %>
 <% end %>

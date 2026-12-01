@@ -1,22 +1,22 @@
-<% field = "rounded-md border border-gray-300 px-2 py-1 text-sm" %>
+<% field = "w-full sm:w-auto" %>
 <%= render "shared/flash" %>
-<%= link_to t("weddings.show.back"), wedding_path(Current.wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
+<%= link_to t("weddings.show.back"), wedding_path(Current.wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
 
 <div class="mt-3 flex flex-wrap gap-2">
-  <%= link_to t(".add"), new_wedding_household_path(Current.wedding), class: "rounded-md bg-gray-900 px-3 py-2 text-sm text-white" %>
-  <%= link_to t(".import"), new_wedding_import_path(Current.wedding), class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
-  <%= link_to t(".export"), wedding_exports_path(Current.wedding, request.query_parameters.slice(*Guests::Filter::KEYS)), class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+  <%= link_to t(".add"), new_wedding_household_path(Current.wedding), class: "btn btn-primary btn-sm" %>
+  <%= link_to t(".import"), new_wedding_import_path(Current.wedding), class: "btn btn-secondary btn-sm" %>
+  <%= link_to t(".export"), wedding_exports_path(Current.wedding, request.query_parameters.slice(*Guests::Filter::KEYS)), class: "btn btn-secondary btn-sm" %>
 </div>
 
-<details class="mt-4 rounded-md border border-gray-200 p-3">
+<details class="mt-4 card">
   <summary class="cursor-pointer font-medium"><%= t(".quick_add") %></summary>
   <%= form_with url: quick_add_wedding_households_path(Current.wedding), class: "mt-3 space-y-2" do |f| %>
-    <p class="text-sm text-gray-600"><%= t(".quick_add_hint") %></p>
-    <%= f.text_area :text, rows: 6, "aria-label": t(".quick_add"), class: "block w-full rounded-md border border-gray-300 px-3 py-2" %>
+    <p class="text-sm text-muted"><%= t(".quick_add_hint") %></p>
+    <%= f.text_area :text, rows: 6, "aria-label": t(".quick_add"), class: "block w-full" %>
     <%= f.label :side, t("weddings.households.form.side"), class: "text-sm font-medium" %>
     <%= f.select :side, Household::SIDES.map { |s| [ Current.wedding.side_label(s), s ] }, {}, class: field %>
-    <%= f.submit t(".quick_add_submit"), class: "rounded-md bg-gray-900 px-3 py-2 text-sm text-white" %>
+    <%= f.submit t(".quick_add_submit"), class: "btn btn-primary btn-sm" %>
   <% end %>
 </details>
 
@@ -25,14 +25,14 @@
   <%= f.select :side, Household::SIDES.map { |s| [ Current.wedding.side_label(s), s ] }, { include_blank: t(".any_side"), selected: params[:side] }, "aria-label": t(".side"), class: field %>
   <%= f.select :response, Household::RESPONSES.map { |r| [ t("guests.statuses.#{r}"), r ] }, { include_blank: t(".any_response"), selected: params[:response] }, "aria-label": t(".response"), class: field %>
   <%= f.date_field :arrival_on, value: params[:arrival_on].presence, "aria-label": t(".arrival_on"), class: field %>
-  <label class="flex items-center gap-1 text-sm"><%= f.check_box :has_new, { checked: params[:has_new] == "1" }, "1", nil %><%= t(".has_new") %></label>
-  <label class="flex items-center gap-1 text-sm"><%= f.check_box :unshared, { checked: params[:unshared] == "1" }, "1", nil %><%= t(".unshared") %></label>
-  <%= f.submit t(".filter"), name: nil, class: "rounded-md border border-gray-300 px-3 py-1 text-sm" %>
-  <% if @filtered %><%= link_to t(".clear"), wedding_households_path(Current.wedding), class: "text-sm underline" %><% end %>
+  <label class="flex min-h-10 items-center gap-2 text-sm"><%= f.check_box :has_new, { checked: params[:has_new] == "1" }, "1", nil %><%= t(".has_new") %></label>
+  <label class="flex min-h-10 items-center gap-2 text-sm"><%= f.check_box :unshared, { checked: params[:unshared] == "1" }, "1", nil %><%= t(".unshared") %></label>
+  <%= f.submit t(".filter"), name: nil, class: "btn btn-secondary btn-sm" %>
+  <% if @filtered %><%= link_to t(".clear"), wedding_households_path(Current.wedding), class: "link text-sm" %><% end %>
 <% end %>
 
 <% if @households.empty? %>
-  <p class="mt-4 text-gray-600"><%= @filtered ? t(".no_matches") : t(".empty") %></p>
+  <p class="mt-4 text-muted"><%= @filtered ? t(".no_matches") : t(".empty") %></p>
 <% else %>
   <ul class="mt-4 space-y-2">
     <% @households.each do |household| %>

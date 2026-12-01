@@ -1,52 +1,52 @@
 <% content_for :title, "#{t(".title")} · #{@wedding.title}" %>
-<%= link_to t("weddings.dashboards.show.back"), wedding_path(@wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= @wedding.title %></h1>
+<%= link_to t("weddings.dashboards.show.back"), wedding_path(@wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= @wedding.title %></h1>
 <% if @days_until %>
-  <p class="mt-1 text-lg text-gray-700"><%= t("weddings.dashboards.show.countdown", count: @days_until) %></p>
+  <p class="eyebrow mt-1"><%= t("weddings.dashboards.show.countdown", count: @days_until) %></p>
 <% end %>
 
 <section class="mt-6">
-  <h2 class="text-lg font-semibold"><%= t("weddings.dashboards.show.headcount") %></h2>
-  <p class="text-sm text-gray-600"><%= t("weddings.dashboards.show.headcount_hint") %></p>
+  <h2 class="section-title"><%= t("weddings.dashboards.show.headcount") %></h2>
+  <p class="text-sm text-muted"><%= t("weddings.dashboards.show.headcount_hint") %></p>
   <dl class="mt-3 grid grid-cols-2 gap-3">
-    <div class="col-span-2 rounded-md bg-gray-900 p-3 text-white">
-      <dt class="text-sm"><%= t("weddings.dashboards.show.people") %></dt>
-      <dd class="text-3xl font-bold"><%= @headcount.people %></dd>
+    <div class="col-span-2 rounded-lg bg-maroon-700 p-5 text-cream-50 rajwada-strip">
+      <dt class="text-sm font-semibold text-gold-200"><%= t("weddings.dashboards.show.people") %></dt>
+      <dd class="font-display text-5xl text-cream-50 lining-nums tabular-nums"><%= @headcount.people %></dd>
     </div>
     <% { adults: @headcount.adults, children: @headcount.children, infants: @headcount.infants,
          families_attending: @headcount.households_attending, families_declined: @headcount.households_declined,
          families_pending: @headcount.households_pending, new_members: @headcount.new_members }.each do |key, value| %>
-      <div class="rounded-md border border-gray-200 p-3">
-        <dt class="text-sm text-gray-600"><%= t("weddings.dashboards.show.#{key}") %></dt>
-        <dd class="text-xl font-semibold"><%= value %></dd>
+      <div class="stat">
+        <dt class="stat-label"><%= t("weddings.dashboards.show.#{key}") %></dt>
+        <dd class="stat-value"><%= value %></dd>
       </div>
     <% end %>
   </dl>
-  <p class="mt-3 text-sm text-gray-700"><span class="font-medium"><%= t("weddings.dashboards.show.by_side") %>:</span>
+  <p class="mt-3 text-sm text-muted"><span class="font-medium"><%= t("weddings.dashboards.show.by_side") %>:</span>
     <%= @headcount.by_side.map { |side, n| "#{t("weddings.sides.#{side}")} #{n}" }.join(", ") %></p>
 </section>
 
 <section class="mt-8">
-  <h2 class="text-lg font-semibold"><%= t("weddings.dashboards.show.arrivals_per_day") %></h2>
-  <ul class="mt-2 divide-y divide-gray-200">
+  <h2 class="section-title"><%= t("weddings.dashboards.show.arrivals_per_day") %></h2>
+  <ul class="mt-2 divide-y divide-gold-200 rounded-lg border border-gold-200 bg-white px-4">
     <% @arrivals_per_day.each do |date, count| %>
-      <li class="flex justify-between py-1 text-sm"><span><%= l(date, format: :long) %></span><span class="font-semibold"><%= count %></span></li>
+      <li class="flex justify-between py-2"><span><%= l(date, format: :long) %></span><span class="font-semibold"><%= count %></span></li>
     <% end %>
   </ul>
-  <%= link_to t("weddings.dashboards.show.arrivals_link"), wedding_arrivals_path(@wedding), class: "mt-3 inline-block underline" %>
+  <%= link_to t("weddings.dashboards.show.arrivals_link"), wedding_arrivals_path(@wedding), class: "link mt-3 inline-block" %>
 </section>
 
 <section class="mt-8">
-  <h2 class="text-lg font-semibold"><%= t("weddings.dashboards.show.recent") %></h2>
+  <h2 class="section-title"><%= t("weddings.dashboards.show.recent") %></h2>
   <% if @changes.empty? %>
-    <p class="mt-2 text-gray-600"><%= t("weddings.dashboards.show.no_activity") %></p>
+    <p class="mt-2 text-muted"><%= t("weddings.dashboards.show.no_activity") %></p>
   <% else %>
-    <ul class="mt-2 divide-y divide-gray-200">
+    <ul class="mt-2 divide-y divide-gold-200 rounded-lg border border-gold-200 bg-white px-4">
       <% @changes.each do |change| %>
         <li class="py-2 text-sm">
           <p class="font-medium"><%= change.actor_label %> &middot; <%= change.household.name %></p>
           <p><%= t("weddings.dashboards.show.kinds.#{change.kind}") %></p>
-          <p class="text-xs text-gray-600"><%= l(change.created_at.in_time_zone(@wedding.time_zone), format: :short) %></p>
+          <p class="text-xs text-muted"><%= l(change.created_at.in_time_zone(@wedding.time_zone), format: :short) %></p>
         </li>
       <% end %>
     </ul>

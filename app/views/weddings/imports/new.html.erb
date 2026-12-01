@@ -1,10 +1,10 @@
 <%= render "shared/flash" %>
-<%= link_to t("weddings.households.back"), wedding_households_path(Current.wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
-<p class="mt-2 text-gray-600"><%= t(".hint") %></p>
-<p class="mt-2"><%= link_to t(".template"), template_wedding_exports_path(Current.wedding), class: "underline" %></p>
+<%= link_to t("weddings.households.back"), wedding_households_path(Current.wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
+<p class="mt-2 text-muted"><%= t(".hint") %></p>
+<p class="mt-2"><%= link_to t(".template"), template_wedding_exports_path(Current.wedding), class: "link" %></p>
 <%= form_with url: preview_wedding_imports_path(Current.wedding), multipart: true, data: { turbo: false }, class: "mt-4 space-y-4" do |f| %>
   <%= f.label :file, t(".file"), class: "font-medium" %>
   <%= f.file_field :file, accept: ".csv,text/csv", required: true, class: "block w-full" %>
-  <%= f.submit t(".submit"), class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
+  <%= f.submit t(".submit"), class: "btn btn-primary" %>
 <% end %>

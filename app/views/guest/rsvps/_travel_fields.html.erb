@@ -1,38 +1,38 @@
 <%# locals: (prefix:, plan:, parking:, arrival_target:) %>
 <%# Arrival, departure and transport fields; `prefix` is the param path, e.g. travel or members[3][travel]. %>
-<% field = "mt-1 block min-h-11 w-full rounded-md border border-gray-300 px-3" %>
+<% field = "mt-1" %>
 <% dom = prefix.tr("[]", "_").squeeze("_").chomp("_") %>
 <% plan ||= TravelPlan.new %>
 <div class="grid grid-cols-2 gap-3">
   <div>
-    <label for="<%= dom %>_arrival_on" class="text-sm font-medium"><%= t(".arrival_on") %></label>
+    <label for="<%= dom %>_arrival_on" class="field-label"><%= t(".arrival_on") %></label>
     <%= date_field_tag "#{prefix}[arrival_on]", plan.arrival_on, id: "#{dom}_arrival_on", class: field, data: (arrival_target ? { family_members_target: "arrival" } : {}) %>
   </div>
   <div>
-    <label for="<%= dom %>_arrival_time" class="text-sm font-medium"><%= t(".arrival_time") %></label>
+    <label for="<%= dom %>_arrival_time" class="field-label"><%= t(".arrival_time") %></label>
     <%= time_field_tag "#{prefix}[arrival_time]", plan.arrival_time&.strftime("%H:%M"), id: "#{dom}_arrival_time", class: field %>
   </div>
   <div>
-    <label for="<%= dom %>_departure_on" class="text-sm font-medium"><%= t(".departure_on") %></label>
+    <label for="<%= dom %>_departure_on" class="field-label"><%= t(".departure_on") %></label>
     <%= date_field_tag "#{prefix}[departure_on]", plan.departure_on, id: "#{dom}_departure_on", class: field %>
   </div>
   <div>
-    <label for="<%= dom %>_departure_time" class="text-sm font-medium"><%= t(".departure_time") %></label>
+    <label for="<%= dom %>_departure_time" class="field-label"><%= t(".departure_time") %></label>
     <%= time_field_tag "#{prefix}[departure_time]", plan.departure_time&.strftime("%H:%M"), id: "#{dom}_departure_time", class: field %>
   </div>
 </div>
 <div class="mt-3">
-  <label for="<%= dom %>_transport_mode" class="text-sm font-medium"><%= t(".transport_mode") %></label>
+  <label for="<%= dom %>_transport_mode" class="field-label"><%= t(".transport_mode") %></label>
   <%= select_tag "#{prefix}[transport_mode]",
         options_for_select(transport_mode_options, plan.transport_mode),
         include_blank: t(".not_specified"), id: "#{dom}_transport_mode", class: field %>
 </div>
 <div class="mt-3">
-  <label for="<%= dom %>_transport_number" class="text-sm font-medium"><%= t(".transport_number") %></label>
+  <label for="<%= dom %>_transport_number" class="field-label"><%= t(".transport_number") %></label>
   <%= text_field_tag "#{prefix}[transport_number]", plan.transport_number, id: "#{dom}_transport_number", maxlength: 100, autocomplete: "off", class: field %>
 </div>
 <div class="mt-3">
-  <label for="<%= dom %>_station" class="text-sm font-medium"><%= t(".station") %></label>
+  <label for="<%= dom %>_station" class="field-label"><%= t(".station") %></label>
   <%= text_field_tag "#{prefix}[station]", plan.station, id: "#{dom}_station", maxlength: 100, autocomplete: "off", class: field %>
 </div>
 <% if parking %>

@@ -1,29 +1,29 @@
 <%# locals: (member:, index:, organizer:, removable_row: false) %>
 <%# One family member. `index` is a number; new rows use NEW_RECORD in the add template. %>
-<% field = "mt-1 block min-h-11 w-full rounded-md border border-gray-300 px-3" %>
+<% field = "mt-1" %>
 <% prefix = "members[#{index}]" %>
 <% dom = "members_#{index}" %>
 <% saved = member&.persisted? %>
 <% removable = saved && !member.main_contact? && (organizer || member.added_by_guest?) %>
-<div data-member-row class="rounded-md border <%= saved ? "border-gray-200" : "border-dashed border-gray-300" %> p-3">
+<div data-member-row class="<%= saved ? "card" : "card-dashed" %>">
   <%= hidden_field_tag "#{prefix}[id]", member.id, id: nil if saved %>
   <% if saved && member.main_contact? %>
-    <p class="mb-1 text-xs font-medium text-gray-600"><%= t(".main_contact") %></p>
+    <p class="eyebrow mb-2"><%= t(".main_contact") %></p>
   <% elsif !saved %>
-    <p class="mb-1 text-xs font-medium text-gray-600"><%= t(".add_person") %></p>
+    <p class="eyebrow mb-2"><%= t(".add_person") %></p>
   <% end %>
 
-  <label for="<%= dom %>_name" class="text-sm font-medium"><%= t(".name") %></label>
+  <label for="<%= dom %>_name" class="field-label"><%= t(".name") %></label>
   <%= text_field_tag "#{prefix}[name]", member&.name, id: "#{dom}_name", maxlength: 100, autocomplete: "off", class: field %>
 
-  <label for="<%= dom %>_age_group" class="mt-3 block text-sm font-medium"><%= t(".age_group") %></label>
+  <label for="<%= dom %>_age_group" class="field-label mt-3"><%= t(".age_group") %></label>
   <%= select_tag "#{prefix}[age_group]", options_for_select([ [ t(".adult"), "adult" ], [ t(".child"), "child" ], [ t(".infant"), "infant" ] ], member&.age_group || "adult"),
         id: "#{dom}_age_group", class: field %>
 
-  <label for="<%= dom %>_relation" class="mt-3 block text-sm font-medium"><%= t(".relation") %></label>
+  <label for="<%= dom %>_relation" class="field-label mt-3"><%= t(".relation") %></label>
   <%= text_field_tag "#{prefix}[relation]", member&.relation, id: "#{dom}_relation", maxlength: 50, autocomplete: "off", class: field %>
 
-  <label for="<%= dom %>_phone" class="mt-3 block text-sm font-medium"><%= t(".phone") %></label>
+  <label for="<%= dom %>_phone" class="field-label mt-3"><%= t(".phone") %></label>
   <%= telephone_field_tag "#{prefix}[phone]", member&.phone, id: "#{dom}_phone", autocomplete: "off", class: field %>
 
   <%= hidden_field_tag "#{prefix}[travels_separately]", "0", id: nil %>
@@ -31,7 +31,7 @@
     <%= check_box_tag "#{prefix}[travels_separately]", "1", member&.travel_plan.present?, id: "#{dom}_travels_separately", data: { member_travel_toggle: true } %>
     <%= t(".travels_separately") %>
   </label>
-  <div data-member-travel class="mt-2 rounded-md bg-gray-50 p-3">
+  <div data-member-travel class="panel mt-2">
     <%= render "guest/rsvps/travel_fields", prefix: "#{prefix}[travel]", plan: member&.travel_plan, parking: false, arrival_target: false %>
   </div>
 

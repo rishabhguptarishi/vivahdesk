@@ -1,12 +1,12 @@
 <section class="mt-10">
-  <h2 class="text-lg font-semibold"><%= t("weddings.households.history.title") %></h2>
+  <h2 class="section-title"><%= t("weddings.households.history.title") %></h2>
   <% if changes.empty? %>
-    <p class="mt-2 text-sm text-gray-600"><%= t("weddings.households.history.empty") %></p>
+    <p class="mt-2 text-sm text-muted"><%= t("weddings.households.history.empty") %></p>
   <% else %>
-    <ol id="rsvp-history" class="mt-2 divide-y divide-gray-200 text-sm">
+    <ol id="rsvp-history" class="mt-2 divide-y divide-gold-200 text-sm">
       <% changes.each do |change| %>
         <li class="py-2">
-          <span class="text-gray-600"><%= l(change.created_at.in_time_zone(wedding.time_zone), format: t("weddings.households.history.time_format")) %></span>
+          <span class="text-muted"><%= l(change.created_at.in_time_zone(wedding.time_zone), format: t("weddings.households.history.time_format")) %></span>
           <span class="font-medium"><%= change.actor_label %></span>
           <% case change.kind %>
           <% when "token_regenerated" %>

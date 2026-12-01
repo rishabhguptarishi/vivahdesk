@@ -1,5 +1,104 @@
 @import "tailwindcss";
 
+/* VivahDesk look: "Royal Rajwada" colours and type, with "Big and clear" sizing.
+   Text is a little larger than usual and every control is at least 48px tall,
+   because many guests are older relatives opening a link on their phone. */
+
 @theme {
   --font-sans: "Inter", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
+
+  --color-maroon-50: #fbf0f0;
+  --color-maroon-100: #f4dcdd;
+  --color-maroon-600: #8e2a36;
+  --color-maroon-700: #7a1f2b;
+  --color-maroon-800: #5e1520;
+  --color-maroon-900: #4a1018;
+
+  --color-gold-100: #f8ecd2;
+  --color-gold-200: #ecd9ae;
+  --color-gold-300: #d9bd7c;
+  --color-gold-400: #e8a33d;
+  --color-gold-500: #c9a24a;
+  --color-gold-600: #b8651a;
+  --color-gold-700: #8f4c10;
+
+  --color-cream-50: #fffbf4;
+  --color-cream-100: #fbf3e4;
+  --color-cream-200: #f3e6cc;
+
+  --color-ink: #2a1a1c;
+  --color-muted: #6b5459;
+}
+
+@layer base {
+  html { font-size: 17px; }
+  body { @apply bg-cream-100 text-ink; }
+
+  h1, h2, h3 { font-family: var(--font-display); font-variant-numeric: lining-nums; @apply text-maroon-800; }
+
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="submit"], [type="button"], [type="file"]),
+  select,
+  textarea {
+    @apply block min-h-12 w-full rounded-md border border-gold-300 bg-white px-3 text-base text-ink;
+  }
+  textarea { @apply py-2; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    @apply border-maroon-700 outline-2 outline-offset-1 outline-gold-400;
+  }
+  input[type="checkbox"], input[type="radio"] { @apply size-5 shrink-0 accent-maroon-700; }
+  input[type="file"] { @apply block w-full text-sm; }
+  label { @apply text-ink; }
+
+  a, button, summary, [role="button"] { @apply cursor-pointer; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input[type="submit"]:focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold-400;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 py-2 text-center font-semibold transition-colors duration-200;
+  }
+  .btn-primary { @apply bg-maroon-700 text-cream-50 hover:bg-maroon-800; }
+  .btn-secondary { @apply border border-maroon-700/40 bg-white text-maroon-800 hover:bg-maroon-50; }
+  .btn-gold { @apply bg-gold-400 text-maroon-900 hover:bg-gold-300; }
+  .btn-danger { @apply border border-red-700/50 bg-white text-red-800 hover:bg-red-50; }
+  .btn-sm { @apply min-h-10 px-3 py-1 text-sm; }
+  .btn-block { @apply w-full; }
+
+  .card { @apply rounded-lg border border-gold-200 bg-white p-4; }
+  .card-ornate {
+    @apply rounded-sm border-[1.5px] border-gold-500 bg-white p-5;
+    outline: 1px solid var(--color-gold-500);
+    outline-offset: -6px;
+  }
+  .card-dashed { @apply rounded-lg border border-dashed border-gold-300 bg-cream-50 p-4; }
+  .panel { @apply rounded-lg bg-cream-200/60 p-4; }
+
+  .page-title { @apply font-display text-3xl leading-tight text-maroon-800; }
+  .section-title { @apply font-display text-xl text-maroon-800; }
+  .eyebrow { @apply text-sm font-semibold tracking-wide text-gold-700 uppercase; }
+  .muted { @apply text-muted; }
+  .field-label { @apply block text-sm font-semibold text-ink; }
+  .hint { @apply text-sm text-muted; }
+
+  .link { @apply font-medium text-maroon-700 underline decoration-gold-400 decoration-2 underline-offset-4 hover:text-maroon-900; }
+  .back-link { @apply inline-flex min-h-10 items-center text-sm font-medium text-muted underline underline-offset-4 hover:text-maroon-800; }
+
+  .alert-error { @apply rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-800; }
+  .alert-notice { @apply rounded-md border border-green-200 bg-green-50 px-4 py-3 text-green-900; }
+  .alert-warning { @apply rounded-md border border-gold-300 bg-gold-100 px-4 py-3 text-gold-700; }
+
+  .stat { @apply rounded-lg border border-gold-200 bg-white p-4; }
+  .stat-value { @apply font-display text-3xl text-maroon-800 lining-nums tabular-nums; }
+  .stat-label { @apply text-sm text-muted; }
+
+  .choice { @apply flex min-h-12 items-center gap-3 rounded-md border border-gold-300 bg-white px-4 font-medium has-checked:border-maroon-700 has-checked:bg-maroon-50; }
+
+  .ornament { @apply my-4 flex items-center gap-3 text-gold-500; }
+  .ornament::before, .ornament::after { content: ""; @apply h-px flex-1 bg-gold-300; }
+  .ornament > span { @apply size-2 rotate-45 bg-gold-500; }
+
+  .rajwada-strip { border-top: 6px double var(--color-gold-500); }
 }

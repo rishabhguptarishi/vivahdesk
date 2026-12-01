@@ -1,26 +1,26 @@
-<%= link_to t("weddings.imports.new.back"), new_wedding_import_path(Current.wedding), class: "text-sm text-gray-600 underline" %>
-<h1 class="mt-4 text-2xl font-bold"><%= t(".title") %></h1>
+<%= link_to t("weddings.imports.new.back"), new_wedding_import_path(Current.wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
 
 <% if @result.errors.any? %>
   <p class="mt-3 font-medium text-red-700"><%= t(".errors", count: @result.errors.size) %></p>
-  <ul class="mt-2 space-y-1 rounded-md bg-red-50 p-3 text-sm text-red-700">
+  <ul class="mt-2 space-y-1 alert-error text-sm">
     <% @result.errors.each do |error| %>
       <li><%= t(".line", line: error.line) %>: <%= error.message %></li>
     <% end %>
   </ul>
-  <p class="mt-3 text-sm text-gray-600"><%= t(".fix_and_retry") %></p>
+  <p class="mt-3 text-sm text-muted"><%= t(".fix_and_retry") %></p>
 <% else %>
-  <p class="mt-3 text-gray-700"><%= t(".summary", count: @result.rows.size) %></p>
+  <p class="mt-3 text-muted"><%= t(".summary", count: @result.rows.size) %></p>
   <ul class="mt-3 space-y-2">
     <% @result.rows.each do |row| %>
-      <li class="rounded-md border border-gray-200 p-3">
+      <li class="card">
         <span class="font-semibold"><%= row.name %></span>
-        <span class="block text-sm text-gray-600"><%= Current.wedding.side_label(row.side) %> &middot; <%= row.guests.map(&:name).join(", ") %></span>
+        <span class="block text-sm text-muted"><%= Current.wedding.side_label(row.side) %> &middot; <%= row.guests.map(&:name).join(", ") %></span>
       </li>
     <% end %>
   </ul>
   <%= form_with url: wedding_imports_path(Current.wedding), data: { turbo: false }, class: "mt-4" do |f| %>
     <%= f.hidden_field :csv, value: @import.text %>
-    <%= f.submit t(".confirm"), class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
+    <%= f.submit t(".confirm"), class: "btn btn-primary" %>
   <% end %>
 <% end %>

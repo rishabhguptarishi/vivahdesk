@@ -2,38 +2,38 @@
 <div class="mx-auto w-full md:w-2/3">
   <div class="mb-8">
     <%= render "shared/brand", size: :large %>
-    <p class="mt-2 text-gray-600"><%= t("app.tagline") %></p>
+    <p class="mt-2 text-muted"><%= t("app.tagline") %></p>
   </div>
   <% if alert %>
-    <p class="mb-5 inline-block rounded-lg bg-red-50 px-3 py-2 font-medium text-red-600" id="alert"><%= alert %></p>
+    <p class="alert-error mb-5" id="alert"><%= alert %></p>
   <% end %>
 
   <% if @pending_email %>
-    <h1 class="text-3xl font-bold"><%= t("sessions.code.title") %></h1>
-    <p class="mt-2 text-gray-600"><%= t("sessions.code.hint", email: @pending_email) %></p>
+    <h1 class="page-title"><%= t("sessions.code.title") %></h1>
+    <p class="mt-2 text-muted"><%= t("sessions.code.hint", email: @pending_email) %></p>
     <%= form_with url: session_path, class: "contents" do |form| %>
       <%= form.hidden_field :email, value: @pending_email %>
       <div class="my-5">
         <%= form.text_field :code, required: true, autofocus: true, inputmode: "numeric", autocomplete: "one-time-code",
               maxlength: 6, pattern: "[0-9]{6}", placeholder: t("sessions.code.placeholder"),
-              class: "mt-2 block w-full rounded-md border border-gray-400 px-3 py-2 text-2xl tracking-widest" %>
+              class: "mt-2 text-2xl tracking-widest" %>
       </div>
-      <%= form.submit t("sessions.code.submit"), class: "w-full cursor-pointer rounded-md bg-gray-900 px-4 py-2.5 font-medium text-white sm:w-auto" %>
+      <%= form.submit t("sessions.code.submit"), class: "btn btn-primary w-full sm:w-auto" %>
     <% end %>
     <div class="mt-6 flex flex-wrap gap-4 text-sm">
-      <%= button_to t("sessions.code.resend"), session_path, params: { email: @pending_email }, class: "underline" %>
-      <%= button_to t("sessions.code.change_email"), pending_session_path, method: :delete, class: "underline" %>
+      <%= button_to t("sessions.code.resend"), session_path, params: { email: @pending_email }, class: "link" %>
+      <%= button_to t("sessions.code.change_email"), pending_session_path, method: :delete, class: "link" %>
     </div>
   <% else %>
-    <h1 class="text-3xl font-bold"><%= t("sessions.new.title") %></h1>
-    <p class="mt-2 text-gray-600"><%= t("sessions.new.hint") %></p>
+    <h1 class="page-title"><%= t("sessions.new.title") %></h1>
+    <p class="mt-2 text-muted"><%= t("sessions.new.hint") %></p>
     <%= form_with url: session_path, class: "contents" do |form| %>
       <div class="my-5">
         <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username",
               placeholder: t("sessions.new.email_placeholder"),
-              class: "mt-2 block w-full rounded-md border border-gray-400 px-3 py-2" %>
+              class: "mt-2" %>
       </div>
-      <%= form.submit t("sessions.new.submit"), class: "w-full cursor-pointer rounded-md bg-gray-900 px-4 py-2.5 font-medium text-white sm:w-auto" %>
+      <%= form.submit t("sessions.new.submit"), class: "btn btn-primary w-full sm:w-auto" %>
     <% end %>
   <% end %>
 </div>

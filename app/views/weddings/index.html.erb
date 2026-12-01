@@ -1,31 +1,31 @@
 <%= render "shared/flash" %>
-<h1 class="text-2xl font-bold"><%= t("weddings.index.title") %></h1>
+<h1 class="page-title"><%= t("weddings.index.title") %></h1>
 <% if @weddings.empty? %>
-  <p class="mt-4 text-gray-600"><%= t("weddings.index.empty") %></p>
+  <p class="mt-4 text-muted"><%= t("weddings.index.empty") %></p>
 <% else %>
   <ul class="mt-4 space-y-2">
     <% @weddings.each do |wedding| %>
       <li>
-        <%= link_to wedding_path(wedding), class: "block rounded-md border border-gray-200 p-4" do %>
+        <%= link_to wedding_path(wedding), class: "block card" do %>
           <span class="font-semibold"><%= wedding.title %></span>
-          <span class="block text-sm text-gray-600"><%= l(wedding.starts_on, format: :long) %></span>
+          <span class="block text-sm text-muted"><%= l(wedding.starts_on, format: :long) %></span>
         <% end %>
       </li>
     <% end %>
   </ul>
 <% end %>
 <% if @recently_deleted.any? %>
-  <h2 class="mt-8 text-lg font-semibold"><%= t("weddings.index.recently_deleted") %></h2>
-  <p class="text-sm text-gray-600"><%= t("weddings.index.recently_deleted_hint", days: Wedding::RESTORE_WINDOW.in_days.to_i) %></p>
+  <h2 class="section-title mt-8"><%= t("weddings.index.recently_deleted") %></h2>
+  <p class="text-sm text-muted"><%= t("weddings.index.recently_deleted_hint", days: Wedding::RESTORE_WINDOW.in_days.to_i) %></p>
   <ul class="mt-2 space-y-2">
     <% @recently_deleted.each do |wedding| %>
-      <li class="flex items-center justify-between rounded-md border border-gray-200 p-4">
+      <li class="flex items-center justify-between card">
         <span class="font-semibold"><%= wedding.title %></span>
-        <%= button_to t("weddings.index.restore"), restore_wedding_path(wedding), class: "rounded-md border border-gray-300 px-3 py-1" %>
+        <%= button_to t("weddings.index.restore"), restore_wedding_path(wedding), class: "btn btn-secondary btn-sm" %>
       </li>
     <% end %>
   </ul>
 <% end %>
-<%= link_to t("weddings.index.new"), new_wedding_path, class: "mt-6 inline-block rounded-md bg-gray-900 px-4 py-2 text-white" %>
-<p class="mt-8 text-sm text-gray-600"><%= t("weddings.index.signed_in_as", email: Current.user.email) %></p>
-<%= button_to t("weddings.index.sign_out"), session_path, method: :delete, class: "mt-2 rounded-md border border-gray-300 px-4 py-2" %>
+<%= link_to t("weddings.index.new"), new_wedding_path, class: "btn btn-primary mt-6" %>
+<p class="mt-8 text-sm text-muted"><%= t("weddings.index.signed_in_as", email: Current.user.email) %></p>
+<%= button_to t("weddings.index.sign_out"), session_path, method: :delete, class: "mt-2 btn btn-secondary" %>

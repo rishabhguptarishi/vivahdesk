@@ -3,8 +3,8 @@
   <p class="font-medium"><%= ask_question.question %></p>
   <% if ask_question.pending? %>
     <%= turbo_stream_from ask_question %>
-    <p class="mt-1 text-sm text-gray-600" aria-live="polite"><%= t("asks.thinking") %></p>
+    <p class="mt-1 text-sm text-muted" aria-live="polite"><%= t("asks.thinking") %></p>
   <% else %>
-    <p class="mt-1 whitespace-pre-line text-gray-800" aria-live="polite"><%= ask_question.answer %></p>
+    <p class="mt-1 whitespace-pre-line text-ink" aria-live="polite"><%= ask_question.answer %></p>
   <% end %>
 </li>

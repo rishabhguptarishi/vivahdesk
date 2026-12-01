@@ -1,12 +1,12 @@
 <%# locals: (url:, method:, household:, members:, family_plan:, organizer:, submit_label:) %>
 <%# The family answer form shared by the guest page and the organizer entry page. %>
-<% field = "mt-1 block min-h-11 w-full rounded-md border border-gray-300 px-3" %>
+<% field = "mt-1" %>
 <%= form_with url:, method:, class: "mt-6 space-y-8", data: { turbo: false, controller: "family-members" } do %>
   <fieldset>
-    <legend class="text-lg font-semibold"><%= t(".attend") %></legend>
+    <legend class="section-title"><%= t(".attend") %></legend>
     <div class="mt-2 space-y-2">
       <% %w[attending declined].each do |answer| %>
-        <label for="response_<%= answer %>" class="flex min-h-11 items-center gap-3 rounded-md border border-gray-300 px-3">
+        <label for="response_<%= answer %>" class="choice">
           <%= radio_button_tag "response", answer, household.response == answer, data: { action: "family-members#syncResponse", family_members_target: "response" } %>
           <%= answer == "attending" ? t(".coming") : t(".not_coming") %>
         </label>
@@ -16,8 +16,8 @@
 
   <div data-family-members-target="attendingOnly" class="space-y-8">
     <section>
-      <h2 class="text-lg font-semibold"><%= t(".members") %></h2>
-      <p class="text-sm text-gray-700"><%= t(".members_hint") %></p>
+      <h2 class="section-title"><%= t(".members") %></h2>
+      <p class="hint mt-1"><%= t(".members_hint") %></p>
       <div class="mt-3 space-y-3" data-family-members-target="rows" data-action="change->family-members#toggleTravel">
         <% members.each_with_index do |member, index| %>
           <%= render "guest/rsvps/member_fields", member:, index:, organizer: %>
@@ -28,27 +28,27 @@
         <%= render "guest/rsvps/member_fields", member: nil, index: "NEW_RECORD", organizer:, removable_row: true %>
       </template>
       <button type="button" hidden data-family-members-target="addButton" data-action="family-members#add"
-              class="mt-3 min-h-11 w-full rounded-md border border-gray-300 px-4 py-2 font-medium"><%= t(".add_person") %></button>
+              class="btn btn-secondary btn-block mt-3"><%= t(".add_person") %></button>
 
       <% saved_members = members.select(&:persisted?) %>
       <% if organizer && saved_members.size > 1 %>
         <div class="mt-4">
-          <label for="main_contact_id" class="text-sm font-medium"><%= t(".main_contact") %></label>
+          <label for="main_contact_id" class="field-label"><%= t(".main_contact") %></label>
           <%= select_tag :main_contact_id, options_from_collection_for_select(saved_members, :id, :name, @main_contact_id || saved_members.find(&:main_contact?)&.id), id: "main_contact_id", class: field %>
         </div>
       <% end %>
     </section>
 
     <section>
-      <h2 class="text-lg font-semibold"><%= t(".travel") %></h2>
-      <p class="text-sm text-gray-700"><%= t(".travel_hint") %></p>
+      <h2 class="section-title"><%= t(".travel") %></h2>
+      <p class="hint mt-1"><%= t(".travel_hint") %></p>
       <%= render "guest/rsvps/travel_fields", prefix: "travel", plan: family_plan, parking: true, arrival_target: true %>
     </section>
   </div>
 
   <section>
-    <label for="dietary_note" class="text-lg font-semibold"><%= t(".dietary_note") %></label>
-    <p class="text-sm text-gray-700"><%= t(".dietary_hint") %></p>
+    <label for="dietary_note" class="section-title"><%= t(".dietary_note") %></label>
+    <p class="hint mt-1"><%= t(".dietary_hint") %></p>
     <%= text_area_tag :dietary_note, household.dietary_note, id: "dietary_note", rows: 3, maxlength: 500, class: "#{field} py-2" %>
   </section>
 
@@ -60,5 +60,5 @@
     </label>
   </section>
 
-  <%= submit_tag submit_label, class: "min-h-11 w-full rounded-md bg-gray-900 px-4 py-2 font-medium text-white" %>
+  <%= submit_tag submit_label, class: "btn btn-primary btn-block min-h-14 text-lg" %>
 <% end %>

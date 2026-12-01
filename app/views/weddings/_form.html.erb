@@ -1,10 +1,10 @@
 <%= form_with model: wedding, class: "mt-4 space-y-4" do |f| %>
   <% if wedding.errors.any? %>
-    <ul class="rounded-md bg-red-50 p-3 text-sm text-red-700">
+    <ul class="alert-error text-sm">
       <% wedding.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
     </ul>
   <% end %>
-  <% field = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+  <% field = "mt-1 block w-full" %>
   <div><%= f.label :title, class: "font-medium" %><%= f.text_field :title, required: true, class: field %></div>
   <div><%= f.label :starts_on, class: "font-medium" %><%= f.date_field :starts_on, required: true, class: field %></div>
   <div><%= f.label :ends_on, class: "font-medium" %><%= f.date_field :ends_on, required: true, class: field %></div>
@@ -21,13 +21,13 @@
     <div>
       <%= f.label :whatsapp_template, class: "font-medium" %>
       <%= f.text_area :whatsapp_template, rows: 4, placeholder: t("whatsapp.default_template"), aria_describedby: "whatsapp_template_hint", class: field %>
-      <p id="whatsapp_template_hint" class="mt-1 text-sm text-gray-600"><%= t("weddings.form.whatsapp_hint") %></p>
-      <ul class="mt-1 text-sm text-gray-600">
+      <p id="whatsapp_template_hint" class="mt-1 text-sm text-muted"><%= t("weddings.form.whatsapp_hint") %></p>
+      <ul class="mt-1 text-sm text-muted">
         <li><code>{household}</code> &ndash; <%= t("weddings.form.placeholders.household") %></li>
         <li><code>{wedding}</code> &ndash; <%= t("weddings.form.placeholders.wedding") %></li>
         <li><code>{link}</code> &ndash; <%= t("weddings.form.placeholders.link") %></li>
       </ul>
     </div>
   <% end %>
-  <%= f.submit submit, class: "rounded-md bg-gray-900 px-4 py-2 text-white" %>
+  <%= f.submit submit, class: "btn btn-primary" %>
 <% end %>
