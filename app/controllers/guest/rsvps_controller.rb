@@ -27,7 +27,10 @@ class Guest::RsvpsController < ApplicationController
 
   private
 
-  def load_household = @household = current_guest_session.household
+  def load_household
+    @household = current_guest_session.household
+    @own_phone = current_guest_session.phone
+  end
 
   def render_page(status: :ok, submitted: nil)
     @events = @wedding.events.where(visible_to_guests: true).merge(Event.ordered).includes(:menu_items).to_a

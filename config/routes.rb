@@ -56,6 +56,8 @@ Rails.application.routes.draw do
   patch "w/:invite_token/family", to: "guest/rsvps#update", format: false
   post "w/:invite_token/family/push_subscription", to: "guest/push_subscriptions#create", as: :guest_push_subscription, format: false
   delete "w/:invite_token/family/push_subscription", to: "guest/push_subscriptions#destroy", format: false
+  post "w/:invite_token/family/login_numbers", to: "guest/login_numbers#create", as: :guest_login_numbers, format: false
+  delete "w/:invite_token/family/login_numbers/:id", to: "guest/login_numbers#destroy", as: :guest_login_number, format: false
   post "w/:invite_token/family/asks", to: "guest/asks#create", as: :guest_asks, format: false
   get "w/:invite_token/family/asks/:id", to: "guest/asks#show", as: :guest_ask, format: false
 

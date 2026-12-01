@@ -410,6 +410,12 @@ en:
       invalid:
         title: "Link not found"
         body: "This link is not valid. Please check it, or contact the hosts."
+    login_numbers:
+      added: "Added a login number for %{name}."
+      cannot_remove_own: "You can't remove the number you are logged in with, or the last number of the family."
+      invalid_phone: "Please enter a valid mobile number."
+      removed: "Removed the login number of %{name}."
+      taken: "This number is already used by another guest. Ask the hosts to move it."
     logins:
       channel_sms: "SMS"
       channel_whatsapp: "WhatsApp"
@@ -440,6 +446,21 @@ en:
       send_failed_try_sms: "We couldn't send the code by WhatsApp. Please try SMS instead."
       unavailable: "Login by phone is not available yet, please contact the hosts."
     rsvps:
+      login_numbers:
+        add: "Add number"
+        add_title: "Add a login number"
+        current: "You're logged in with this number"
+        explainer: "Anyone with one of these numbers can log in and change your family's reply."
+        new_name: "Name (only for someone new)"
+        new_name_hint: "Fill this in only if you chose Someone new."
+        phone_hint: "India (+91) numbers need no country code."
+        phone_label: "Mobile number"
+        phone_placeholder: "98765 43210"
+        remove: "Remove"
+        remove_named: "Remove the number of %{name}"
+        someone_new: "Someone new"
+        title: "Login numbers"
+        whose: "Whose number is it?"
       reminders:
         turn_on: "Remind me when events start"
         enabled: "Reminders on"

@@ -20,6 +20,7 @@
   <% end %>
 <% end %>
 
+<%= render "login_numbers", household: @household, own_phone: @own_phone %>
 <%= render "reminders" %>
 <%= render "privacy" %>
 <%= button_to t(".log_out"), guest_login_path(invite_token: @wedding.invite_token, locale: chosen_locale), method: :delete, class: "btn btn-secondary btn-block mt-6" %>
