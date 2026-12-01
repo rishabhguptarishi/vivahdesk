@@ -1,0 +1,6 @@
+<%# locals: (size: :small) %>
+<% large = size == :large %>
+<%= link_to root_path, class: "inline-flex items-center #{large ? 'gap-3' : 'gap-2'}" do %>
+  <%= image_tag "/icon.svg", alt: "", width: (large ? 48 : 28), height: (large ? 48 : 28), class: "shrink-0" %>
+  <span class="<%= large ? 'text-2xl' : 'text-lg' %> font-semibold tracking-tight"><span class="text-[#7A1F2B]">Vivah</span><span class="text-[#B8651A]">Desk</span></span>
+<% end %>

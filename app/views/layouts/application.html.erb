@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#7A1F2B">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -32,8 +33,9 @@
         <%= t("app.demo_banner") %>
       </div>
     <% end %>
-    <div class="mx-auto flex w-full max-w-3xl justify-end px-4 pt-3">
-      <%= render "shared/locale_switch", persist: authenticated? %>
+    <div class="mx-auto flex w-full max-w-3xl items-center gap-4 px-4 pt-3">
+      <%= render "shared/brand" unless content_for?(:hide_header_brand) %>
+      <div class="ml-auto"><%= render "shared/locale_switch", persist: authenticated? %></div>
     </div>
     <% if content_for?(:nav) %>
       <nav class="border-b border-gray-200 px-4 py-3">
