@@ -53,4 +53,30 @@ RSpec.describe "Wedding settings", type: :request do
     patch wedding_path(wedding), params: { wedding: { whatsapp_template: "x" } }
     expect(response).to have_http_status(:not_found)
   end
+
+  describe "Google Maps place search script" do
+    around do |example|
+      old = Rails.configuration.x.google_maps_browser_key
+      example.run
+    ensure
+      Rails.configuration.x.google_maps_browser_key = old
+    end
+
+    it "loads the Maps script when a browser key is configured" do
+      Rails.configuration.x.google_maps_browser_key = "test-key"
+      sign_in(user)
+      get edit_wedding_path(wedding)
+      src = Nokogiri::HTML(response.body).at_css("script[src^='https://maps.googleapis.com/maps/api/js']")["src"]
+      expect(src).to start_with("https://maps.googleapis.com/maps/api/js?key=test-key")
+      expect(src).to include("libraries=places", "loading=async", "callback=placeSearchReady")
+    end
+
+    it "omits the script and keeps the plain address field without a key" do
+      Rails.configuration.x.google_maps_browser_key = nil
+      sign_in(user)
+      get edit_wedding_path(wedding)
+      expect(response.body).not_to include("maps.googleapis.com")
+      expect(Nokogiri::HTML(response.body).at_css("textarea[name='wedding[address]']")).to be_present
+    end
+  end
 end

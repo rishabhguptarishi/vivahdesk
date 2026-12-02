@@ -1,0 +1,6 @@
+<% if (key = Rails.configuration.x.google_maps_browser_key).present? %>
+  <% content_for :head do %>
+    <%= javascript_tag "window.placeSearchReady = function () { window.dispatchEvent(new Event('place-search:ready')) }" %>
+    <%= javascript_include_tag "https://maps.googleapis.com/maps/api/js?key=#{ERB::Util.url_encode(key)}&libraries=places&loading=async&callback=placeSearchReady", async: true %>
+  <% end %>
+<% end %>

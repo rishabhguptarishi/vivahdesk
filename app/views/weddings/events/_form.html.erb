@@ -1,3 +1,4 @@
+<%= render "shared/google_maps_script" %>
 <% zone = Current.wedding.time_zone %>
 <% field = "mt-1 block w-full" %>
 <%= form_with model: event, url: (event.persisted? ? wedding_event_path(Current.wedding, event) : wedding_events_path(Current.wedding)), class: "mt-4 space-y-4" do |f| %>

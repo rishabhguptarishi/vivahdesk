@@ -10,6 +10,7 @@ Rails.application.configure do
   config.x.otp_sender = "Otp::LogSender"
   config.x.whatsapp_provider = ENV["WHATSAPP_PROVIDER"].presence || "Whatsapp::LogOnly"
   config.x.whatsapp_reminder_template = ENV["WHATSAPP_REMINDER_TEMPLATE"].presence || "event_reminder"
+  config.x.google_maps_browser_key = ENV["GOOGLE_MAPS_BROWSER_KEY"].presence
 
   # Settings specified here will take precedence over those in config/application.rb.
 
