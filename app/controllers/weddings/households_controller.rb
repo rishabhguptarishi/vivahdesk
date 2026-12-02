@@ -89,9 +89,12 @@ class Weddings::HouseholdsController < ApplicationController
   # The household-level phone is not a login number by itself: logging in is by
   # members' phones. So it goes onto the main contact when they have none (the
   # Guest validation then keeps it unique in the wedding). A family without
-  # members has nowhere to put it.
+  # members has nowhere to put it. Only a new family or a changed phone is
+  # copied, so editing anything else never brings back a number the organizer
+  # removed from the main contact, or trips over an old duplicate.
   def copy_phone_to_main_contact(target)
     return if @household.phone.blank?
+    return if @household.persisted? && PhoneNumber.normalize(@household.phone.to_s.strip) == @household.phone_was
 
     members = @household.guests.reject(&:marked_for_destruction?)
     main = target || members.find(&:main_contact?) || members.first

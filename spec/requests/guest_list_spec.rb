@@ -180,6 +180,31 @@ RSpec.describe "Guest list", type: :request do
       expect(main.reload.phone).to eq("+919811111222")
     end
 
+    it "does not put back a number the organizer removed when another field is edited" do
+      household = household("Rao", guests: [])
+      household.update_columns(phone: "+919811111222")
+      main = create(:guest, household:, name: "Rao Sr", main_contact: true)
+      patch wedding_household_path(wedding, household),
+            params: { household: { name: "Rao family", side: "both", phone: "+91 98111 11222",
+                                   guests_attributes: { "0" => { id: main.id, name: "Rao Sr" } } } }
+      expect(response).to redirect_to(wedding_households_path(wedding))
+      expect(household.reload.name).to eq("Rao family")
+      expect(main.reload.phone).to be_nil
+    end
+
+    it "saves an unrelated edit when the family phone is an old duplicate of another family's number" do
+      create(:guest, household: household("Other"), name: "Mohan", phone: "+919811111222")
+      household = household("Rao", guests: [])
+      household.update_columns(phone: "+919811111222")
+      main = create(:guest, household:, name: "Rao Sr", main_contact: true)
+      patch wedding_household_path(wedding, household),
+            params: { household: { name: "Rao", side: "both", phone: "+919811111222", notes: "Late arrival",
+                                   guests_attributes: { "0" => { id: main.id, name: "Rao Sr" } } } }
+      expect(response).to redirect_to(wedding_households_path(wedding))
+      expect(household.reload.notes).to eq("Late arrival")
+      expect(main.reload.phone).to be_nil
+    end
+
     it "shows the conflict when the family phone is already another family's login number" do
       create(:guest, household: household("Other"), name: "Mohan", phone: "+919876543210")
       expect { post wedding_households_path(wedding), params: params }.not_to change(Household, :count)
