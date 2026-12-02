@@ -53,6 +53,11 @@ en:
     hi: "हिन्दी"
   locale_switch:
     label: "Language"
+  account_menu:
+    label: "Account"
+    signed_in_as: "Signed in as"
+    weddings: "Your weddings"
+    sign_out: "Sign out"
   theme_toggle:
     to_day: "Day"
     to_night: "Night"
@@ -86,8 +91,6 @@ en:
       title: "Your weddings"
       empty: "You are not part of any wedding yet."
       new: "Create a wedding"
-      signed_in_as: "Signed in as %{email}"
-      sign_out: "Sign out"
       recently_deleted: "Recently deleted"
       recently_deleted_hint: "Weddings you deleted stay here for %{days} days. Restore one to get everything back."
       restore: "Restore"
@@ -117,6 +120,8 @@ en:
       create:
         queued: "Your export is being prepared. We will email you a download link shortly."
     form:
+      rsvp_deadline_hint: "Optional. Guests can reply until the end of this day. It must be on or before the start date."
+      cover_image_hint: "Optional. Shown at the top of the guest invite page and of this wedding's page, and as the picture when the invite link is shared on WhatsApp. JPG, PNG or WebP, up to %{size} MB. A wide photo works best."
       whatsapp_hint: "The message organizers share on WhatsApp with the invite link. Leave blank to use the default message in the wedding's language."
       placeholders:
         wedding: "the wedding's title"
@@ -760,6 +765,11 @@ en:
           attributes:
             ends_on:
               on_or_after_start: "must be on or after the start date"
+            rsvp_deadline_on:
+              on_or_before_start: "must be on or before the start date"
+            cover_image:
+              content_type: "must be a JPG, PNG or WebP image"
+              too_large: "must be smaller than %{size} MB"
   asks:
     box:
       title: "Ask"

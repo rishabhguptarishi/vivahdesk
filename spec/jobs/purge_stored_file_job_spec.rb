@@ -30,10 +30,10 @@ RSpec.describe PurgeStoredFileJob do
   end
 
   it "does nothing to an attached blob" do
-    wedding = create(:wedding)
-    wedding.cover_image.attach(blob)
-    described_class.perform_now(blob.id)
-    expect(ActiveStorage::Blob.where(id: blob.id)).to exist
+    image = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("img"), filename: "c.png", content_type: "image/png")
+    create(:wedding).cover_image.attach(image)
+    described_class.perform_now(image.id)
+    expect(ActiveStorage::Blob.where(id: image.id)).to exist
   end
 
   it "discards when the blob is already gone" do

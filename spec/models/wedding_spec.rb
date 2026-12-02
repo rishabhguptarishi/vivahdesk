@@ -83,6 +83,43 @@ RSpec.describe Wedding, type: :model do
     end
   end
 
+  describe "RSVP deadline rules" do
+    it "allows a deadline on or before the start date, or none" do
+      expect(build(:wedding, rsvp_deadline_on: Date.new(2027, 2, 12))).to be_valid
+      expect(build(:wedding, rsvp_deadline_on: Date.new(2027, 1, 31))).to be_valid
+      expect(build(:wedding, rsvp_deadline_on: nil)).to be_valid
+    end
+
+    it "allows a past date, which closes replies" do
+      expect(build(:wedding, rsvp_deadline_on: Date.new(2020, 1, 1))).to be_valid
+    end
+
+    it "refuses a deadline after the start date" do
+      wedding = build(:wedding, rsvp_deadline_on: Date.new(2027, 2, 13))
+      expect(wedding).not_to be_valid
+      expect(wedding.errors.of_kind?(:rsvp_deadline_on, :on_or_before_start)).to be(true)
+    end
+  end
+
+  describe "cover image" do
+    it "accepts a JPG, PNG or WebP up to 10 MB" do
+      wedding.cover_image.attach(io: StringIO.new("img"), filename: "c.webp", content_type: "image/webp")
+      expect(wedding).to be_valid
+    end
+
+    it "refuses other file types" do
+      wedding.cover_image.attach(io: StringIO.new("%PDF"), filename: "c.pdf", content_type: "application/pdf")
+      expect(wedding).not_to be_valid
+      expect(wedding.errors.of_kind?(:cover_image, :content_type)).to be(true)
+    end
+
+    it "refuses a file over 10 MB" do
+      wedding.cover_image.attach(io: StringIO.new("x" * (10.megabytes + 1)), filename: "c.jpg", content_type: "image/jpeg")
+      expect(wedding).not_to be_valid
+      expect(wedding.errors.of_kind?(:cover_image, :too_large)).to be(true)
+    end
+  end
+
   it "limits the WhatsApp template to 1000 characters" do
     expect(build(:wedding, whatsapp_template: "a" * 1000)).to be_valid
     expect(build(:wedding, whatsapp_template: "a" * 1001)).not_to be_valid

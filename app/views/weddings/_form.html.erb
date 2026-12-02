@@ -15,8 +15,19 @@
   </div>
   <div><%= f.label :bride_side_label, class: "font-medium" %><%= f.text_field :bride_side_label, placeholder: t("weddings.sides.bride"), class: field %></div>
   <div><%= f.label :groom_side_label, class: "font-medium" %><%= f.text_field :groom_side_label, placeholder: t("weddings.sides.groom"), class: field %></div>
-  <div><%= f.label :rsvp_deadline_on, class: "font-medium" %><%= f.date_field :rsvp_deadline_on, class: field %></div>
-  <div><%= f.label :cover_image, class: "font-medium" %><%= f.file_field :cover_image, accept: "image/*", class: field %></div>
+  <div>
+    <%= f.label :rsvp_deadline_on, class: "font-medium" %>
+    <%= f.date_field :rsvp_deadline_on, max: wedding.starts_on, aria_describedby: "rsvp_deadline_hint", class: field %>
+    <p id="rsvp_deadline_hint" class="mt-1 text-sm text-muted"><%= t("weddings.form.rsvp_deadline_hint") %></p>
+  </div>
+  <div>
+    <%= f.label :cover_image, class: "font-medium" %>
+    <% if wedding.cover_image.attached? && wedding.cover_image.blob.persisted? %>
+      <%= image_tag wedding.cover_image, class: "mt-2 h-32 w-full rounded-xl object-cover", alt: "" %>
+    <% end %>
+    <%= f.file_field :cover_image, accept: Wedding::COVER_IMAGE_TYPES.join(","), aria_describedby: "cover_image_hint", class: field %>
+    <p id="cover_image_hint" class="mt-1 text-sm text-muted"><%= t("weddings.form.cover_image_hint", size: Wedding::COVER_IMAGE_MAX_SIZE / 1.megabyte) %></p>
+  </div>
   <% if wedding.persisted? %>
     <div>
       <%= f.label :whatsapp_template, class: "font-medium" %>

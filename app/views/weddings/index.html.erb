@@ -27,5 +27,3 @@
   </ul>
 <% end %>
 <%= link_to t("weddings.index.new"), new_wedding_path, class: "btn btn-primary mt-6" %>
-<p class="mt-8 text-sm text-muted"><%= t("weddings.index.signed_in_as", email: Current.user.email) %></p>
-<%= button_to t("weddings.index.sign_out"), session_path, method: :delete, class: "mt-2 btn btn-secondary" %>

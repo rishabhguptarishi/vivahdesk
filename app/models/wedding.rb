@@ -1,6 +1,8 @@
 class Wedding < ApplicationRecord
   SIDES = %i[bride groom both].freeze
   RESTORE_WINDOW = 14.days
+  COVER_IMAGE_TYPES = %w[image/jpeg image/png image/webp].freeze
+  COVER_IMAGE_MAX_SIZE = 10.megabytes
 
   class RestoreExpired < StandardError; end
 
@@ -28,6 +30,8 @@ class Wedding < ApplicationRecord
   validate :time_zone_known
   validates :default_locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }
   validate :ends_on_not_before_starts_on
+  validate :rsvp_deadline_in_range
+  validate :cover_image_acceptable
 
   scope :kept, -> { where(discarded_at: nil) }
   # Deleted, but still inside the window in which the owner can undo it.
@@ -151,5 +155,21 @@ class Wedding < ApplicationRecord
     return unless starts_on && ends_on && ends_on < starts_on
 
     errors.add(:ends_on, :on_or_after_start)
+  end
+
+  # Guests must reply by the day the wedding starts. A past date is allowed:
+  # it is how an organizer closes replies early.
+  def rsvp_deadline_in_range
+    return unless starts_on && rsvp_deadline_on && rsvp_deadline_on > starts_on
+
+    errors.add(:rsvp_deadline_on, :on_or_before_start)
+  end
+
+  def cover_image_acceptable
+    return unless cover_image.attached?
+
+    blob = cover_image.blob
+    errors.add(:cover_image, :content_type) unless COVER_IMAGE_TYPES.include?(blob.content_type)
+    errors.add(:cover_image, :too_large, size: COVER_IMAGE_MAX_SIZE / 1.megabyte) if blob.byte_size > COVER_IMAGE_MAX_SIZE
   end
 end
