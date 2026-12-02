@@ -153,28 +153,6 @@ RSpec.describe "Guest page protection", type: :request do
     end
   end
 
-  describe "#safe_map_url" do
-    it "returns http(s) urls only" do
-      helper = ApplicationController.helpers
-      event.update_column(:map_url, "javascript:alert(1)")
-      expect(helper.safe_map_url(event.reload)).to be_nil
-
-      event.update_column(:map_url, "https://maps.example.com/x")
-      expect(helper.safe_map_url(event.reload)).to eq("https://maps.example.com/x")
-
-      event.update_column(:map_url, "not a url")
-      expect(helper.safe_map_url(event.reload)).to be_nil
-    end
-
-    it "does not render an unsafe link on the page" do
-      event.update_column(:map_url, "javascript:alert(1)")
-      log_in
-      page
-
-      expect(response.body).not_to include("javascript:")
-    end
-  end
-
   describe "rate limiting" do
     # Throttle windows are aligned to the clock minute; freezing at the start of
     # one keeps a slow example from straddling a boundary and resetting a counter.

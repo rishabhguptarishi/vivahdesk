@@ -30,12 +30,6 @@ RSpec.describe Event do
     expect(wedding.events.build.visible_to_guests).to be(true)
   end
 
-  it "only accepts http(s) map links" do
-    expect(build(:event, map_url: "javascript:alert(1)")).not_to be_valid
-    expect(build(:event, map_url: "https://maps.example.com/x")).to be_valid
-    expect(build(:event, map_url: "")).to be_valid
-  end
-
   it "assigns max+1 positions per wedding" do
     a = create(:event, wedding: wedding)
     b = create(:event, wedding: wedding)

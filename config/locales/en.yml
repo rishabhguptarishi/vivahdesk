@@ -714,7 +714,6 @@ en:
         ends_at: "Ends"
         venue_name: "Venue"
         address: "Address"
-        map_url: "Map link"
         dress_code: "Dress code"
         notes: "Notes"
         remind_minutes_before: "Remind guests (minutes before)"

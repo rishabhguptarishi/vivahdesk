@@ -81,6 +81,14 @@ RSpec.describe Weddings::Exporter do
     expect(rows.first["remind_minutes_before"]).to eq("90")
   end
 
+  it "exports place_id with the events and no map_url" do
+    event.update!(address: "Rose Garden, Jaipur", place_id: "ChIJabc")
+    rows = CSV.parse(entries["events.csv"].delete_prefix("\uFEFF"), headers: true)
+    expect(rows.headers).to include("place_id")
+    expect(rows.headers).not_to include("map_url")
+    expect(rows.first["place_id"]).to eq("ChIJabc")
+  end
+
   it "guards formula cells" do
     expect(entries["events.csv"]).to include("'=cmd|calc")
     expect(entries["travel_plans.csv"]).to include("'=cmd|calc")
@@ -100,6 +108,12 @@ RSpec.describe Weddings::Exporter do
     expect(rows.map { |r| r.to_h.slice("asker_type", "status") }).to eq([ { "asker_type" => "guest", "status" => "answered" }, { "asker_type" => "organizer", "status" => "failed" } ])
     expect(rows[0]["question"]).to start_with("'=")
     expect(rows[1]["answer"]).to start_with("'+")
+  end
+
+  it "includes the wedding address and place in the JSON" do
+    wedding.update!(address: "Taj Falaknuma, Hyderabad", place_id: "ChIJ123")
+    json = JSON.parse(entries["wedding.json"])
+    expect(json).to include("address" => "Taj Falaknuma, Hyderabad", "place_id" => "ChIJ123")
   end
 
   it "describes the wedding as JSON without guest link tokens" do

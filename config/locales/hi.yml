@@ -690,7 +690,6 @@ hi:
         ends_at: "समाप्त"
         venue_name: "स्थान"
         address: "पता"
-        map_url: "नक्शे का लिंक"
         dress_code: "परिधान"
         notes: "टिप्पणियाँ"
         remind_minutes_before: "अतिथियों को याद दिलाएँ (कितने मिनट पहले)"

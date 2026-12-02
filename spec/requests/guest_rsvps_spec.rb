@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Guest RSVP page", type: :request do
   let(:wedding) { create(:wedding, title: "Asha & Ravi") }
   let(:household) { create(:household, wedding:, name: "Sharma family") }
-  let!(:sangeet) { create(:event, wedding:, name: "Sangeet", venue_name: "Rose Hall", map_url: "https://maps.example.com/rose", dress_code: "Pastel") }
+  let!(:sangeet) { create(:event, wedding:, name: "Sangeet", venue_name: "Rose Hall", address: "Rose Garden, Jaipur", place_id: "ChIJabc", dress_code: "Pastel") }
   let!(:hidden) { create(:event, wedding:, name: "Secret Brunch", visible_to_guests: false) }
   let!(:asha) { create(:guest, household:, name: "Asha", phone: "+919876543210") }
   let(:travel) { { arrival_on: "2027-02-10", transport_mode: "train" } }
@@ -104,16 +104,17 @@ RSpec.describe "Guest RSVP page", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Asha &amp; Ravi", "Sharma family", "Sangeet", "Rose Hall", "Pastel")
-    expect(response.body).to include('href="https://maps.example.com/rose"')
+    map_link = Maps.url(address: "Rose Garden, Jaipur", place_id: "ChIJabc")
+    expect(response.body).to include(%(href="#{ERB::Util.html_escape(map_link)}" rel="noopener noreferrer"))
     expect(response.body).to include("Will you attend?", "Asha", "Main contact", "Add another person")
     expect(response.body).not_to include("Secret Brunch")
   end
 
-  it "omits the map link when there is no map url" do
-    sangeet.update!(map_url: nil)
+  it "omits the map link when the event has no address" do
+    sangeet.update!(address: nil, place_id: nil)
     get guest_rsvp_path(invite_token: wedding.invite_token)
 
-    expect(response.body).not_to include("maps.example.com")
+    expect(response.body).not_to include("google.com/maps")
   end
 
   it "renders in Hindi" do

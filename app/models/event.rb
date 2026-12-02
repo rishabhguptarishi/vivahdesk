@@ -9,7 +9,6 @@ class Event < ApplicationRecord
 
   validates :name, :starts_at, presence: true
   validates :remind_minutes_before, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 10_080 }
-  validates :map_url, format: { with: %r{\Ahttps?://\S+\z}i }, allow_blank: true
   validate :ends_at_not_before_starts_at
 
   before_create :assign_position

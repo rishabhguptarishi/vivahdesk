@@ -50,7 +50,7 @@ module Weddings
     end
 
     def events
-      cols = %w[id name kind starts_at ends_at venue_name address map_url dress_code notes position visible_to_guests remind_minutes_before]
+      cols = %w[id name kind starts_at ends_at venue_name address place_id dress_code notes position visible_to_guests remind_minutes_before]
       [ cols, Event.where(wedding_id: @wedding.id).order(:position, :id).map { |e| cols.map { |c| e[c] } } ]
     end
 
@@ -116,7 +116,7 @@ module Weddings
 
     def wedding_json
       @wedding.attributes.slice("title", "slug", "time_zone", "default_locale", "starts_on", "ends_on",
-                                "rsvp_deadline_on", "bride_side_label", "groom_side_label", "whatsapp_template",
+                                "rsvp_deadline_on", "address", "place_id", "bride_side_label", "groom_side_label", "whatsapp_template",
                                 "created_at")
     end
   end
