@@ -73,6 +73,6 @@ class WeddingsController < ApplicationController
   # The create form's fields; the edit form adds the settings below.
   def wedding_params(*extra)
     params.expect(wedding: %i[title starts_on ends_on time_zone default_locale bride_side_label
-                              groom_side_label rsvp_deadline_on cover_image] + extra)
+                              groom_side_label rsvp_deadline_on cover_image address place_id] + extra)
   end
 end

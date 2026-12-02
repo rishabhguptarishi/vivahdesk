@@ -9,6 +9,7 @@
       <li class="card">
         <span class="font-semibold"><%= event.name %></span>
         <span class="block text-sm text-muted"><%= t("events.kinds.#{event.kind}") %> &middot; <%= l(event.starts_at.in_time_zone(Current.wedding.time_zone), format: :short) %><% if event.venue_name.present? %> &middot; <%= event.venue_name %><% end %></span>
+        <% if event.venue_name.blank? %><span class="badge mt-1 inline-block"><%= t(".venue_needed") %></span><% end %>
         <% unless event.visible_to_guests %><span class="block text-sm text-muted"><%= t(".hidden") %></span><% end %>
         <div class="mt-2 flex flex-wrap gap-2">
           <% if index > 0 %>

@@ -23,6 +23,24 @@ RSpec.describe "Events", type: :request do
         expect(event.visible_to_guests).to be(true)
       end
 
+      it "starts a new event with the wedding address and no venue name" do
+        wedding.update!(address: "Rambagh Palace, Jaipur", place_id: "ChIJr")
+        get new_wedding_event_path(wedding)
+        doc = Nokogiri::HTML(response.body)
+        expect(doc.at_css("textarea[name='event[address]']").text.strip).to eq("Rambagh Palace, Jaipur")
+        expect(doc.at_css("input[name='event[place_id]']")["value"]).to eq("ChIJr")
+        expect(doc.at_css("input[name='event[venue_name]']")["value"]).to be_blank
+      end
+
+      it "flags events without a venue name" do
+        create(:event, wedding: wedding, name: "Haldi", venue_name: "")
+        create(:event, wedding: wedding, name: "Sangeet", venue_name: "Palace")
+        get wedding_events_path(wedding)
+        items = Nokogiri::HTML(response.body).css("li.card")
+        expect(items.find { |i| i.at_css("span.font-semibold").text == "Haldi" }.text).to include("Venue needed")
+        expect(items.find { |i| i.at_css("span.font-semibold").text == "Sangeet" }.text).not_to include("Venue needed")
+      end
+
       it "re-renders on invalid input" do
         post wedding_events_path(wedding), params: { event: { name: "", starts_at: "" } }
         expect(response).to have_http_status(:unprocessable_content)

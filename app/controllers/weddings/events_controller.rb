@@ -8,7 +8,7 @@ class Weddings::EventsController < ApplicationController
   end
 
   def new
-    @event = Current.wedding.events.build
+    @event = Current.wedding.events.build(address: Current.wedding.address, place_id: Current.wedding.place_id)
   end
 
   def create

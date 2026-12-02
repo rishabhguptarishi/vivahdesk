@@ -12,7 +12,11 @@
   <div><%= f.label :starts_at, class: "font-medium" %><%= f.datetime_local_field :starts_at, required: true, value: event.starts_at&.in_time_zone(zone)&.strftime("%Y-%m-%dT%H:%M"), class: field %></div>
   <div><%= f.label :ends_at, class: "font-medium" %><%= f.datetime_local_field :ends_at, value: event.ends_at&.in_time_zone(zone)&.strftime("%Y-%m-%dT%H:%M"), class: field %></div>
   <div><%= f.label :venue_name, class: "font-medium" %><%= f.text_field :venue_name, class: field %></div>
-  <div><%= f.label :address, class: "font-medium" %><%= f.text_area :address, rows: 2, class: field %></div>
+  <div data-controller="place-search">
+    <%= f.label :address, class: "font-medium" %>
+    <%= f.text_area :address, rows: 2, data: { place_search_target: "address" }, class: field %>
+    <%= f.hidden_field :place_id, data: { place_search_target: "placeId" } %>
+  </div>
   <div><%= f.label :dress_code, class: "font-medium" %><%= f.text_field :dress_code, class: field %></div>
   <div><%= f.label :notes, class: "font-medium" %><%= f.text_area :notes, rows: 3, class: field %></div>
   <div><%= f.label :remind_minutes_before, class: "font-medium" %><%= f.number_field :remind_minutes_before, min: 0, step: 1, class: field %><p class="text-sm text-muted"><%= t("weddings.events.form.remind_hint") %></p></div>

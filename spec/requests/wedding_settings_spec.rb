@@ -17,6 +17,21 @@ RSpec.describe "Wedding settings", type: :request do
     expect(wedding.reload.whatsapp_template).to eq("Join {wedding} {link}")
   end
 
+  it "saves the wedding address and shows it on the wedding page" do
+    sign_in(user)
+    patch wedding_path(wedding), params: { wedding: { address: "Rambagh Palace, Jaipur", place_id: "ChIJr" } }
+    expect(wedding.reload).to have_attributes(address: "Rambagh Palace, Jaipur", place_id: "ChIJr")
+    get wedding_path(wedding)
+    expect(response.body).to include("Rambagh Palace, Jaipur")
+  end
+
+  it "saves the address when creating a wedding" do
+    sign_in(create(:user))
+    post weddings_path, params: { wedding: { title: "Asha & Ravi", starts_on: "2027-02-09", ends_on: "2027-02-10",
+      time_zone: "Asia/Kolkata", default_locale: "en", address: "Rambagh Palace, Jaipur", place_id: "ChIJr" } }
+    expect(Wedding.find_by(title: "Asha & Ravi")).to have_attributes(address: "Rambagh Palace, Jaipur", place_id: "ChIJr")
+  end
+
   it "ignores unpermitted attributes such as the slug" do
     sign_in(user)
     slug = wedding.slug
