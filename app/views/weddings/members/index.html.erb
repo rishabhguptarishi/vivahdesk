@@ -7,10 +7,13 @@
       <span class="font-semibold"><%= membership.user.name.presence || membership.user.email %></span>
       <span class="block text-sm text-muted"><%= t("weddings.roles.#{membership.role}") %><% if membership.label.present? %> &middot; <%= membership.label %><% end %></span>
       <% if Current.membership.owner? %>
-        <div class="mt-2 flex gap-2">
-          <% new_role = membership.owner? ? "organizer" : "owner" %>
-          <%= button_to t(".make_#{new_role}"), wedding_member_path(Current.wedding, membership), method: :patch,
-                params: { membership: { role: new_role } }, class: "btn btn-secondary btn-sm" %>
+        <% name = membership.user.name.presence || membership.user.email %>
+        <div class="mt-2 flex flex-wrap items-center gap-2">
+          <%= form_with scope: :membership, url: wedding_member_path(Current.wedding, membership), method: :patch, class: "flex gap-2" do |f| %>
+            <%= f.select :role, Membership::ROLES.map { |role| [ t("weddings.roles.#{role}"), role ] }, { selected: membership.role },
+                  "aria-label": t(".member_role", name: name) %>
+            <%= f.submit t(".save_role"), class: "btn btn-secondary btn-sm" %>
+          <% end %>
           <%= button_to t(".remove"), wedding_member_path(Current.wedding, membership), method: :delete,
                 class: "btn btn-secondary btn-sm" %>
         </div>

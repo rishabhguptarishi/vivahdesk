@@ -63,6 +63,8 @@ hi:
     roles:
       owner: "स्वामी"
       organizer: "आयोजक"
+      bride: "दुल्हन"
+      groom: "दूल्हा"
     index:
       title: "आपके विवाह"
       empty: "आप अभी किसी विवाह से नहीं जुड़े हैं।"
@@ -411,8 +413,8 @@ hi:
         email_placeholder: "naam@example.com"
         role: "भूमिका"
         send: "आमंत्रण भेजें"
-        make_owner: "स्वामी बनाएँ"
-        make_organizer: "आयोजक बनाएँ"
+        member_role: "%{name} की भूमिका"
+        save_role: "सहेजें"
         remove: "हटाएँ"
       update:
         updated: "भूमिका अपडेट हो गई।"

@@ -52,6 +52,26 @@ RSpec.describe "Members and invites", type: :request do
       expect(other.reload.role).to eq("organizer")
     end
 
+    it "sets a member to groom and shows the role on the page" do
+      member = create(:membership, wedding: wedding, role: "organizer")
+      patch wedding_member_path(wedding, member), params: { membership: { role: "groom" } }
+      expect(member.reload.role).to eq("groom")
+      get wedding_members_path(wedding)
+      expect(response.body).to include(I18n.t("weddings.roles.groom"))
+    end
+
+    it "renders a role select per member" do
+      create(:membership, wedding: wedding, role: "bride")
+      get wedding_members_path(wedding)
+      expect(response.body).to include(%(selected="selected" value="bride"), %(value="groom"))
+    end
+
+    it "cannot change the last owner to bride" do
+      patch wedding_member_path(wedding, owner_membership), params: { membership: { role: "bride" } }
+      expect(owner_membership.reload.role).to eq("owner")
+      expect(flash[:alert]).to eq(I18n.t("weddings.members.last_owner"))
+    end
+
     it "ignores an unknown role" do
       organizer = create(:membership, wedding: wedding, role: "organizer")
       patch wedding_member_path(wedding, organizer), params: { membership: { role: "admin" } }
@@ -124,6 +144,33 @@ RSpec.describe "Members and invites", type: :request do
     end
   end
 
+  context "as a bride" do
+    let(:bride) { create(:user) }
+    let!(:bride_membership) { create(:membership, user: bride, wedding: wedding, role: "bride") }
+
+    before { sign_in(bride) }
+
+    it "opens the guest list, edits an event and edits the wedding" do
+      event = create(:event, wedding: wedding)
+      get wedding_households_path(wedding)
+      expect(response).to have_http_status(:ok)
+      get edit_wedding_event_path(wedding, event)
+      expect(response).to have_http_status(:ok)
+      get edit_wedding_path(wedding)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "gets 403 on export, delete and role changes" do
+      expect { post wedding_exports_path(wedding) }.not_to have_enqueued_job(ExportWeddingJob)
+      expect(response).to have_http_status(:forbidden)
+      expect { delete wedding_path(wedding) }.not_to change(Wedding, :count)
+      expect(response).to have_http_status(:forbidden)
+      patch wedding_member_path(wedding, bride_membership), params: { membership: { role: "owner" } }
+      expect(response).to have_http_status(:forbidden)
+      expect(bride_membership.reload.role).to eq("bride")
+    end
+  end
+
   describe "accepting an invite" do
     let(:invite) { create(:member_invite, wedding: wedding, email: "guest@example.com", role: "organizer") }
     let(:token) { invite.token }
@@ -152,6 +199,12 @@ RSpec.describe "Members and invites", type: :request do
         expect(response).to redirect_to(wedding_path(wedding))
         expect(flash[:notice]).to eq(I18n.t("member_invites.accept.accepted", wedding: wedding.title))
         expect(wedding.memberships.find_by(user: guest).role).to eq("organizer")
+      end
+
+      it "creates a bride membership from a bride invite" do
+        invite.update!(role: "bride")
+        post accept_member_invite_path(token)
+        expect(wedding.memberships.find_by(user: guest).role).to eq("bride")
       end
 
       it "reports a used invite" do

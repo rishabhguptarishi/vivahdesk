@@ -87,6 +87,8 @@ en:
     roles:
       owner: "Owner"
       organizer: "Organizer"
+      bride: "Bride"
+      groom: "Groom"
     index:
       title: "Your weddings"
       empty: "You are not part of any wedding yet."
@@ -435,8 +437,8 @@ en:
         email_placeholder: "name@example.com"
         role: "Role"
         send: "Send invite"
-        make_owner: "Make owner"
-        make_organizer: "Make organizer"
+        member_role: "Role for %{name}"
+        save_role: "Save"
         remove: "Remove"
       update:
         updated: "Role updated."

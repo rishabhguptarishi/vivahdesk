@@ -1,5 +1,5 @@
 class Membership < ApplicationRecord
-  ROLES = %w[owner organizer].freeze
+  ROLES = %w[owner organizer bride groom].freeze
 
   belongs_to :user
   belongs_to :wedding

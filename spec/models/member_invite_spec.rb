@@ -21,6 +21,12 @@ RSpec.describe MemberInvite, type: :model do
 
   it "rejects an unknown role" do
     expect(build(:member_invite, role: "admin")).not_to be_valid
+    expect(build(:member_invite, role: "aunt")).not_to be_valid
+  end
+
+  it "accepts bride and groom" do
+    expect(build(:member_invite, role: "bride")).to be_valid
+    expect(build(:member_invite, role: "groom")).to be_valid
   end
 
   describe "#accept!" do
