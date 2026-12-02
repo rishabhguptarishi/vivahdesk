@@ -172,13 +172,19 @@ login replaces them completely (owner's decision):
   - `Otp::LogSender`: development and test. It writes "Code for +91… is 123456" to the
     log, and keeps sent messages in memory in tests.
 - Configuration via environment: `MSG91_AUTH_KEY`, `MSG91_SMS_TEMPLATE_ID` (DLT
-  approved), `MSG91_SMS_SENDER` (6-letter header), `MSG91_WHATSAPP_NUMBER`,
-  `MSG91_WHATSAPP_TEMPLATE` (Meta approved). If they are missing in production, guest
+  approved; the 6-letter sender header is attached to the template inside MSG91,
+  not sent by the app), `MSG91_WHATSAPP_NUMBER`, `MSG91_WHATSAPP_TEMPLATE` (a
+  Meta-approved authentication template, in English and Hindi). If they are missing in production, guest
   login shows "Login by phone is not available yet, please contact the hosts". It does
   not crash.
-- Message text (EN, and HI for Hindi households and pages): "Your VivahDesk code for
-  {wedding} is {code}. It expires in 10 minutes. Do not share it." The exact DLT and
-  WhatsApp template wording is fixed at registration; the app passes variables only.
+- SMS text (EN, and HI for Hindi households and pages): "Your VivahDesk code for
+  {wedding} is {code}. It expires in 10 minutes. Do not share it." The DLT template
+  must use the variable names `code` and `wedding`. The app passes variables only.
+- WhatsApp codes must use Meta's authentication template category, whose wording
+  is fixed by Meta ("{code} is your verification code", with an optional
+  do-not-share line and expiry footer) and cannot name the wedding. The app sends
+  the code as the body variable and as the copy-code button value. Checked against
+  MSG91's docs on 2026-12-02.
 - Sending happens in the request, with a short timeout. A provider failure shows "We
   couldn't send the code, try SMS instead" or "try again".
 
@@ -225,6 +231,10 @@ calls (from MSG91's current docs).
 
 ## Before launch (owner)
 
-- An MSG91 account, plus a Meta-approved WhatsApp sender number and template.
+- An MSG91 account, plus a WhatsApp sender number and a Meta-approved
+  authentication template with a copy-code button. Meta only lets verified,
+  higher-tier business numbers send authentication templates (MSG91 cites about
+  2,000 business-initiated conversations a day per number), so a new number may
+  have to start with SMS only: leave the WhatsApp variables unset until then.
 - DLT registration (business entity, 6-letter sender header, SMS template). The SMS
   fallback only works after this.

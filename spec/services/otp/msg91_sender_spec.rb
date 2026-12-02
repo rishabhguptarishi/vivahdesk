@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Otp::Msg91Sender do
   let(:env) do
-    { "MSG91_AUTH_KEY" => "k", "MSG91_SMS_TEMPLATE_ID" => "t1", "MSG91_SMS_SENDER" => "VIVAHD",
+    { "MSG91_AUTH_KEY" => "k", "MSG91_SMS_TEMPLATE_ID" => "t1",
       "MSG91_WHATSAPP_NUMBER" => "919000000000", "MSG91_WHATSAPP_TEMPLATE" => "login_code" }
   end
   let(:calls) { [] }
@@ -20,7 +20,8 @@ RSpec.describe Otp::Msg91Sender do
     uri, body, headers = calls.last
     expect(uri).to eq("https://control.msg91.com/api/v5/flow")
     expect(headers).to include("authkey" => "k")
-    expect(body).to include("template_id" => "t1", "sender" => "VIVAHD", "short_url" => "0")
+    expect(body).to include("template_id" => "t1", "short_url" => "0")
+    expect(body).not_to have_key("sender")
     expect(body["recipients"].first).to include("mobiles" => "919876543210", "code" => "123456", "wedding" => "Asha & Ravi")
   end
 
@@ -32,7 +33,11 @@ RSpec.describe Otp::Msg91Sender do
     template = body.dig("payload", "template")
     expect(template["name"]).to eq("login_code")
     expect(template["language"]).to eq("code" => "hi", "policy" => "deterministic")
-    expect(body.to_json).to include("123456", "919876543210")
+    expect(template["to_and_components"]).to eq([ {
+      "to" => [ "919876543210" ],
+      "components" => { "body_1" => { "type" => "text", "value" => "123456" },
+                        "button_1" => { "subtype" => "url", "type" => "text", "value" => "123456" } }
+    } ])
   end
 
   it "uses English for any locale other than hi" do
