@@ -33,8 +33,8 @@ RSpec.describe VenueChangeNoticeJob do
     create(:guest, household:, main_contact: true, phone: "+919876543210")
   end
 
-  def perform(event_ids = [ event.id ], wedding_id: wedding.id, user_id: user.id)
-    described_class.perform_now(wedding_id, event_ids, user_id)
+  def perform(event_ids = [ event.id ], wedding_id: wedding.id, user_id: user.id, address: "New Palace, Jaipur")
+    described_class.perform_now(wedding_id, event_ids, user_id, address)
   end
 
   it "sends one WhatsApp template to an attending household" do
@@ -43,6 +43,15 @@ RSpec.describe VenueChangeNoticeJob do
       { to: "+919876543210", template: "venue_changed", locale: "en",
         params: [ "Asha & Ravi", "New Palace, Jaipur", wedding.invite_url ] }
     ])
+  end
+
+  it "tells families the address it was given, not the wedding's current one" do
+    create(:push_subscription, household:)
+    wedding.update!(address: "Later Address, Delhi")
+    perform
+    expect(RecordingWhatsappProvider::CALLS.sole[:params]).to eq([ "Asha & Ravi", "New Palace, Jaipur", wedding.invite_url ])
+    expect(Push::Sender).to have_received(:deliver).with(anything, hash_including(body: a_string_including("New Palace, Jaipur")))
+    expect(RsvpChange.where(kind: "venue_changed").sole.new_value).to eq("New Palace, Jaipur")
   end
 
   it "skips pending, declined and discarded households" do

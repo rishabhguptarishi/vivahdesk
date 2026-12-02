@@ -100,4 +100,33 @@ RSpec.describe Event, "reminder lead time" do
     expect(build(:event, remind_minutes_before: -1)).not_to be_valid
     expect(build(:event, remind_minutes_before: 0)).to be_valid
   end
+
+  describe "address" do
+    let(:record) { create(:event, address: "Old Fort, Jaipur", place_id: "old") }
+
+    it "cleans whitespace on each line and keeps line breaks" do
+      record.update!(address: "  Old\u00A0Fort,\r\n\r\n Jaipur \t")
+      expect(record.reload.address).to eq("Old Fort,\nJaipur")
+    end
+
+    it "stores a blank address as nil" do
+      record.update!(address: " \r\n ")
+      expect(record.reload.address).to be_nil
+    end
+
+    it "clears the place id when the address changes without a new place id" do
+      record.update!(address: "New Palace, Jaipur")
+      expect(record.reload.place_id).to be_nil
+    end
+
+    it "keeps a place id that arrives with the new address" do
+      record.update!(address: "New Palace, Jaipur", place_id: "new")
+      expect(record.reload.place_id).to eq("new")
+    end
+
+    it "keeps the place id when the address did not change" do
+      record.update!(address: "Old  Fort, Jaipur ")
+      expect(record.reload.place_id).to eq("old")
+    end
+  end
 end

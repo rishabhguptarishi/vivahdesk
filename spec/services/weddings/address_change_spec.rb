@@ -37,6 +37,14 @@ RSpec.describe Weddings::AddressChange do
       expect(change_to("Old  Fort, Jaipur ").matching_events).to be_empty
     end
 
+    it "matches addresses stored with a trailing CRLF or a non-breaking space" do
+      crlf = create(:event, wedding: wedding, starts_at: future)
+      crlf.update_column(:address, "Old Fort, Jaipur\r\n")
+      nbsp = create(:event, wedding: wedding, starts_at: future)
+      nbsp.update_column(:address, "Old\u00A0Fort, Jaipur")
+      expect(change_to("New Palace, Jaipur").matching_events).to contain_exactly(crlf, nbsp)
+    end
+
     [ nil, "" ].each do |old|
       it "is empty when the old address is #{old.inspect}" do
         wedding.update_columns(address: old)
@@ -62,12 +70,27 @@ RSpec.describe Weddings::AddressChange do
       a = create(:event, wedding: wedding, starts_at: future, address: "Old Fort, Jaipur")
       b = create(:event, wedding: wedding, starts_at: future, address: "Old Fort, Jaipur", visible_to_guests: false)
       expect { change_to("New Palace").apply!(user) }
-        .to have_enqueued_job(VenueChangeNoticeJob).with(wedding.id, [ a.id, b.id ], user.id)
+        .to have_enqueued_job(VenueChangeNoticeJob).with(wedding.id, [ a.id, b.id ], user.id, "New Palace")
     end
 
     it "does not enqueue when every updated event is hidden" do
       create(:event, wedding: wedding, starts_at: future, address: "Old Fort, Jaipur", visible_to_guests: false)
       expect { change_to("New Palace").apply!(user) }.not_to have_enqueued_job(VenueChangeNoticeJob)
+    end
+
+    it "copies the wedding's place id, clearing the event's when the wedding has none" do
+      event = create(:event, wedding: wedding, starts_at: future, address: "Old Fort, Jaipur", place_id: "old")
+      change_to("New Palace", place_id: nil).apply!(user)
+      expect(event.reload.place_id).to be_nil
+    end
+
+    it "only saves the wedding when the stored address changed since the form was built" do
+      event = create(:event, wedding: wedding, starts_at: future, address: "Old Fort, Jaipur")
+      change = change_to("New Palace")
+      Wedding.where(id: wedding.id).update_all(address: "Somewhere Else")
+      expect { change.apply!(user) }.not_to have_enqueued_job(VenueChangeNoticeJob)
+      expect(wedding.reload.address).to eq("New Palace")
+      expect(event.reload.address).to eq("Old Fort, Jaipur")
     end
 
     it "raises and changes nothing when the wedding is invalid" do

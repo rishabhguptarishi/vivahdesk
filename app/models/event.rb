@@ -11,6 +11,8 @@ class Event < ApplicationRecord
   validates :remind_minutes_before, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 10_080 }
   validate :ends_at_not_before_starts_at
 
+  include NormalizedAddress
+
   before_create :assign_position
   after_destroy :close_gap
 

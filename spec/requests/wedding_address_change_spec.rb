@@ -80,4 +80,32 @@ RSpec.describe "Wedding address change", type: :request do
       2.times { patch wedding_path(wedding), params: { wedding: new_address, apply_to_events: "yes" } }
     }.to have_enqueued_job(VenueChangeNoticeJob).once
   end
+
+  it "turns Turbo off on the edit and new forms so the confirmation page can render" do
+    [ edit_wedding_path(wedding), new_wedding_path ].each do |path|
+      get path
+      form = Nokogiri::HTML(response.body).at_css("form[action*='weddings']")
+      expect(form["data-turbo"]).to eq("false")
+    end
+  end
+
+  it "re-renders the form with an alert and saves nothing when an event is invalid" do
+    mehendi.update_columns(ends_at: mehendi.starts_at - 1.hour)
+    patch wedding_path(wedding), params: { wedding: new_address, apply_to_events: "yes" }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Nothing was saved. Mehendi can&#39;t take the new address")
+    expect(wedding.reload.address).to eq("Old Fort, Jaipur")
+    expect(sangeet.reload.address).to eq("Old Fort, Jaipur")
+  end
+
+  it "does not report moved events when a concurrent change already took the address" do
+    allow_any_instance_of(Weddings::AddressChange).to receive(:matching_events).and_wrap_original do |m|
+      events = m.call
+      Wedding.where(id: wedding.id).update_all(address: "Raced")
+      events
+    end
+    patch wedding_path(wedding), params: { wedding: new_address, apply_to_events: "yes" }
+    expect(response).to redirect_to(wedding_path(wedding))
+    expect(mehendi.reload.address).to eq("Old Fort, Jaipur")
+  end
 end

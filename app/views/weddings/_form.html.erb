@@ -1,5 +1,5 @@
 <%= render "shared/google_maps_script" %>
-<%= form_with model: wedding, class: "mt-4 space-y-4" do |f| %>
+<%= form_with model: wedding, class: "mt-4 space-y-4", data: { turbo: false } do |f| %>
   <% if wedding.errors.any? %>
     <ul class="alert-error text-sm">
       <% wedding.errors.full_messages.each do |message| %><li><%= message %></li><% end %>

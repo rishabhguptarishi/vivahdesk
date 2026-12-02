@@ -114,6 +114,7 @@ en:
     update:
       updated: "Wedding settings saved."
       events_updated: "Updated the address on %{events}. Their venue names are now empty; please add them."
+      event_invalid: "Nothing was saved. %{event} can't take the new address: %{errors}. Fix that event first, or choose \"Only the wedding\"."
     confirm_address:
       title: "Update events too?"
       new_address: "New wedding address"

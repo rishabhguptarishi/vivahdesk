@@ -20,6 +20,8 @@ class Wedding < ApplicationRecord
 
   normalizes :bride_side_label, :groom_side_label, with: ->(label) { label.strip.presence }
 
+  include NormalizedAddress
+
   before_validation :generate_slug, on: :create
   before_validation :generate_invite_token, on: :create
 

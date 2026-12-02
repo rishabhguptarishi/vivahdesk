@@ -45,8 +45,7 @@ class WeddingsController < ApplicationController
       @wedding.save!
       redirect_to wedding_path(@wedding), notice: t(".updated")
     elsif params[:apply_to_events] == "yes"
-      events = change.apply!(Current.user)
-      redirect_to wedding_events_path(@wedding), notice: t(".events_updated", events: events.map(&:name).to_sentence)
+      apply_to_events(change)
     else
       @events = change.matching_events
       @fields = wedding_params(*SETTINGS_FIELDS).to_h.except("cover_image")
@@ -76,6 +75,19 @@ class WeddingsController < ApplicationController
   end
 
   private
+
+  # Nothing is saved when an event can't take the new address (the transaction rolls back).
+  def apply_to_events(change)
+    events = change.apply!(Current.user)
+    return redirect_to(wedding_path(@wedding), notice: t("weddings.update.updated")) if events.empty?
+
+    redirect_to wedding_events_path(@wedding), notice: t("weddings.update.events_updated", events: events.map(&:name).to_sentence)
+  rescue ActiveRecord::RecordInvalid => e
+    raise unless e.record.is_a?(Event)
+
+    flash.now[:alert] = t("weddings.update.event_invalid", event: e.record.name, errors: e.record.errors.full_messages.to_sentence)
+    render :edit, status: :unprocessable_content
+  end
 
   # A chosen file is uploaded now so the confirmation page can carry it as a signed id.
   def carry_cover_image
