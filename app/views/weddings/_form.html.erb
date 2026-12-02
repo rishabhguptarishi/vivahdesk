@@ -10,7 +10,7 @@
   <div><%= f.label :starts_on, class: "font-medium" %><%= f.date_field :starts_on, required: true, class: field %></div>
   <div><%= f.label :ends_on, class: "font-medium" %><%= f.date_field :ends_on, required: true, class: field %></div>
   <div><%= f.label :time_zone, class: "font-medium" %><%= f.select :time_zone, ActiveSupport::TimeZone.all.map { |z| [z.to_s, z.tzinfo.name] }.uniq(&:last), {}, class: field %></div>
-  <div data-controller="place-search">
+  <div data-controller="place-search" data-place-search-label-value="<%= t("weddings.form.address_search_label") %>">
     <%= f.label :address, class: "font-medium" %>
     <%= f.text_area :address, rows: 2, aria_describedby: "address_hint", data: { place_search_target: "address" }, class: field %>
     <%= f.hidden_field :place_id, data: { place_search_target: "placeId" } %>

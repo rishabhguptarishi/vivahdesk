@@ -4,10 +4,16 @@ import { Controller } from "@hotwired/stimulus"
 // guarded: if Maps never loads or anything throws, the plain field keeps working.
 export default class extends Controller {
   static targets = ["address", "placeId"]
+  static values = { label: String }
 
   connect() {
     this.clearPlaceId = () => { if (this.hasPlaceIdTarget) this.placeIdTarget.value = "" }
     if (this.hasAddressTarget) this.addressTarget.addEventListener("input", this.clearPlaceId)
+
+    // A Turbo cache snapshot may already contain a (dead) widget; drop it first.
+    this.element.querySelectorAll("gmp-place-autocomplete").forEach((el) => el.remove())
+    this.beforeCache = () => this.removeWidget()
+    document.addEventListener("turbo:before-cache", this.beforeCache)
 
     this.ready = () => this.setup()
     if (window.google?.maps?.importLibrary) {
@@ -20,6 +26,11 @@ export default class extends Controller {
   disconnect() {
     window.removeEventListener("place-search:ready", this.ready)
     if (this.hasAddressTarget) this.addressTarget.removeEventListener("input", this.clearPlaceId)
+    document.removeEventListener("turbo:before-cache", this.beforeCache)
+    this.removeWidget()
+  }
+
+  removeWidget() {
     this.widget?.remove()
     this.widget = null
   }
@@ -31,6 +42,7 @@ export default class extends Controller {
       if (!PlaceAutocompleteElement || !this.element.isConnected || this.widget) return
 
       const widget = new PlaceAutocompleteElement({})
+      if (this.labelValue) widget.setAttribute("aria-label", this.labelValue)
       widget.style.colorScheme = "inherit"
       widget.style.display = "block"
       widget.style.width = "100%"

@@ -121,6 +121,7 @@ en:
         queued: "Your export is being prepared. We will email you a download link shortly."
     form:
       address_hint: "Where the wedding takes place. New events start with this address."
+      address_search_label: "Search Google Maps for the address"
       rsvp_deadline_hint: "Optional. Guests can reply until the end of this day. It must be on or before the start date."
       cover_image_hint: "Optional. Shown at the top of the guest invite page and of this wedding's page, and as the picture when the invite link is shared on WhatsApp. JPG, PNG or WebP, up to %{size} MB. A wide photo works best."
       whatsapp_hint: "The message organizers share on WhatsApp with the invite link. Leave blank to use the default message in the wedding's language."

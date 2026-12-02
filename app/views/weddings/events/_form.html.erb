@@ -13,7 +13,7 @@
   <div><%= f.label :starts_at, class: "font-medium" %><%= f.datetime_local_field :starts_at, required: true, value: event.starts_at&.in_time_zone(zone)&.strftime("%Y-%m-%dT%H:%M"), class: field %></div>
   <div><%= f.label :ends_at, class: "font-medium" %><%= f.datetime_local_field :ends_at, value: event.ends_at&.in_time_zone(zone)&.strftime("%Y-%m-%dT%H:%M"), class: field %></div>
   <div><%= f.label :venue_name, class: "font-medium" %><%= f.text_field :venue_name, class: field %></div>
-  <div data-controller="place-search">
+  <div data-controller="place-search" data-place-search-label-value="<%= t("weddings.form.address_search_label") %>">
     <%= f.label :address, class: "font-medium" %>
     <%= f.text_area :address, rows: 2, data: { place_search_target: "address" }, class: field %>
     <%= f.hidden_field :place_id, data: { place_search_target: "placeId" } %>
