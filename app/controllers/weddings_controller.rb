@@ -37,10 +37,21 @@ class WeddingsController < ApplicationController
 
   def update
     @wedding = Current.wedding
-    if @wedding.update(wedding_params(*SETTINGS_FIELDS))
+    @wedding.assign_attributes(wedding_params(*SETTINGS_FIELDS))
+    return render(:edit, status: :unprocessable_content) unless @wedding.valid?
+
+    change = Weddings::AddressChange.new(@wedding)
+    if change.matching_events.empty? || params[:apply_to_events] == "no"
+      @wedding.save!
       redirect_to wedding_path(@wedding), notice: t(".updated")
+    elsif params[:apply_to_events] == "yes"
+      events = change.apply!(Current.user)
+      redirect_to wedding_events_path(@wedding), notice: t(".events_updated", events: events.map(&:name).to_sentence)
     else
-      render :edit, status: :unprocessable_content
+      @events = change.matching_events
+      @fields = wedding_params(*SETTINGS_FIELDS).to_h.except("cover_image")
+      @cover_image_signed_id = carry_cover_image
+      render :confirm_address
     end
   end
 
@@ -65,6 +76,16 @@ class WeddingsController < ApplicationController
   end
 
   private
+
+  # A chosen file is uploaded now so the confirmation page can carry it as a signed id.
+  def carry_cover_image
+    upload = params.dig(:wedding, :cover_image)
+    return upload.presence if upload.is_a?(String)
+    return unless upload.respond_to?(:tempfile)
+
+    ActiveStorage::Blob.create_and_upload!(io: upload.tempfile, filename: upload.original_filename,
+                                           content_type: upload.content_type).signed_id
+  end
 
   def owned_deleted_weddings
     Wedding.where.not(discarded_at: nil).where(id: Current.user.memberships.where(role: "owner").select(:wedding_id))

@@ -1,0 +1,19 @@
+<%= link_to t(".back"), edit_wedding_path(@wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
+<p class="mt-4 text-sm text-muted"><%= t(".new_address") %></p>
+<p class="font-semibold"><%= @wedding.address %></p>
+<ul class="mt-4 space-y-2">
+  <% @events.each do |event| %>
+    <li class="card">
+      <span class="font-semibold"><%= event.name %></span>
+      <span class="block text-sm text-muted"><%= l(event.starts_at.in_time_zone(@wedding.time_zone).to_date, format: :long) %> &middot; <%= event.venue_name.presence || "—" %></span>
+    </li>
+  <% end %>
+</ul>
+<p class="mt-4 font-medium"><%= t(".question") %></p>
+<%= form_with url: wedding_path(@wedding), method: :patch, class: "mt-4 flex flex-wrap gap-2" do %>
+  <% @fields.each do |name, value| %><%= hidden_field_tag "wedding[#{name}]", value, id: nil %><% end %>
+  <%= hidden_field_tag "wedding[cover_image]", @cover_image_signed_id, id: nil if @cover_image_signed_id %>
+  <%= button_tag t(".update_events"), name: "apply_to_events", value: "yes", class: "btn btn-primary" %>
+  <%= button_tag t(".only_wedding"), name: "apply_to_events", value: "no", class: "btn btn-secondary" %>
+<% end %>

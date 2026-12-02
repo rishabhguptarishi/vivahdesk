@@ -111,6 +111,14 @@ en:
         confirm: "Delete this wedding? Guest links stop working now. You can restore it within %{days} days; after that everything is permanently erased."
     update:
       updated: "Wedding settings saved."
+      events_updated: "Updated the address on %{events}. Their venue names are now empty; please add them."
+    confirm_address:
+      title: "Update events too?"
+      new_address: "New wedding address"
+      question: "These events use the old address. Update them too?"
+      update_events: "Update the events too"
+      only_wedding: "Only the wedding"
+      back: "Back to settings"
     destroy:
       deleted: "Wedding deleted. You can restore it from the weddings list for %{days} days."
     restore:
