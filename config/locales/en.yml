@@ -195,6 +195,7 @@ en:
           login_number_removed: "Login number removed"
           request_approved: "Request approved"
           request_declined: "Request declined"
+          venue_changed: "Venue address changed"
     arrivals:
       index:
         title: "Arrivals and departures"
@@ -372,6 +373,7 @@ en:
         request_approved: "Request approved"
         request_replaced: "(replaced %{number})"
         request_declined: "Request declined"
+        venue_changed: "Venue address changed: %{value}"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "Household added."
@@ -674,6 +676,9 @@ en:
       non_veg: "Non-vegetarian"
       jain: "Jain"
       vegan: "Vegan"
+  venue_change:
+    push_title: "Venue changed"
+    message: "The venue address for %{wedding} has changed to %{address}. See the details: %{link}"
   reminders:
     message: "%{event} starts %{when} at %{venue}."
     message_without_venue: "%{event} starts %{when}."

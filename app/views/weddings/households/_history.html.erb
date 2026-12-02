@@ -27,6 +27,8 @@
             <span><%= t("weddings.households.history.request_approved") %><% if change.old_value.present? %> <%= t("weddings.households.history.request_replaced", number: change.old_value) %><% end %></span>
           <% when "request_declined" %>
             <span><%= t("weddings.households.history.request_declined") %></span>
+          <% when "venue_changed" %>
+            <span><%= t("weddings.households.history.venue_changed", value: change.new_value) %></span>
           <% when "travel_changed" %>
             <span><%= t("weddings.households.history.travel_changed") %></span>
           <% else %>

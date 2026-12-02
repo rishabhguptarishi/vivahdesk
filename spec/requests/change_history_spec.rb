@@ -30,10 +30,13 @@ RSpec.describe "Change history of every kind", type: :request do
       expect(response.body).to include(I18n.t("weddings.households.history.legacy_answer", old: I18n.t("guests.statuses.pending", locale:),
                                                                                         new: I18n.t("guests.statuses.attending", locale:), locale:))
 
-      get wedding_dashboard_path(wedding, locale:)
-      expect(response).to have_http_status(:ok)
-      RsvpChange::KINDS.each do |kind|
-        expect(response.body).to include(I18n.t("weddings.dashboards.show.kinds.#{kind}", locale:))
+      # The dashboard shows the 10 latest changes, so look at the kinds in batches.
+      RsvpChange::KINDS.each_slice(10) do |kinds|
+        RsvpChange.delete_all
+        kinds.each { |kind| log(kind, old_value: "pending", new_value: "attending") }
+        get wedding_dashboard_path(wedding, locale:)
+        expect(response).to have_http_status(:ok)
+        kinds.each { |kind| expect(response.body).to include(I18n.t("weddings.dashboards.show.kinds.#{kind}", locale:)) }
       end
     end
   end

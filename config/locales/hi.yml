@@ -171,6 +171,7 @@ hi:
           login_number_removed: "लॉगिन नंबर हटाया गया"
           request_approved: "अनुरोध स्वीकार किया गया"
           request_declined: "अनुरोध अस्वीकार किया गया"
+          venue_changed: "स्थल का पता बदला गया"
     arrivals:
       index:
         title: "आगमन और प्रस्थान"
@@ -348,6 +349,7 @@ hi:
         request_approved: "अनुरोध स्वीकार किया गया"
         request_replaced: "(%{number} की जगह)"
         request_declined: "अनुरोध अस्वीकार किया गया"
+        venue_changed: "स्थल का पता बदला गया: %{value}"
         time_format: "%-d %b %Y, %-I:%M %p"
       create:
         created: "परिवार जोड़ दिया गया।"
@@ -650,6 +652,9 @@ hi:
       non_veg: "मांसाहारी"
       jain: "जैन"
       vegan: "वीगन"
+  venue_change:
+    push_title: "स्थल बदला गया"
+    message: "%{wedding} के स्थल का पता बदलकर %{address} हो गया है। विवरण देखें: %{link}"
   reminders:
     message: "%{event} %{when} %{venue} में शुरू होगा।"
     message_without_venue: "%{event} %{when} शुरू होगा।"
