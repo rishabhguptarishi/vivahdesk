@@ -7,7 +7,7 @@
   <% end %>
   <div><%= f.label :title, class: "font-medium" %><%= f.text_field :title, required: true, maxlength: 200, class: field %></div>
   <div><%= f.label :due_on, class: "font-medium" %><%= f.date_field :due_on, class: field %></div>
-  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ t("weddings.sides.#{s}"), s ] }, {}, class: field %></div>
+  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ Current.wedding.side_label(s), s ] }, {}, class: field %></div>
   <div>
     <%= f.label :membership_id, t(".member"), class: "font-medium" %>
     <%= f.select :membership_id, Current.wedding.memberships.includes(:user).map { |m| [ m.user.name, m.id ] }, { include_blank: t(".nobody") }, class: field %>

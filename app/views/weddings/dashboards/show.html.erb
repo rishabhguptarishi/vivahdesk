@@ -68,7 +68,7 @@
         <% @payments_due.each do |payment| %>
           <li class="py-2 text-sm">
             <p class="font-medium"><%= rupees(payment.amount_rupees) %> &middot; <%= payment.vendor&.name || payment.label %></p>
-            <p class="text-xs text-muted"><%= t("weddings.sides.#{payment.side}") %> &middot; <%= l(payment.due_on, format: :long) %></p>
+            <p class="text-xs text-muted"><%= @wedding.side_label(payment.side) %> &middot; <%= l(payment.due_on, format: :long) %></p>
           </li>
         <% end %>
       </ul>

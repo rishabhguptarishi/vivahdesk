@@ -3,12 +3,11 @@
 <h1 class="page-title mt-4"><%= t(".title") %></h1>
 <nav class="mt-3 flex flex-wrap gap-2" aria-label="<%= t(".status_filter") %>">
   <% [ [ nil, t(".all_statuses") ], *Vendor::STATUSES.map { |s| [ s, t("planning.statuses.#{s}") ] } ].each do |value, label| %>
-    <% query = { "side" => side_filter, "status" => value }.compact.to_query %>
-    <%= link_to label, (query.empty? ? request.path : "#{request.path}?#{query}"),
+    <%= link_to label, url_for(side: side_filter, status: value, only_path: true),
           class: "btn btn-secondary btn-sm", aria: { current: (value == @status ? "true" : nil) } %>
   <% end %>
 </nav>
-<%= render "shared/side_filter" %>
+<%= render "shared/side_filter", kept: { status: @status } %>
 <% if @groups.empty? %>
   <p class="mt-4 text-muted"><%= t(".empty") %></p>
 <% else %>
@@ -22,7 +21,7 @@
           <li class="card">
             <%= link_to vendor.name, wedding_vendor_path(Current.wedding, vendor), class: "font-semibold link" %>
             <span class="badge ml-1"><%= t("planning.statuses.#{vendor.status}") %></span>
-            <span class="block text-sm text-muted"><%= t("weddings.sides.#{vendor.side}") %></span>
+            <span class="block text-sm text-muted"><%= Current.wedding.side_label(vendor.side) %></span>
             <span class="block text-sm"><%= t(".agreed") %>: <%= vendor.agreed_rupees ? rupees(vendor.agreed_rupees) : "—" %> &middot; <%= t(".paid") %>: <%= rupees(paid) %></span>
             <% if balance %>
               <span class="block text-sm"><%= balance.negative? ? t(".overpaid", amount: rupees(balance.abs)) : t(".balance", amount: rupees(balance)) %></span>

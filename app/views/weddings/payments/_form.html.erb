@@ -13,8 +13,8 @@
     <div><%= f.label :category, class: "font-medium" %><%= f.select :category, Planning::CATEGORIES.map { |c| [ t("planning.categories.#{c}"), c ] }, {}, class: field %></div>
   <% end %>
   <div><%= f.label :label, class: "font-medium" %><%= f.text_field :label, required: true, maxlength: 100, class: field %></div>
-  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ t("weddings.sides.#{s}"), s ] }, {}, class: field %></div>
-  <div><%= f.label :amount_rupees, class: "font-medium" %><%= f.number_field :amount_rupees, required: true, min: 1, step: 1, inputmode: "numeric", class: field %></div>
+  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ Current.wedding.side_label(s), s ] }, {}, class: field %></div>
+  <div><%= f.label :amount_rupees, class: "font-medium" %><%= f.number_field :amount_rupees, required: true, min: 1, max: Planning::MAX_RUPEES, step: 1, inputmode: "numeric", class: field %></div>
   <div><%= f.label :due_on, class: "font-medium" %><%= f.date_field :due_on, class: field %></div>
   <div><%= f.label :paid_on, class: "font-medium" %><%= f.date_field :paid_on, class: field %></div>
   <div>

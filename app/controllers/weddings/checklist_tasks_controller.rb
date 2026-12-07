@@ -5,7 +5,7 @@ class Weddings::ChecklistTasksController < ApplicationController
 
   FILTERS = %w[open mine done overdue].freeze
 
-  helper_method :task_filter, :today
+  helper_method :task_filter, :kept_filters, :today
 
   def index
     scope = Current.wedding.checklist_tasks.includes(:event, :vendor)

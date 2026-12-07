@@ -3,7 +3,7 @@
 <%= link_to t("weddings.vendors.index.title"), wedding_vendors_path(Current.wedding), class: "back-link" %>
 <h1 class="page-title mt-4"><%= @vendor.name %></h1>
 <p class="mt-1 text-sm text-muted">
-  <%= t("planning.categories.#{@vendor.category}") %> &middot; <span class="badge"><%= t("planning.statuses.#{@vendor.status}") %></span> &middot; <%= t("weddings.sides.#{@vendor.side}") %>
+  <%= t("planning.categories.#{@vendor.category}") %> &middot; <span class="badge"><%= t("planning.statuses.#{@vendor.status}") %></span> &middot; <%= Current.wedding.side_label(@vendor.side) %>
 </p>
 <div class="card mt-4 space-y-1">
   <% if @vendor.contact_name.present? %><p><%= @vendor.contact_name %></p><% end %>

@@ -116,4 +116,20 @@ RSpec.describe "Payments", type: :request do
     get edit_wedding_payment_path(wedding, other)
     expect(response).to have_http_status(:not_found)
   end
+
+  context "on the form" do
+    before do
+      create(:membership, user: user, wedding: wedding, role: "organizer")
+      sign_in(user)
+    end
+
+    it "caps the amount and uses the wedding's custom side labels" do
+      wedding.update!(bride_side_label: "Ladkiwale")
+      get new_wedding_payment_path(wedding)
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.at_css("input[name='payment[amount_rupees]']")["max"]).to eq(Planning::MAX_RUPEES.to_s)
+      expect(doc.at_css("input[name='payment[amount_rupees]']")["min"]).to eq("1")
+      expect(doc.css("select[name='payment[side]'] option").map(&:text)).to include("Ladkiwale")
+    end
+  end
 end

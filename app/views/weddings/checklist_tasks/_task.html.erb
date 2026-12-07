@@ -1,6 +1,6 @@
 <li class="card" data-task="<%= task.title %>">
   <div class="flex items-start gap-3">
-    <%= button_to toggle_wedding_checklist_task_path(Current.wedding, task, **request.query_parameters.slice("filter", "side").symbolize_keys),
+    <%= button_to toggle_wedding_checklist_task_path(Current.wedding, task, **kept_filters),
           class: "btn btn-secondary btn-sm", aria: { label: t(task.done? ? ".reopen" : ".mark_done", title: task.title) } do %>
       <%= task.done? ? "☑" : "☐" %>
     <% end %>
@@ -8,7 +8,7 @@
       <span class="font-semibold <%= "line-through text-muted" if task.done? %>"><%= task.title %></span>
       <% if task.overdue?(today) %><span class="badge badge-overdue ml-1"><%= t(".overdue") %></span><% end %>
       <span class="block text-sm text-muted">
-        <%= [ (l(task.due_on, format: :long) if task.due_on), t("weddings.sides.#{task.side}"), task.assignee_name, task.event&.name, task.vendor&.name ].compact.join(" · ") %>
+        <%= [ (l(task.due_on, format: :long) if task.due_on), Current.wedding.side_label(task.side), task.assignee_name, task.event&.name, task.vendor&.name ].compact.join(" · ") %>
       </span>
       <% if task.notes.present? %><span class="block text-sm"><%= task.notes %></span><% end %>
     </div>

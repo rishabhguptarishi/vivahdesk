@@ -94,6 +94,23 @@ RSpec.describe "Vendors", type: :request do
       expect(doc.at_css("a[href*='side=groom']")["href"]).to include("status=booked")
     end
 
+    it "builds filter links only from known values" do
+      get wedding_vendors_path(wedding, status: "javascript:alert(1)", filter: "x", side: "bride")
+      hrefs = Nokogiri::HTML(response.body).css("nav a").map { |a| a["href"] }
+      expect(hrefs).to all(start_with(wedding_vendors_path(wedding)))
+      expect(hrefs.join).not_to include("javascript", "filter=")
+      expect(hrefs).to include(wedding_vendors_path(wedding), "#{wedding_vendors_path(wedding)}?side=groom")
+    end
+
+    it "uses the wedding's custom side labels on the list" do
+      wedding.update!(bride_side_label: "Ladkiwale")
+      create(:vendor, wedding: wedding, name: "Venue One", side: "bride")
+      get wedding_vendors_path(wedding)
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.at_css("li.card").text).to include("Ladkiwale")
+      expect(doc.css("nav a").map(&:text)).to include("Ladkiwale")
+    end
+
     it "shows agreed, paid and balance per vendor, with overpaid" do
       vendor = create(:vendor, wedding: wedding, name: "Decor Co", agreed_rupees: 50_000)
       create(:payment, wedding: wedding, vendor: vendor, amount_rupees: 60_000, paid_on: Date.new(2027, 1, 1))
