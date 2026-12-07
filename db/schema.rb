@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -456,6 +456,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100001) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  create_table "vendor_events", force: :cascade do |t|
+    t.bigint "vendor_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_vendor_events_on_event_id"
+    t.index ["vendor_id", "event_id"], name: "index_vendor_events_on_vendor_id_and_event_id", unique: true
+  end
+
+  create_table "vendors", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.string "name", limit: 100, null: false
+    t.string "category", null: false
+    t.string "contact_name", limit: 100
+    t.string "phone"
+    t.text "notes"
+    t.string "side", default: "both", null: false
+    t.string "status", default: "considering", null: false
+    t.bigint "agreed_rupees"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wedding_id", "category"], name: "index_vendors_on_wedding_id_and_category"
+    t.check_constraint "agreed_rupees IS NULL OR agreed_rupees >= 1 AND agreed_rupees <= 1000000000", name: "vendors_agreed_rupees_check"
+    t.check_constraint "category::text = ANY (ARRAY['venue'::character varying, 'catering'::character varying, 'decor'::character varying, 'photography'::character varying, 'makeup'::character varying, 'mehendi'::character varying, 'music'::character varying, 'pandit'::character varying, 'outfits'::character varying, 'jewellery'::character varying, 'invitations'::character varying, 'gifts'::character varying, 'travel'::character varying, 'other'::character varying]::text[])", name: "vendors_category_check"
+    t.check_constraint "side::text = ANY (ARRAY['bride'::character varying, 'groom'::character varying, 'both'::character varying]::text[])", name: "vendors_side_check"
+    t.check_constraint "status::text = ANY (ARRAY['considering'::character varying, 'booked'::character varying, 'dropped'::character varying]::text[])", name: "vendors_status_check"
+  end
+
   create_table "wedding_exports", force: :cascade do |t|
     t.bigint "wedding_id", null: false
     t.bigint "requested_by_id", null: false
@@ -525,6 +553,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100001) do
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "travel_plans", "guests"
   add_foreign_key "travel_plans", "households"
+  add_foreign_key "vendor_events", "events", on_delete: :cascade
+  add_foreign_key "vendor_events", "vendors", on_delete: :cascade
+  add_foreign_key "vendors", "weddings"
   add_foreign_key "wedding_exports", "users", column: "requested_by_id"
   add_foreign_key "wedding_exports", "weddings"
 end

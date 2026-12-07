@@ -12,6 +12,8 @@ RSpec.describe PurgeWeddingJob do
                          token_digest: SecureRandom.hex(8), expires_at: 1.day.from_now)
     create(:menu_item, event: create(:event, wedding:))
     create(:menu_item, event: create(:event, wedding:))
+    vendor = create(:vendor, wedding:)
+    vendor.events << wedding.events.first
     household = create(:household, wedding:)
     guest = create(:guest, household:)
     create(:travel_plan, household:)
@@ -46,7 +48,8 @@ RSpec.describe PurgeWeddingJob do
     households: "households", guests: "guests", travel_plans: "travel_plans",
     push_subscriptions: "push_subscriptions", event_reminders: "event_reminders",
     ask_questions: "ask_questions", phone_login_codes: "phone_login_codes",
-    guest_sessions: "guest_sessions", guest_requests: "guest_requests", changes: "rsvp_changes", exports: "wedding_exports"
+    guest_sessions: "guest_sessions", guest_requests: "guest_requests", changes: "rsvp_changes", exports: "wedding_exports",
+    vendors: "vendors", vendor_events: "vendor_events"
   }.freeze
 
   def table_count(table, wedding)
@@ -69,6 +72,8 @@ RSpec.describe PurgeWeddingJob do
       guest_requests: table_count("guest_requests", wedding),
       changes: RsvpChange.where(wedding_id: wedding.id).count,
       exports: WeddingExport.where(wedding_id: wedding.id).count,
+      vendors: Vendor.where(wedding_id: wedding.id).count,
+      vendor_events: VendorEvent.where(vendor_id: Vendor.where(wedding_id: wedding.id).select(:id)).count,
       wedding: Wedding.where(id: wedding.id).count }
   end
 

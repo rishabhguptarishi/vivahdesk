@@ -703,6 +703,26 @@ en:
       ceremony: "Ceremony"
       reception: "Reception"
       other: "Other"
+  planning:
+    categories:
+      venue: "Venue"
+      catering: "Catering"
+      decor: "Decor"
+      photography: "Photography"
+      makeup: "Makeup"
+      mehendi: "Mehendi"
+      music: "Music"
+      pandit: "Pandit and rituals"
+      outfits: "Outfits"
+      jewellery: "Jewellery"
+      invitations: "Invitations"
+      gifts: "Gifts"
+      travel: "Travel and stay"
+      other: "Other"
+    statuses:
+      considering: "Considering"
+      booked: "Booked"
+      dropped: "Dropped"
   activerecord:
     attributes:
       guest:
@@ -789,6 +809,16 @@ en:
             cover_image:
               content_type: "must be a JPG, PNG or WebP image"
               too_large: "must be smaller than %{size} MB"
+        vendor:
+          attributes:
+            files:
+              content_type: "must be a PDF, JPG, PNG or WebP file"
+              too_large: "must be smaller than %{size} MB"
+              too_many: "can have at most %{count} files"
+        vendor_event:
+          attributes:
+            event:
+              not_in_wedding: "must belong to this wedding"
   asks:
     box:
       title: "Ask"

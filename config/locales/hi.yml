@@ -679,6 +679,26 @@ hi:
       ceremony: "विवाह समारोह"
       reception: "रिसेप्शन"
       other: "अन्य"
+  planning:
+    categories:
+      venue: "स्थल"
+      catering: "खान-पान"
+      decor: "सजावट"
+      photography: "फ़ोटोग्राफ़ी"
+      makeup: "मेकअप"
+      mehendi: "मेहंदी"
+      music: "संगीत"
+      pandit: "पंडित और रीति-रिवाज"
+      outfits: "परिधान"
+      jewellery: "गहने"
+      invitations: "निमंत्रण पत्र"
+      gifts: "उपहार"
+      travel: "यात्रा और ठहरना"
+      other: "अन्य"
+    statuses:
+      considering: "विचार में"
+      booked: "बुक हो गया"
+      dropped: "छोड़ दिया"
   activerecord:
     attributes:
       guest:
@@ -765,6 +785,16 @@ hi:
             cover_image:
               content_type: "JPG, PNG या WebP चित्र होना चाहिए"
               too_large: "%{size} MB से छोटा होना चाहिए"
+        vendor:
+          attributes:
+            files:
+              content_type: "PDF, JPG, PNG या WebP फ़ाइल होनी चाहिए"
+              too_large: "%{size} MB से छोटी होनी चाहिए"
+              too_many: "में अधिकतम %{count} फ़ाइलें हो सकती हैं"
+        vendor_event:
+          attributes:
+            event:
+              not_in_wedding: "इसी शादी का होना चाहिए"
   asks:
     box:
       title: "पूछें"

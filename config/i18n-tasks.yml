@@ -20,6 +20,8 @@ ignore_unused:
   - "helpers.*"
   - "events.kinds.*"               # Event::KINDS
   - "menu_items.{courses,diets}.*" # MenuItem::COURSES, MenuItem::DIETS
+  - "planning.categories.*"        # Planning::CATEGORIES
+  - "planning.statuses.*"          # Vendor::STATUSES
   - "guest.rate_limited.*"         # Rack::Attack throttled page (config/initializers)
   - "guests.age_groups.*"          # Guest::AGE_GROUPS
   - "guests.import.errors.*"       # Guests::CsvImport error keys

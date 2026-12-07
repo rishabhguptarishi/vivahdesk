@@ -4,6 +4,7 @@ class Event < ApplicationRecord
   belongs_to :wedding
   has_many :menu_items, -> { order(:position, :id) }, dependent: :destroy
   has_many :event_reminders, dependent: :delete_all
+  has_many :vendor_events
 
   enum :kind, KINDS.index_with(&:itself), default: "other", validate: true
 
