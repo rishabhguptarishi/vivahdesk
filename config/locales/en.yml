@@ -376,6 +376,8 @@ en:
         over: "Over"
         save: "Set"
         planned_for: "Planned amount for %{category}"
+        planned_for_shared: "Shared (both sides) planned amount for %{category}"
+        shared_amount: "Shared (both sides) amount"
         due_soon: "Due soon"
         loose_payments: "Payments without a vendor"
         no_loose_payments: "No payments without a vendor."
@@ -917,6 +919,8 @@ en:
         due_on: "Due on"
         paid_on: "Paid on"
         event_id: "Event"
+        event: "Event"
+        vendor: "Vendor"
         notes: "Notes"
       checklist_task:
         title: "Task"
@@ -924,7 +928,15 @@ en:
         side: "Side"
         event_id: "Event"
         vendor_id: "Vendor"
+        vendor: "Vendor"
+        event: "Event"
+        membership: "Team member"
+        assignee_name: "Assigned to"
         notes: "Notes"
+      budget_line:
+        category: "Category"
+        side: "Side"
+        planned_rupees: "Planned amount (₹)"
       vendor:
         name: "Name"
         category: "Category"

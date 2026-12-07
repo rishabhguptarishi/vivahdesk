@@ -10,6 +10,9 @@ class Weddings::BudgetsController < ApplicationController
     @rows = Planning::CATEGORIES.map do |category|
       by_category.fetch(category) { Planning::Budget::Row.new(category:, planned: nil, committed: 0, paid: 0) }
     end
+    # The input edits one line (this side's, or the shared "both" line), so it is
+    # pre-filled with that line's amount, not the row total shown above it.
+    @editable = Current.wedding.budget_lines.where(side: side_filter || "both").pluck(:category, :planned_rupees).to_h
     loose = Current.wedding.payments.where(vendor_id: nil)
     loose = loose.where(side: side_filter) if side_filter
     @loose_payments = loose.order(:due_on, :id)

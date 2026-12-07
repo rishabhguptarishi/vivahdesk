@@ -3,48 +3,50 @@
 <h1 class="page-title mt-4"><%= t(".title") %></h1>
 <%= render "shared/side_filter" %>
 <div class="mt-4 overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="text-left text-muted">
-          <th class="py-2 pr-2"><%= t(".category") %></th>
-          <th class="py-2 pr-2"><%= t(".planned") %></th>
-          <th class="py-2 pr-2"><%= t(".committed") %></th>
-          <th class="py-2"><%= t(".paid") %></th>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-muted">
+        <th class="py-2 pr-2"><%= t(".category") %></th>
+        <th class="py-2 pr-2"><%= t(".planned") %></th>
+        <th class="py-2 pr-2"><%= t(".committed") %></th>
+        <th class="py-2"><%= t(".paid") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rows.each do |row| %>
+        <% category_label = t("planning.categories.#{row.category}") %>
+        <tr data-category="<%= row.category %>" data-over="<%= row.over? ? "true" : nil %>" class="border-t border-line">
+          <td class="py-2 pr-2">
+            <%= category_label %>
+            <% if row.over? %><span class="badge"><%= t(".over") %></span><% end %>
+          </td>
+          <td class="py-2 pr-2">
+            <span class="block font-medium"><%= row.planned ? rupees(row.planned) : "—" %></span>
+            <%= form_with url: wedding_budget_path(Current.wedding), method: :patch, scope: :budget_line, class: "flex flex-wrap items-center gap-1" do |f| %>
+              <%= hidden_field_tag :side, side_filter, id: nil if side_filter %>
+              <%= f.hidden_field :category, value: row.category, id: nil %>
+              <%= f.hidden_field :side, value: side_filter || "both", id: nil %>
+              <% unless side_filter %><span class="w-full text-xs text-muted"><%= t(".shared_amount") %></span><% end %>
+              <%= f.number_field :planned_rupees, value: @editable[row.category], min: 1, max: Planning::MAX_RUPEES, step: 1, inputmode: "numeric", placeholder: "—", id: nil,
+                    class: "w-28", aria: { label: (side_filter ? t(".planned_for", category: category_label) : t(".planned_for_shared", category: category_label)) } %>
+              <%= f.submit t(".save"), class: "btn btn-secondary btn-sm" %>
+            <% end %>
+          </td>
+          <td class="py-2 pr-2"><%= rupees(row.committed) %></td>
+          <td class="py-2"><%= rupees(row.paid) %></td>
         </tr>
-      </thead>
-      <tbody>
-        <% @rows.each do |row| %>
-          <tr data-category="<%= row.category %>" data-over="<%= row.over? ? "true" : nil %>" class="border-t border-line">
-            <td class="py-2 pr-2">
-              <%= t("planning.categories.#{row.category}") %>
-              <% if row.over? %><span class="badge"><%= t(".over") %></span><% end %>
-            </td>
-            <td class="py-2 pr-2">
-              <span class="block font-medium"><%= row.planned ? rupees(row.planned) : "—" %></span>
-              <%= form_with url: wedding_budget_path(Current.wedding), method: :patch, scope: :budget_line, class: "flex items-center gap-1" do |f| %>
-                <%= hidden_field_tag :side, side_filter, id: nil if side_filter %>
-                <%= f.hidden_field :category, value: row.category, id: nil %>
-                <%= f.hidden_field :side, value: side_filter || "both", id: nil %>
-                <%= f.number_field :planned_rupees, value: row.planned, min: 1, step: 1, inputmode: "numeric", placeholder: "—", id: nil,
-                      class: "w-28", aria: { label: t(".planned_for", category: t("planning.categories.#{row.category}")) } %>
-                <%= f.submit t(".save"), class: "btn btn-secondary btn-sm" %>
-              <% end %>
-            </td>
-            <td class="py-2 pr-2"><%= rupees(row.committed) %></td>
-            <td class="py-2"><%= rupees(row.paid) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-      <tfoot>
-        <% totals = @budget.totals %>
-        <tr data-totals class="border-t border-line font-semibold">
-          <td class="py-2 pr-2"><%= t(".total") %></td>
-          <td class="py-2 pr-2"><%= totals.planned ? rupees(totals.planned) : "—" %></td>
-          <td class="py-2 pr-2"><%= rupees(totals.committed) %></td>
-          <td class="py-2"><%= rupees(totals.paid) %></td>
-        </tr>
-      </tfoot>
-    </table>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <% totals = @budget.totals %>
+      <tr data-totals class="border-t border-line font-semibold">
+        <td class="py-2 pr-2"><%= t(".total") %></td>
+        <td class="py-2 pr-2"><%= totals.planned ? rupees(totals.planned) : "—" %></td>
+        <td class="py-2 pr-2"><%= rupees(totals.committed) %></td>
+        <td class="py-2"><%= rupees(totals.paid) %></td>
+      </tr>
+    </tfoot>
+  </table>
 </div>
 <h2 class="section-title mt-6"><%= t(".due_soon") %></h2>
 <% if @due_soon.empty? %>

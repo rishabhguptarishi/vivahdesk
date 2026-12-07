@@ -120,6 +120,47 @@ RSpec.describe "Budget", type: :request do
       expect(Nokogiri::HTML(response.body).at_css("a[href='#{new_wedding_payment_path(wedding)}']")).to be_present
     end
 
+    it "pre-fills the All view input with the shared line, not the total, so saving keeps the other sides" do
+      create(:budget_line, wedding: wedding, category: "decor", side: "bride", planned_rupees: 50_000)
+      create(:budget_line, wedding: wedding, category: "decor", side: "both", planned_rupees: 100_000)
+      get wedding_budget_path(wedding)
+      row = Nokogiri::HTML(response.body).at_css("tr[data-category='decor']")
+      expect(row.at_css("span.font-medium").text).to eq("₹1,50,000")
+      expect(row.at_css("input[name='budget_line[planned_rupees]']")["value"]).to eq("100000")
+      expect(row.at_css("input[name='budget_line[planned_rupees]']")["aria-label"]).to eq(I18n.t("weddings.budgets.show.planned_for_shared", category: "Decor"))
+      expect(row.text).to include(I18n.t("weddings.budgets.show.shared_amount"))
+      patch wedding_budget_path(wedding), params: { budget_line: { category: "decor", side: "both", planned_rupees: "120000" } }
+      expect(wedding.budget_lines.find_by(category: "decor", side: "bride").planned_rupees).to eq(50_000)
+      expect(Planning::Budget.new(wedding.reload, side: nil).totals.planned).to eq(170_000)
+    end
+
+    it "pre-fills a side view input with that side's line" do
+      create(:budget_line, wedding: wedding, category: "decor", side: "bride", planned_rupees: 50_000)
+      create(:budget_line, wedding: wedding, category: "decor", side: "both", planned_rupees: 100_000)
+      get wedding_budget_path(wedding, side: "bride")
+      row = Nokogiri::HTML(response.body).at_css("tr[data-category='decor']")
+      expect(row.at_css("input[name='budget_line[planned_rupees]']")["value"]).to eq("50000")
+    end
+
+    it "caps the planned input at the money maximum" do
+      get wedding_budget_path(wedding)
+      input = Nokogiri::HTML(response.body).at_css("input[name='budget_line[planned_rupees]']")
+      expect(input["max"]).to eq(Planning::MAX_RUPEES.to_s)
+      expect(input["min"]).to eq("1")
+    end
+
+    it "names the amount in an invalid-amount alert" do
+      patch wedding_budget_path(wedding), params: { budget_line: { category: "decor", side: "both", planned_rupees: "-5" } }
+      expect(flash[:alert]).to start_with(I18n.t("activerecord.attributes.budget_line.planned_rupees"))
+    end
+
+    it "uses the wedding's custom side labels on the filter" do
+      wedding.update!(bride_side_label: "Ladkiwale")
+      get wedding_budget_path(wedding)
+      labels = Nokogiri::HTML(response.body).css("nav a").map(&:text)
+      expect(labels).to include("Ladkiwale")
+    end
+
     it "survives hostile query parameters" do
       get wedding_budget_path(wedding, side: "bride", controller: "x", action: "y")
       expect(response).to have_http_status(:ok)
