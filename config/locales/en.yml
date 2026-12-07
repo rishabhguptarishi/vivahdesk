@@ -292,6 +292,44 @@ en:
       destroy:
         destroyed: "Vendor deleted."
         has_payments: "This vendor has payments, so it cannot be deleted. Mark it as dropped instead."
+    payments:
+      new:
+        title: "New payment"
+      edit:
+        title: "Edit payment"
+      form:
+        submit: "Save payment"
+        back: "Back"
+        no_event: "No event"
+      create:
+        created: "Payment added."
+      update:
+        updated: "Payment updated."
+      destroy:
+        destroyed: "Payment deleted."
+      mark_paid:
+        marked_paid: "Marked as paid."
+    budgets:
+      show:
+        title: "Budget"
+        empty: "No budget figures yet. Add a payment or a vendor to get started."
+        category: "Category"
+        planned: "Planned"
+        committed: "Committed"
+        paid: "Paid"
+        total: "Total"
+        over: "Over"
+        save: "Set"
+        planned_for: "Planned amount for %{category}"
+        due_soon: "Due soon"
+        none_due: "Nothing due in the next two weeks."
+        due_on: "due %{date}"
+        overdue: "overdue since %{date}"
+        mark_paid: "Mark paid"
+        edit: "Edit"
+        add_payment: "Add a payment"
+      update:
+        saved: "Budget saved."
     menu_items:
       section:
         title: "Menu"
@@ -813,6 +851,15 @@ en:
       all: "All"
   activerecord:
     attributes:
+      payment:
+        label: "What it is for"
+        category: "Category"
+        side: "Side"
+        amount_rupees: "Amount (₹)"
+        due_on: "Due on"
+        paid_on: "Paid on"
+        event_id: "Event"
+        notes: "Notes"
       vendor:
         name: "Name"
         category: "Category"

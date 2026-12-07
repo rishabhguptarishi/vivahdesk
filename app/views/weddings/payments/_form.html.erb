@@ -1,0 +1,26 @@
+<% field = "mt-1 block w-full" %>
+<% url = payment.persisted? ? wedding_payment_path(Current.wedding, payment) : wedding_payments_path(Current.wedding) %>
+<%= form_with model: payment, url: url, class: "mt-4 space-y-4" do |f| %>
+  <% if payment.errors.any? %>
+    <ul class="alert-error text-sm">
+      <% payment.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  <% end %>
+  <% if payment.vendor %>
+    <%= f.hidden_field :vendor_id %>
+    <p class="text-sm text-muted"><%= payment.vendor.name %> &middot; <%= t("planning.categories.#{payment.vendor.category}") %></p>
+  <% else %>
+    <div><%= f.label :category, class: "font-medium" %><%= f.select :category, Planning::CATEGORIES.map { |c| [ t("planning.categories.#{c}"), c ] }, {}, class: field %></div>
+  <% end %>
+  <div><%= f.label :label, class: "font-medium" %><%= f.text_field :label, required: true, maxlength: 100, class: field %></div>
+  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ t("weddings.sides.#{s}"), s ] }, {}, class: field %></div>
+  <div><%= f.label :amount_rupees, class: "font-medium" %><%= f.number_field :amount_rupees, required: true, min: 1, step: 1, inputmode: "numeric", class: field %></div>
+  <div><%= f.label :due_on, class: "font-medium" %><%= f.date_field :due_on, class: field %></div>
+  <div><%= f.label :paid_on, class: "font-medium" %><%= f.date_field :paid_on, class: field %></div>
+  <div>
+    <%= f.label :event_id, class: "font-medium" %>
+    <%= f.select :event_id, Current.wedding.events.map { |e| [ e.name, e.id ] }, { include_blank: t("weddings.payments.form.no_event") }, class: field %>
+  </div>
+  <div><%= f.label :notes, class: "font-medium" %><%= f.text_area :notes, rows: 3, maxlength: 2000, class: field %></div>
+  <%= f.submit t("weddings.payments.form.submit"), class: "btn btn-primary" %>
+<% end %>

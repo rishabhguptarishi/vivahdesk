@@ -268,6 +268,44 @@ hi:
       destroy:
         destroyed: "वेंडर हटा दिया गया।"
         has_payments: "इस वेंडर के भुगतान दर्ज हैं, इसलिए इसे हटाया नहीं जा सकता। इसके बजाय इसे \"छोड़ दिया\" चिह्नित करें।"
+    payments:
+      new:
+        title: "नया भुगतान"
+      edit:
+        title: "भुगतान बदलें"
+      form:
+        submit: "भुगतान सहेजें"
+        back: "वापस"
+        no_event: "कोई कार्यक्रम नहीं"
+      create:
+        created: "भुगतान जोड़ दिया गया।"
+      update:
+        updated: "भुगतान अपडेट हो गया।"
+      destroy:
+        destroyed: "भुगतान हटा दिया गया।"
+      mark_paid:
+        marked_paid: "चुकाया हुआ चिह्नित किया गया।"
+    budgets:
+      show:
+        title: "बजट"
+        empty: "अभी बजट का कोई आँकड़ा नहीं है। शुरू करने के लिए भुगतान या वेंडर जोड़ें।"
+        category: "श्रेणी"
+        planned: "योजना"
+        committed: "तय खर्च"
+        paid: "चुकाया"
+        total: "कुल"
+        over: "ज़्यादा"
+        save: "तय करें"
+        planned_for: "%{category} के लिए योजना की रकम"
+        due_soon: "जल्द देय"
+        none_due: "अगले दो हफ़्तों में कुछ देय नहीं है।"
+        due_on: "%{date} तक देना है"
+        overdue: "%{date} से बकाया"
+        mark_paid: "चुकाया चिह्नित करें"
+        edit: "बदलें"
+        add_payment: "भुगतान जोड़ें"
+      update:
+        saved: "बजट सहेज लिया गया।"
     menu_items:
       section:
         title: "मेनू"
@@ -789,6 +827,15 @@ hi:
       all: "सभी"
   activerecord:
     attributes:
+      payment:
+        label: "किस लिए"
+        category: "श्रेणी"
+        side: "पक्ष"
+        amount_rupees: "रकम (₹)"
+        due_on: "देने की तारीख"
+        paid_on: "चुकाने की तारीख"
+        event_id: "कार्यक्रम"
+        notes: "नोट्स"
       vendor:
         name: "नाम"
         category: "श्रेणी"

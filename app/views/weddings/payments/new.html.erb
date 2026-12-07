@@ -1,0 +1,4 @@
+<%= render "shared/flash" %>
+<%= link_to t("weddings.payments.form.back"), (@payment.vendor ? wedding_vendor_path(Current.wedding, @payment.vendor) : wedding_budget_path(Current.wedding)), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
+<%= render "form", payment: @payment %>
