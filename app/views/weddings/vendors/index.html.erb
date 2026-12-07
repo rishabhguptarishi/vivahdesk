@@ -3,7 +3,8 @@
 <h1 class="page-title mt-4"><%= t(".title") %></h1>
 <nav class="mt-3 flex flex-wrap gap-2" aria-label="<%= t(".status_filter") %>">
   <% [ [ nil, t(".all_statuses") ], *Vendor::STATUSES.map { |s| [ s, t("planning.statuses.#{s}") ] } ].each do |value, label| %>
-    <%= link_to label, url_for(request.query_parameters.except("status").merge(value ? { status: value } : {}).merge(only_path: true)),
+    <% query = { "side" => side_filter, "status" => value }.compact.to_query %>
+    <%= link_to label, (query.empty? ? request.path : "#{request.path}?#{query}"),
           class: "btn btn-secondary btn-sm", aria: { current: (value == @status ? "true" : nil) } %>
   <% end %>
 </nav>

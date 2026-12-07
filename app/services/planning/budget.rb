@@ -62,6 +62,7 @@ module Planning
         .where("vendors.agreed_rupees > COALESCE(vendor_payments.total, 0)")
         .group(:category)
         .sum("vendors.agreed_rupees - COALESCE(vendor_payments.total, 0)")
+        .transform_values(&:to_i)
     end
   end
 end

@@ -31,6 +31,12 @@ RSpec.describe Planning::Budget do
     expect(row("decor").over?).to be(false)
   end
 
+  it "returns Integer amounts, remainders included" do
+    vendor("venue", "both", "booked", 50_000)
+    expect(row("venue").committed).to be_a(Integer)
+    expect(row("venue").committed).to eq(50_000)
+  end
+
   it "counts payments above the agreed amount" do
     v = vendor("venue", "both", "booked", 50_000)
     pay(40_000, side: "both", vendor: v)
