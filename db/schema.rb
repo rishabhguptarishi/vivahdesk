@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,6 +58,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100002) do
     t.index ["user_id"], name: "index_ask_questions_on_user_id"
     t.index ["wedding_id"], name: "index_ask_questions_on_wedding_id"
     t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'answered'::character varying, 'failed'::character varying, 'refused'::character varying]::text[])", name: "ask_questions_status_check"
+  end
+
+  create_table "budget_lines", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.string "category", null: false
+    t.string "side", default: "both", null: false
+    t.bigint "planned_rupees", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wedding_id", "category", "side"], name: "index_budget_lines_on_wedding_id_and_category_and_side", unique: true
+    t.check_constraint "category::text = ANY (ARRAY['venue'::character varying, 'catering'::character varying, 'decor'::character varying, 'photography'::character varying, 'makeup'::character varying, 'mehendi'::character varying, 'music'::character varying, 'pandit'::character varying, 'outfits'::character varying, 'jewellery'::character varying, 'invitations'::character varying, 'gifts'::character varying, 'travel'::character varying, 'other'::character varying]::text[])", name: "budget_lines_category_check"
+    t.check_constraint "planned_rupees >= 1 AND planned_rupees <= 1000000000", name: "budget_lines_planned_rupees_check"
+    t.check_constraint "side::text = ANY (ARRAY['bride'::character varying, 'groom'::character varying, 'both'::character varying]::text[])", name: "budget_lines_side_check"
   end
 
   create_table "event_reminders", force: :cascade do |t|
@@ -544,6 +557,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100002) do
   add_foreign_key "ask_questions", "households"
   add_foreign_key "ask_questions", "users"
   add_foreign_key "ask_questions", "weddings"
+  add_foreign_key "budget_lines", "weddings"
   add_foreign_key "event_reminders", "events"
   add_foreign_key "event_reminders", "households"
   add_foreign_key "events", "weddings"
