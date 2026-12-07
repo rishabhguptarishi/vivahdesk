@@ -24,7 +24,7 @@ RSpec.describe Weddings::Exporter do
 
   it "returns a zip with every data file and the cover image" do
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "guest_requests.csv", "wedding.json", "cover.png")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "guest_requests.csv", "vendors.csv", "vendor_events.csv", "payments.csv", "budget_lines.csv", "checklist_tasks.csv", "wedding.json", "cover.png")
   end
 
   it "exports push subscriptions with the endpoint host only, never keys or the full endpoint" do
@@ -126,12 +126,77 @@ RSpec.describe Weddings::Exporter do
   it "names the cover entry fixed, so a hostile file name cannot collide with a csv" do
     wedding.cover_image.attach(io: StringIO.new("img"), filename: "guests.csv", content_type: "image/png")
     expect(entries.keys).to contain_exactly("events.csv", "menu_items.csv", "households.csv", "guests.csv", "travel_plans.csv",
-                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "guest_requests.csv", "wedding.json", "cover.csv")
+                                            "rsvp_changes.csv", "push_subscriptions.csv", "event_reminders.csv", "ask_questions.csv", "guest_requests.csv", "vendors.csv", "vendor_events.csv", "payments.csv", "budget_lines.csv", "checklist_tasks.csv", "wedding.json", "cover.csv")
     expect(entries["guests.csv"]).to include("राज शर्मा")
   end
 
   it "omits the cover image when none is attached" do
     wedding.cover_image.purge
     expect(entries.keys).not_to include("cover.png")
+  end
+
+  describe "planning data" do
+    let!(:vendor) { create(:vendor, wedding:, name: "=Evil Decor", category: "decor", side: "groom", status: "dropped", agreed_rupees: 150_000, notes: "+note") }
+
+    before do
+      vendor.files.attach(io: StringIO.new("quote-bytes"), filename: "quote.pdf", content_type: "application/pdf")
+      VendorEvent.create!(vendor:, event:)
+      create(:payment, wedding:, vendor:, event:, label: "@Advance", amount_rupees: 50_000, due_on: Date.new(2027, 1, 5), paid_on: Date.new(2027, 1, 6), side: "bride")
+      create(:budget_line, wedding:, category: "decor", side: "groom", planned_rupees: 200_000)
+      create(:checklist_task, wedding:, event:, vendor:, title: "-Book band", assignee_name: "Asha", template_key: "book_band", due_on: Date.new(2027, 1, 1), done_at: Time.utc(2027, 1, 2))
+      create(:vendor)
+      create(:payment)
+      create(:budget_line)
+      create(:checklist_task)
+    end
+
+    def rows(name) = CSV.parse(entries[name].delete_prefix("\uFEFF"), headers: true)
+
+    it "exports vendors with every column, dropped ones included, guarding formulas" do
+      table = rows("vendors.csv")
+      expect(table.headers).to eq(Vendor.column_names)
+      expect(table.size).to eq(1)
+      expect(table.first.to_h).to include("id" => vendor.id.to_s, "name" => "'=Evil Decor", "category" => "decor", "side" => "groom",
+                                          "status" => "dropped", "agreed_rupees" => "150000", "notes" => "'+note")
+    end
+
+    it "exports vendor and event links" do
+      table = rows("vendor_events.csv")
+      expect(table.headers).to eq(VendorEvent.column_names)
+      expect(table.map { |r| r.to_h.slice("vendor_id", "event_id") }).to eq([ { "vendor_id" => vendor.id.to_s, "event_id" => event.id.to_s } ])
+    end
+
+    it "exports this wedding's payments, budget lines and tasks with every column" do
+      payments = rows("payments.csv")
+      expect(payments.headers).to eq(Payment.column_names)
+      expect(payments.size).to eq(1)
+      expect(payments.first.to_h).to include("label" => "'@Advance", "amount_rupees" => "50000", "side" => "bride", "paid_on" => "2027-01-06",
+                                             "vendor_id" => vendor.id.to_s, "event_id" => event.id.to_s)
+      lines = rows("budget_lines.csv")
+      expect(lines.headers).to eq(BudgetLine.column_names)
+      expect(lines.map { |r| r.to_h.slice("category", "side", "planned_rupees") }).to eq([ { "category" => "decor", "side" => "groom", "planned_rupees" => "200000" } ])
+      tasks = rows("checklist_tasks.csv")
+      expect(tasks.headers).to eq(ChecklistTask.column_names)
+      expect(tasks.size).to eq(1)
+      expect(tasks.first.to_h).to include("title" => "'-Book band", "assignee_name" => "Asha", "template_key" => "book_band", "due_on" => "2027-01-01",
+                                          "vendor_id" => vendor.id.to_s)
+      expect(tasks.first["done_at"]).to be_present
+    end
+
+    it "adds each vendor file as vendor_files/<vendor_id>-<filename>" do
+      expect(entries["vendor_files/#{vendor.id}-quote.pdf"]).to eq("quote-bytes")
+    end
+
+    it "keeps two files with the same name apart" do
+      vendor.files.attach(io: StringIO.new("second"), filename: "quote.pdf", content_type: "application/pdf")
+      expect(entries.keys.grep(/vendor_files/).size).to eq(2)
+    end
+
+    it "keeps a hostile file name inside vendor_files" do
+      vendor.files.attach(io: StringIO.new("x"), filename: "../guests.csv", content_type: "image/png")
+      names = entries.keys.grep(/vendor_files/)
+      expect(names).to all(match(%r{\Avendor_files/#{vendor.id}-[^/]+\z}))
+      expect(names.size).to eq(2)
+    end
   end
 end

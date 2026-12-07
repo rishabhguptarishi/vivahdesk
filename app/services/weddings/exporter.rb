@@ -29,6 +29,12 @@ module Weddings
         add(zip, "event_reminders.csv", csv(*event_reminders))
         add(zip, "ask_questions.csv", csv(*ask_questions))
         add(zip, "guest_requests.csv", csv(*guest_requests))
+        add(zip, "vendors.csv", csv(*vendors))
+        add(zip, "vendor_events.csv", csv(*vendor_events))
+        add(zip, "payments.csv", csv(*payments))
+        add(zip, "budget_lines.csv", csv(*budget_lines))
+        add(zip, "checklist_tasks.csv", csv(*checklist_tasks))
+        add_vendor_files(zip)
         add(zip, "wedding.json", JSON.pretty_generate(wedding_json))
         add(zip, "cover#{File.extname(@wedding.cover_image.filename.to_s)}", @wedding.cover_image.download) if @wedding.cover_image.attached?
       end
@@ -112,6 +118,45 @@ module Weddings
       cols = %w[kind name phone note status created_at decided_at]
       rows = GuestRequest.where(wedding_id: @wedding.id).order(:id).map { |r| cols.map { |c| r[c] } }
       [ cols, rows ]
+    end
+
+    # Every column, dropped vendors included.
+    def vendors
+      table_rows(Vendor.where(wedding_id: @wedding.id))
+    end
+
+    def vendor_events
+      table_rows(VendorEvent.where(vendor_id: Vendor.where(wedding_id: @wedding.id).select(:id)))
+    end
+
+    def payments
+      table_rows(Payment.where(wedding_id: @wedding.id))
+    end
+
+    def budget_lines
+      table_rows(BudgetLine.where(wedding_id: @wedding.id))
+    end
+
+    def checklist_tasks
+      table_rows(ChecklistTask.where(wedding_id: @wedding.id))
+    end
+
+    def table_rows(scope)
+      cols = scope.klass.column_names
+      [ cols, scope.order(:id).map { |record| cols.map { |c| record[c] } } ]
+    end
+
+    # The id prefix keeps equal file names of different vendors apart; the
+    # sanitized name cannot contain a path separator.
+    def add_vendor_files(zip)
+      used = Set.new
+      ActiveStorage::Attachment.where(record_type: "Vendor", name: "files",
+                                      record_id: Vendor.where(wedding_id: @wedding.id).select(:id))
+                               .includes(:blob).order(:id).each do |file|
+        name = "vendor_files/#{file.record_id}-#{file.blob.filename.sanitized}"
+        name = "vendor_files/#{file.record_id}-#{file.id}-#{file.blob.filename.sanitized}" unless used.add?(name)
+        add(zip, name, file.blob.download)
+      end
     end
 
     def wedding_json

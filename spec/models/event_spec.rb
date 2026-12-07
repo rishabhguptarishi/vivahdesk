@@ -3,6 +3,21 @@ require "rails_helper"
 RSpec.describe Event do
   let(:wedding) { create(:wedding) }
 
+  it "deleting an event keeps linked vendors, payments and tasks and clears the link" do
+    event = create(:event, wedding:)
+    vendor = create(:vendor, wedding:)
+    VendorEvent.create!(vendor:, event:)
+    payment = create(:payment, wedding:, event:)
+    task = create(:checklist_task, wedding:, event:)
+
+    expect { event.destroy! }.not_to raise_error
+
+    expect(Vendor.exists?(vendor.id)).to be(true)
+    expect(VendorEvent.where(vendor_id: vendor.id)).to be_empty
+    expect(payment.reload.event_id).to be_nil
+    expect(task.reload.event_id).to be_nil
+  end
+
   it "requires name and starts_at" do
     event = wedding.events.build
     expect(event).not_to be_valid
