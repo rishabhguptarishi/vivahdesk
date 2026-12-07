@@ -15,6 +15,7 @@ class Wedding < ApplicationRecord
   has_many :guest_requests, dependent: :delete_all
   has_many :wedding_exports, dependent: :destroy
   has_many :vendors
+  has_many :payments
   has_one_attached :cover_image
 
   attr_readonly :slug
@@ -86,6 +87,7 @@ class Wedding < ApplicationRecord
       Guest.where(household_id: households).delete_all
       Household.where(wedding_id: id).delete_all
       MenuItem.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
+      Payment.where(wedding_id: id).delete_all
       VendorEvent.where(vendor_id: Vendor.where(wedding_id: id).select(:id)).delete_all
       Vendor.where(wedding_id: id).delete_all
       Event.where(wedding_id: id).delete_all

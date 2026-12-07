@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -207,6 +207,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id", "position"], name: "index_menu_items_on_event_id_and_position"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.bigint "vendor_id"
+    t.bigint "event_id"
+    t.string "label", limit: 100, null: false
+    t.string "category", null: false
+    t.string "side", default: "both", null: false
+    t.bigint "amount_rupees", null: false
+    t.date "due_on"
+    t.date "paid_on"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_payments_on_event_id"
+    t.index ["vendor_id"], name: "index_payments_on_vendor_id"
+    t.index ["wedding_id", "paid_on"], name: "index_payments_on_wedding_id_and_paid_on"
+    t.check_constraint "amount_rupees >= 1 AND amount_rupees <= 1000000000", name: "payments_amount_rupees_check"
+    t.check_constraint "category::text = ANY (ARRAY['venue'::character varying, 'catering'::character varying, 'decor'::character varying, 'photography'::character varying, 'makeup'::character varying, 'mehendi'::character varying, 'music'::character varying, 'pandit'::character varying, 'outfits'::character varying, 'jewellery'::character varying, 'invitations'::character varying, 'gifts'::character varying, 'travel'::character varying, 'other'::character varying]::text[])", name: "payments_category_check"
+    t.check_constraint "due_on IS NOT NULL OR paid_on IS NOT NULL", name: "payments_date_check"
+    t.check_constraint "side::text = ANY (ARRAY['bride'::character varying, 'groom'::character varying, 'both'::character varying]::text[])", name: "payments_side_check"
   end
 
   create_table "phone_login_codes", force: :cascade do |t|
@@ -537,6 +559,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100001) do
   add_foreign_key "memberships", "users"
   add_foreign_key "memberships", "weddings"
   add_foreign_key "menu_items", "events"
+  add_foreign_key "payments", "events", on_delete: :nullify
+  add_foreign_key "payments", "vendors"
+  add_foreign_key "payments", "weddings"
   add_foreign_key "phone_login_codes", "weddings"
   add_foreign_key "push_subscriptions", "guest_sessions", on_delete: :cascade
   add_foreign_key "push_subscriptions", "households"

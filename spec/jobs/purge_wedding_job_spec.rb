@@ -14,6 +14,7 @@ RSpec.describe PurgeWeddingJob do
     create(:menu_item, event: create(:event, wedding:))
     vendor = create(:vendor, wedding:)
     vendor.events << wedding.events.first
+    create(:payment, wedding:, vendor:, event: wedding.events.first)
     vendor.files.attach(io: StringIO.new("quote"), filename: "quote.pdf", content_type: "application/pdf")
     household = create(:household, wedding:)
     guest = create(:guest, household:)
@@ -50,7 +51,7 @@ RSpec.describe PurgeWeddingJob do
     push_subscriptions: "push_subscriptions", event_reminders: "event_reminders",
     ask_questions: "ask_questions", phone_login_codes: "phone_login_codes",
     guest_sessions: "guest_sessions", guest_requests: "guest_requests", changes: "rsvp_changes", exports: "wedding_exports",
-    vendors: "vendors", vendor_events: "vendor_events"
+    vendors: "vendors", vendor_events: "vendor_events", payments: "payments"
   }.freeze
 
   def table_count(table, wedding)
@@ -75,6 +76,7 @@ RSpec.describe PurgeWeddingJob do
       exports: WeddingExport.where(wedding_id: wedding.id).count,
       vendors: Vendor.where(wedding_id: wedding.id).count,
       vendor_events: VendorEvent.where(vendor_id: Vendor.where(wedding_id: wedding.id).select(:id)).count,
+      payments: Payment.where(wedding_id: wedding.id).count,
       wedding: Wedding.where(id: wedding.id).count }
   end
 

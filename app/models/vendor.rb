@@ -9,6 +9,7 @@ class Vendor < ApplicationRecord
   belongs_to :wedding
   has_many :vendor_events, dependent: :destroy
   has_many :events, through: :vendor_events
+  has_many :payments, dependent: :restrict_with_error
   has_many_attached :files
 
   enum :side, Wedding::SIDES.index_with(&:itself), default: "both", validate: true
@@ -21,7 +22,13 @@ class Vendor < ApplicationRecord
   validates :agreed_rupees, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: Planning::MAX_RUPEES }, allow_nil: true
   validate :files_acceptable
 
+  after_update :sync_payment_categories, if: :saved_change_to_category?
+
   private
+
+  def sync_payment_categories
+    payments.update_all(category:)
+  end
 
   def files_acceptable
     return unless files.attached?
