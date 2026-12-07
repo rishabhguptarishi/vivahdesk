@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100003) do
     t.check_constraint "category::text = ANY (ARRAY['venue'::character varying, 'catering'::character varying, 'decor'::character varying, 'photography'::character varying, 'makeup'::character varying, 'mehendi'::character varying, 'music'::character varying, 'pandit'::character varying, 'outfits'::character varying, 'jewellery'::character varying, 'invitations'::character varying, 'gifts'::character varying, 'travel'::character varying, 'other'::character varying]::text[])", name: "budget_lines_category_check"
     t.check_constraint "planned_rupees >= 1 AND planned_rupees <= 1000000000", name: "budget_lines_planned_rupees_check"
     t.check_constraint "side::text = ANY (ARRAY['bride'::character varying, 'groom'::character varying, 'both'::character varying]::text[])", name: "budget_lines_side_check"
+  end
+
+  create_table "checklist_tasks", force: :cascade do |t|
+    t.bigint "wedding_id", null: false
+    t.bigint "event_id"
+    t.bigint "vendor_id"
+    t.bigint "membership_id"
+    t.bigint "done_by_id"
+    t.string "title", limit: 200, null: false
+    t.text "notes"
+    t.date "due_on"
+    t.string "side", default: "both", null: false
+    t.string "assignee_name", limit: 100
+    t.string "template_key"
+    t.datetime "done_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["done_by_id"], name: "index_checklist_tasks_on_done_by_id"
+    t.index ["event_id"], name: "index_checklist_tasks_on_event_id"
+    t.index ["membership_id"], name: "index_checklist_tasks_on_membership_id"
+    t.index ["vendor_id"], name: "index_checklist_tasks_on_vendor_id"
+    t.index ["wedding_id", "due_on"], name: "index_checklist_tasks_on_wedding_id_and_due_on"
+    t.index ["wedding_id", "template_key"], name: "index_checklist_tasks_on_wedding_id_and_template_key", unique: true, where: "(template_key IS NOT NULL)"
+    t.check_constraint "side::text = ANY (ARRAY['bride'::character varying, 'groom'::character varying, 'both'::character varying]::text[])", name: "checklist_tasks_side_check"
   end
 
   create_table "event_reminders", force: :cascade do |t|
@@ -558,6 +582,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100003) do
   add_foreign_key "ask_questions", "users"
   add_foreign_key "ask_questions", "weddings"
   add_foreign_key "budget_lines", "weddings"
+  add_foreign_key "checklist_tasks", "events", on_delete: :nullify
+  add_foreign_key "checklist_tasks", "memberships", on_delete: :nullify
+  add_foreign_key "checklist_tasks", "users", column: "done_by_id", on_delete: :nullify
+  add_foreign_key "checklist_tasks", "vendors", on_delete: :nullify
+  add_foreign_key "checklist_tasks", "weddings"
   add_foreign_key "event_reminders", "events"
   add_foreign_key "event_reminders", "households"
   add_foreign_key "events", "weddings"

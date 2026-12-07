@@ -17,6 +17,7 @@ class Wedding < ApplicationRecord
   has_many :vendors
   has_many :payments
   has_many :budget_lines
+  has_many :checklist_tasks
   has_one_attached :cover_image
 
   attr_readonly :slug
@@ -88,6 +89,7 @@ class Wedding < ApplicationRecord
       Guest.where(household_id: households).delete_all
       Household.where(wedding_id: id).delete_all
       MenuItem.where(event_id: Event.where(wedding_id: id).select(:id)).delete_all
+      ChecklistTask.where(wedding_id: id).delete_all
       Payment.where(wedding_id: id).delete_all
       BudgetLine.where(wedding_id: id).delete_all
       VendorEvent.where(vendor_id: Vendor.where(wedding_id: id).select(:id)).delete_all
