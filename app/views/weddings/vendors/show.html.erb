@@ -1,0 +1,51 @@
+<% paid = @payments.select(&:paid_on).sum(&:amount_rupees) %>
+<%= render "shared/flash" %>
+<%= link_to t("weddings.vendors.index.title"), wedding_vendors_path(Current.wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= @vendor.name %></h1>
+<p class="mt-1 text-sm text-muted">
+  <%= t("planning.categories.#{@vendor.category}") %> &middot; <span class="badge"><%= t("planning.statuses.#{@vendor.status}") %></span> &middot; <%= t("weddings.sides.#{@vendor.side}") %>
+</p>
+<div class="card mt-4 space-y-1">
+  <% if @vendor.contact_name.present? %><p><%= @vendor.contact_name %></p><% end %>
+  <% if @vendor.phone.present? %><p><%= link_to @vendor.phone, "tel:#{@vendor.phone}", class: "link" %></p><% end %>
+  <p><%= t(".agreed") %>: <%= @vendor.agreed_rupees ? rupees(@vendor.agreed_rupees) : "—" %></p>
+  <p><%= t(".paid") %>: <%= rupees(paid) %></p>
+  <% if @vendor.agreed_rupees %>
+    <% balance = @vendor.agreed_rupees - paid %>
+    <p><%= balance.negative? ? t("weddings.vendors.index.overpaid", amount: rupees(balance.abs)) : t("weddings.vendors.index.balance", amount: rupees(balance)) %></p>
+  <% end %>
+  <% if @vendor.notes.present? %><p class="text-sm text-muted"><%= @vendor.notes %></p><% end %>
+</div>
+<% if @vendor.events.any? %>
+  <h2 class="section-title mt-6"><%= t(".events") %></h2>
+  <ul class="mt-2 list-card">
+    <% @vendor.events.each do |event| %><li class="py-2"><%= event.name %></li><% end %>
+  </ul>
+<% end %>
+<% if @vendor.files.attached? %>
+  <h2 class="section-title mt-6"><%= t(".files") %></h2>
+  <ul class="mt-2 list-card">
+    <% @vendor.files.each do |file| %>
+      <li class="py-2"><%= link_to file.filename.to_s, rails_blob_path(file, disposition: "attachment"), class: "link" %></li>
+    <% end %>
+  </ul>
+<% end %>
+<h2 class="section-title mt-6"><%= t(".payments") %></h2>
+<% if @payments.empty? %>
+  <p class="mt-2 text-muted"><%= t(".no_payments") %></p>
+<% else %>
+  <ul class="mt-2 list-card">
+    <% @payments.each do |payment| %>
+      <li class="py-2">
+        <span class="font-semibold"><%= payment.label %></span> &middot; <%= rupees(payment.amount_rupees) %>
+        <span class="block text-sm text-muted"><%= payment.paid_on ? t(".paid_on", date: l(payment.paid_on, format: :long)) : t(".due_on", date: l(payment.due_on, format: :long)) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<%= link_to t(".add_payment"), new_wedding_payment_path(Current.wedding, vendor_id: @vendor.id), class: "link mt-3 inline-block" %>
+<div class="mt-6 flex flex-wrap gap-2">
+  <%= link_to t(".edit"), edit_wedding_vendor_path(Current.wedding, @vendor), class: "btn btn-secondary btn-sm" %>
+  <%= button_to t(".delete"), wedding_vendor_path(Current.wedding, @vendor), method: :delete,
+        form: { data: { turbo_confirm: t(".confirm_delete") } }, class: "btn btn-secondary btn-sm" %>
+</div>

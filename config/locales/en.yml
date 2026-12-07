@@ -157,6 +157,9 @@ en:
       dashboard: "Dashboard: headcount and activity"
       ask_log: "Ask log"
       guests: "Guest list"
+      checklist: "Checklist"
+      budget: "Budget"
+      vendors: "Vendors"
       members: "Members"
       requests: "Requests"
       events: "Events"
@@ -249,6 +252,46 @@ en:
         moved: "Event moved."
       duplicate:
         duplicated: "Event duplicated. It is hidden from guests until you change that."
+    vendors:
+      index:
+        title: "Vendors"
+        empty: "No vendors yet."
+        new: "Add a vendor"
+        status_filter: "Filter by status"
+        all_statuses: "All statuses"
+        agreed: "Agreed"
+        paid: "Paid so far"
+        balance: "Balance %{amount}"
+        overpaid: "Overpaid %{amount}"
+      show:
+        back: "Back to vendor"
+        agreed: "Agreed"
+        paid: "Paid so far"
+        events: "Events"
+        files: "Files"
+        payments: "Payments"
+        no_payments: "No payments yet."
+        paid_on: "Paid on %{date}"
+        due_on: "Due on %{date}"
+        add_payment: "Add a payment"
+        edit: "Edit"
+        delete: "Delete"
+        confirm_delete: "Delete this vendor?"
+      new:
+        title: "New vendor"
+      edit:
+        title: "Edit vendor"
+      form:
+        submit: "Save vendor"
+        events: "Events they cover"
+        files_hint: "Contracts and quotes: PDF, JPG, PNG or WebP, up to %{size} MB each, at most %{count} files."
+      create:
+        created: "Vendor added."
+      update:
+        updated: "Vendor updated."
+      destroy:
+        destroyed: "Vendor deleted."
+        has_payments: "This vendor has payments, so it cannot be deleted. Mark it as dropped instead."
     menu_items:
       section:
         title: "Menu"
@@ -764,8 +807,22 @@ en:
       considering: "Considering"
       booked: "Booked"
       dropped: "Dropped"
+  shared:
+    side_filter:
+      label: "Filter by side"
+      all: "All"
   activerecord:
     attributes:
+      vendor:
+        name: "Name"
+        category: "Category"
+        status: "Status"
+        side: "Side"
+        contact_name: "Contact person"
+        phone: "Phone number"
+        agreed_rupees: "Agreed amount (₹)"
+        notes: "Notes"
+        files: "Files"
       guest:
         name: "Name"
         relation: "Relation"

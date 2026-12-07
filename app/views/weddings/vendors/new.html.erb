@@ -1,0 +1,4 @@
+<%= render "shared/flash" %>
+<%= link_to t("weddings.vendors.index.title"), wedding_vendors_path(Current.wedding), class: "back-link" %>
+<h1 class="page-title mt-4"><%= t(".title") %></h1>
+<%= render "form", vendor: @vendor %>

@@ -1,0 +1,32 @@
+<% field = "mt-1 block w-full" %>
+<%= form_with model: vendor, url: (vendor.persisted? ? wedding_vendor_path(Current.wedding, vendor) : wedding_vendors_path(Current.wedding)), multipart: true, class: "mt-4 space-y-4" do |f| %>
+  <% if vendor.errors.any? %>
+    <ul class="alert-error text-sm">
+      <% vendor.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  <% end %>
+  <div><%= f.label :name, class: "font-medium" %><%= f.text_field :name, required: true, maxlength: 100, class: field %></div>
+  <div><%= f.label :category, class: "font-medium" %><%= f.select :category, Planning::CATEGORIES.map { |c| [ t("planning.categories.#{c}"), c ] }, {}, class: field %></div>
+  <div><%= f.label :status, class: "font-medium" %><%= f.select :status, Vendor::STATUSES.map { |s| [ t("planning.statuses.#{s}"), s ] }, {}, class: field %></div>
+  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ t("weddings.sides.#{s}"), s ] }, {}, class: field %></div>
+  <div><%= f.label :contact_name, class: "font-medium" %><%= f.text_field :contact_name, maxlength: 100, class: field %></div>
+  <div><%= f.label :phone, class: "font-medium" %><%= f.telephone_field :phone, class: field %></div>
+  <div><%= f.label :agreed_rupees, class: "font-medium" %><%= f.number_field :agreed_rupees, min: 1, step: 1, inputmode: "numeric", class: field %></div>
+  <fieldset>
+    <legend class="font-medium"><%= t("weddings.vendors.form.events") %></legend>
+    <%= hidden_field_tag "vendor[event_ids][]", "", id: nil %>
+    <% Current.wedding.events.each do |event| %>
+      <div class="mt-1 flex items-center gap-2">
+        <%= check_box_tag "vendor[event_ids][]", event.id, vendor.event_ids.include?(event.id), id: "vendor_event_ids_#{event.id}" %>
+        <%= label_tag "vendor_event_ids_#{event.id}", event.name %>
+      </div>
+    <% end %>
+  </fieldset>
+  <div><%= f.label :notes, class: "font-medium" %><%= f.text_area :notes, rows: 3, maxlength: 2000, class: field %></div>
+  <div>
+    <%= f.label :files, class: "font-medium" %>
+    <%= f.file_field :files, multiple: true, accept: Vendor::FILE_TYPES.join(","), class: field %>
+    <p class="text-sm text-muted"><%= t("weddings.vendors.form.files_hint", count: Vendor::MAX_FILES, size: Vendor::FILE_MAX_SIZE / 1.megabyte) %></p>
+  </div>
+  <%= f.submit t("weddings.vendors.form.submit"), class: "btn btn-primary" %>
+<% end %>

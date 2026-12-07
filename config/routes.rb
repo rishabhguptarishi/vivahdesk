@@ -35,6 +35,15 @@ Rails.application.routes.draw do
       resources :exports, only: :create, controller: "wedding_exports" do
         get :download, on: :member
       end
+      resources :vendors
+      resources :payments, except: %i[index show] do
+        post :mark_paid, on: :member
+      end
+      resources :checklist_tasks, path: "checklist", except: :show do
+        post :toggle, on: :member
+        post :starter, on: :collection
+      end
+      resource :budget, only: %i[show update]
       resources :events, except: :show do
         member do
           post :move

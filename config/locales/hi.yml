@@ -133,6 +133,9 @@ hi:
       dashboard: "डैशबोर्ड: अतिथि संख्या और गतिविधि"
       ask_log: "पूछें का लॉग"
       guests: "अतिथि सूची"
+      checklist: "चेकलिस्ट"
+      budget: "बजट"
+      vendors: "वेंडर"
       members: "सदस्य"
       requests: "अनुरोध"
       events: "कार्यक्रम"
@@ -225,6 +228,46 @@ hi:
         moved: "कार्यक्रम की जगह बदल गई।"
       duplicate:
         duplicated: "कार्यक्रम की प्रतिलिपि बन गई। आप इसे बदलने तक यह अतिथियों से छिपी रहेगी।"
+    vendors:
+      index:
+        title: "वेंडर"
+        empty: "अभी कोई वेंडर नहीं है।"
+        new: "वेंडर जोड़ें"
+        status_filter: "स्थिति के अनुसार छाँटें"
+        all_statuses: "सभी स्थितियाँ"
+        agreed: "तय रकम"
+        paid: "अब तक चुकाया"
+        balance: "बाकी %{amount}"
+        overpaid: "ज़्यादा चुकाया %{amount}"
+      show:
+        back: "वेंडर पर वापस"
+        agreed: "तय रकम"
+        paid: "अब तक चुकाया"
+        events: "कार्यक्रम"
+        files: "फ़ाइलें"
+        payments: "भुगतान"
+        no_payments: "अभी कोई भुगतान नहीं है।"
+        paid_on: "%{date} को चुकाया"
+        due_on: "%{date} तक देना है"
+        add_payment: "भुगतान जोड़ें"
+        edit: "बदलें"
+        delete: "हटाएँ"
+        confirm_delete: "इस वेंडर को हटाएँ?"
+      new:
+        title: "नया वेंडर"
+      edit:
+        title: "वेंडर बदलें"
+      form:
+        submit: "वेंडर सहेजें"
+        events: "जिन कार्यक्रमों में वे होंगे"
+        files_hint: "अनुबंध और कोटेशन: PDF, JPG, PNG या WebP, हर फ़ाइल %{size} MB तक, ज़्यादा से ज़्यादा %{count} फ़ाइलें।"
+      create:
+        created: "वेंडर जोड़ दिया गया।"
+      update:
+        updated: "वेंडर अपडेट हो गया।"
+      destroy:
+        destroyed: "वेंडर हटा दिया गया।"
+        has_payments: "इस वेंडर के भुगतान दर्ज हैं, इसलिए इसे हटाया नहीं जा सकता। इसके बजाय इसे \"छोड़ दिया\" चिह्नित करें।"
     menu_items:
       section:
         title: "मेनू"
@@ -740,8 +783,22 @@ hi:
       considering: "विचार में"
       booked: "बुक हो गया"
       dropped: "छोड़ दिया"
+  shared:
+    side_filter:
+      label: "पक्ष के अनुसार छाँटें"
+      all: "सभी"
   activerecord:
     attributes:
+      vendor:
+        name: "नाम"
+        category: "श्रेणी"
+        status: "स्थिति"
+        side: "पक्ष"
+        contact_name: "संपर्क व्यक्ति"
+        phone: "फ़ोन नंबर"
+        agreed_rupees: "तय रकम (₹)"
+        notes: "टिप्पणियाँ"
+        files: "फ़ाइलें"
       guest:
         name: "नाम"
         relation: "रिश्ता"
