@@ -14,7 +14,8 @@
   </div>
   <div>
     <%= f.label :assignee_name, t(".assignee_name"), class: "font-medium" %>
-    <%= f.text_field :assignee_name, maxlength: 100, class: field %>
+    <%# A member's copied name is not offered here, so picking nobody and leaving this blank unassigns. %>
+    <%= f.text_field :assignee_name, value: (task.membership_id ? nil : task.assignee_name), maxlength: 100, class: field %>
     <p class="text-sm text-muted"><%= t(".assignee_hint") %></p>
   </div>
   <div>

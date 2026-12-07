@@ -20,6 +20,28 @@ RSpec.describe "Checklist", type: :request do
         expect(wedding.checklist_tasks.last).to have_attributes(membership: membership, assignee_name: user.name, side: "bride")
       end
 
+      it "unassigns a member-assigned task when no member and no name is given on edit" do
+        task = create(:checklist_task, wedding: wedding)
+        task.assign(membership, nil)
+        task.save!
+        get edit_wedding_checklist_task_path(wedding, task)
+        doc = Nokogiri::HTML(response.body)
+        expect(doc.at_css("select[name='checklist_task[membership_id]'] option[selected]")["value"]).to eq(membership.id.to_s)
+        expect(doc.at_css("input[name='checklist_task[assignee_name]']")["value"]).to be_nil
+        patch wedding_checklist_task_path(wedding, task), params: { checklist_task: { title: task.title, membership_id: "", assignee_name: "" } }
+        expect(task.reload).to have_attributes(membership: nil, assignee_name: nil)
+      end
+
+      it "pre-fills the typed name only for a task with no member" do
+        task = create(:checklist_task, wedding: wedding, assignee_name: "Uncle Raj")
+        get edit_wedding_checklist_task_path(wedding, task)
+        expect(Nokogiri::HTML(response.body).at_css("input[name='checklist_task[assignee_name]']")["value"]).to eq("Uncle Raj")
+        patch wedding_checklist_task_path(wedding, task), params: { checklist_task: { membership_id: "", assignee_name: "Uncle Raj" } }
+        expect(task.reload.assignee_name).to eq("Uncle Raj")
+        patch wedding_checklist_task_path(wedding, task), params: { checklist_task: { membership_id: membership.id, assignee_name: "" } }
+        expect(task.reload).to have_attributes(membership: membership, assignee_name: user.name)
+      end
+
       it "creates a task assigned to a typed name" do
         post wedding_checklist_tasks_path(wedding), params: { checklist_task: { title: "Book band", membership_id: "", assignee_name: " Uncle Raj " } }
         expect(wedding.checklist_tasks.last).to have_attributes(membership: nil, assignee_name: "Uncle Raj")
