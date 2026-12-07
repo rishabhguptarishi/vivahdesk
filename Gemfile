@@ -80,4 +80,4 @@ gem "aws-sdk-s3", "~> 1.245", require: false
 
 gem "web-push", "~> 3.1"
 
-gem "anthropic", "~> 2.14"
+gem "anthropic", "~> 2.17"
