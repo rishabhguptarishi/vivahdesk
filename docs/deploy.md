@@ -54,6 +54,13 @@ values). Never commit real values.
 | `VAPID_SUBJECT` | no | Contact for push services, a `mailto:` or `https:` URL. | `mailto:ops@example.com` |
 | `WHATSAPP_PROVIDER` | no (default `Whatsapp::LogOnly`) | Class name of the WhatsApp driver (see `app/services/whatsapp/provider.rb`). The default sends nothing and only logs a redacted line. | `Whatsapp::LogOnly` |
 | `WHATSAPP_REMINDER_TEMPLATE` | no (default `event_reminder`) | Name of the approved WhatsApp template the reminder uses. Its four values are: event, time, venue, guest link. | `event_reminder` |
+| `WHATSAPP_VENUE_CHANGE_TEMPLATE` | no (default `venue_changed`) | Name of the approved WhatsApp template sent to coming families when the wedding address changes. Its three values are: wedding, new address, guest link. | `venue_changed` |
+| `OTP_SENDER` | no (default `Otp::Msg91Sender`) | Class that sends guest login codes. Development and test always log the code instead. | `Otp::Msg91Sender` |
+| `MSG91_AUTH_KEY` | yes (secret) | MSG91 account key. Families can't log in by phone without it. | |
+| `MSG91_SMS_TEMPLATE_ID` | no | DLT-approved MSG91 Flow template for SMS codes. SMS codes are off without it. | |
+| `MSG91_WHATSAPP_NUMBER` | no | MSG91 WhatsApp sender number. WhatsApp codes need this and the template below. | `919876543210` |
+| `MSG91_WHATSAPP_TEMPLATE` | no | Approved WhatsApp authentication template name. | |
+| `GOOGLE_MAPS_BROWSER_KEY` | no | Browser key with Places API (New) and Maps JavaScript API, restricted by HTTP referrer to `APP_HOST`. Address fields are plain text boxes without it. | |
 | `TRUSTED_PROXIES` | no | Comma-separated IPs or CIDR ranges of your reverse proxy when it has public addresses. See [Trusted proxies](#trusted-proxies). | `203.0.113.0/24,2001:db8::/32` |
 | `RAILS_LOG_LEVEL` | no (default `info`) | Log verbosity. | `info` |
 | `RAILS_MAX_THREADS` | no (default `3`) | Threads per process and database pool size. | `3` |
