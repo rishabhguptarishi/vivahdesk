@@ -293,6 +293,47 @@ en:
       destroy:
         destroyed: "Vendor deleted."
         has_payments: "This vendor has payments, so it cannot be deleted. Mark it as dropped instead."
+    checklist_tasks:
+      index:
+        title: "Checklist"
+        filter_label: "Filter tasks"
+        empty: "No tasks here."
+        new: "Add a task"
+        starter: "Add the starter list"
+        filters:
+          open: "Open"
+          mine: "Mine"
+          done: "Done"
+          overdue: "Overdue"
+      task:
+        overdue: "Overdue"
+        mark_done: "Mark \"%{title}\" done"
+        reopen: "Reopen \"%{title}\""
+        edit: "Edit"
+        delete: "Delete"
+        confirm_delete: "Delete this task?"
+      new:
+        title: "New task"
+      edit:
+        title: "Edit task"
+      form:
+        member: "Assign to a team member"
+        nobody: "Nobody"
+        assignee_name: "Or type a name"
+        assignee_hint: "Used only when no team member is picked."
+        none: "None"
+        submit: "Save task"
+      create:
+        created: "Task added."
+      update:
+        updated: "Task updated."
+      destroy:
+        destroyed: "Task deleted."
+      starter:
+        added:
+          one: "Added %{count} task."
+          other: "Added %{count} tasks."
+        none: "Nothing new to add."
     payments:
       new:
         title: "New payment"
@@ -864,6 +905,13 @@ en:
         due_on: "Due on"
         paid_on: "Paid on"
         event_id: "Event"
+        notes: "Notes"
+      checklist_task:
+        title: "Task"
+        due_on: "Due on"
+        side: "Side"
+        event_id: "Event"
+        vendor_id: "Vendor"
         notes: "Notes"
       vendor:
         name: "Name"

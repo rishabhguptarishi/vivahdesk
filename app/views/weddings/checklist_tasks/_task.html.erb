@@ -1,0 +1,21 @@
+<li class="card" data-task="<%= task.title %>">
+  <div class="flex items-start gap-3">
+    <%= button_to toggle_wedding_checklist_task_path(Current.wedding, task, **request.query_parameters.slice("filter", "side").symbolize_keys),
+          class: "btn btn-secondary btn-sm", aria: { label: t(task.done? ? ".reopen" : ".mark_done", title: task.title) } do %>
+      <%= task.done? ? "☑" : "☐" %>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <span class="font-semibold <%= "line-through text-muted" if task.done? %>"><%= task.title %></span>
+      <% if task.overdue?(today) %><span class="badge badge-overdue ml-1"><%= t(".overdue") %></span><% end %>
+      <span class="block text-sm text-muted">
+        <%= [ (l(task.due_on, format: :long) if task.due_on), t("weddings.sides.#{task.side}"), task.assignee_name, task.event&.name, task.vendor&.name ].compact.join(" · ") %>
+      </span>
+      <% if task.notes.present? %><span class="block text-sm"><%= task.notes %></span><% end %>
+    </div>
+  </div>
+  <div class="mt-2 flex gap-3">
+    <%= link_to t(".edit"), edit_wedding_checklist_task_path(Current.wedding, task), class: "link text-sm" %>
+    <%= button_to t(".delete"), wedding_checklist_task_path(Current.wedding, task), method: :delete,
+          form: { data: { turbo_confirm: t(".confirm_delete") } }, class: "btn btn-secondary btn-sm" %>
+  </div>
+</li>

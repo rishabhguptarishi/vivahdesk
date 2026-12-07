@@ -181,6 +181,7 @@
   .alert-notice { @apply rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-ink; }
   .alert-warning { @apply rounded-xl border border-gold-500/50 bg-gold-500/10 px-4 py-3 text-accent; }
   .badge { @apply inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-accent; background: var(--vd-chip); }
+  .badge-overdue { @apply border-danger/40 text-danger; background: transparent; }
 
   /* Numbers */
   .stat { @apply border border-line backdrop-blur-xl rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-0.5; background: var(--vd-surface); }

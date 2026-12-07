@@ -1,0 +1,30 @@
+<% field = "mt-1 block w-full" %>
+<%= form_with model: task, scope: :checklist_task, url: (task.persisted? ? wedding_checklist_task_path(Current.wedding, task) : wedding_checklist_tasks_path(Current.wedding)), class: "mt-4 space-y-4" do |f| %>
+  <% if task.errors.any? %>
+    <ul class="alert-error text-sm">
+      <% task.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  <% end %>
+  <div><%= f.label :title, class: "font-medium" %><%= f.text_field :title, required: true, maxlength: 200, class: field %></div>
+  <div><%= f.label :due_on, class: "font-medium" %><%= f.date_field :due_on, class: field %></div>
+  <div><%= f.label :side, class: "font-medium" %><%= f.select :side, Wedding::SIDES.map { |s| [ t("weddings.sides.#{s}"), s ] }, {}, class: field %></div>
+  <div>
+    <%= f.label :membership_id, t(".member"), class: "font-medium" %>
+    <%= f.select :membership_id, Current.wedding.memberships.includes(:user).map { |m| [ m.user.name, m.id ] }, { include_blank: t(".nobody") }, class: field %>
+  </div>
+  <div>
+    <%= f.label :assignee_name, t(".assignee_name"), class: "font-medium" %>
+    <%= f.text_field :assignee_name, maxlength: 100, class: field %>
+    <p class="text-sm text-muted"><%= t(".assignee_hint") %></p>
+  </div>
+  <div>
+    <%= f.label :event_id, class: "font-medium" %>
+    <%= f.select :event_id, Current.wedding.events.map { |e| [ e.name, e.id ] }, { include_blank: t(".none") }, class: field %>
+  </div>
+  <div>
+    <%= f.label :vendor_id, class: "font-medium" %>
+    <%= f.select :vendor_id, Current.wedding.vendors.order(:name).map { |v| [ v.name, v.id ] }, { include_blank: t(".none") }, class: field %>
+  </div>
+  <div><%= f.label :notes, class: "font-medium" %><%= f.text_area :notes, rows: 3, maxlength: 2000, class: field %></div>
+  <%= f.submit t(".submit"), class: "btn btn-primary" %>
+<% end %>

@@ -269,6 +269,47 @@ hi:
       destroy:
         destroyed: "वेंडर हटा दिया गया।"
         has_payments: "इस वेंडर के भुगतान दर्ज हैं, इसलिए इसे हटाया नहीं जा सकता। इसके बजाय इसे \"छोड़ दिया\" चिह्नित करें।"
+    checklist_tasks:
+      index:
+        title: "चेकलिस्ट"
+        filter_label: "काम छाँटें"
+        empty: "यहाँ कोई काम नहीं है।"
+        new: "काम जोड़ें"
+        starter: "शुरुआती सूची जोड़ें"
+        filters:
+          open: "बाकी"
+          mine: "मेरे"
+          done: "पूरे"
+          overdue: "देर हो चुकी"
+      task:
+        overdue: "देर हो गई"
+        mark_done: "\"%{title}\" पूरा करें"
+        reopen: "\"%{title}\" फिर खोलें"
+        edit: "बदलें"
+        delete: "हटाएँ"
+        confirm_delete: "इस काम को हटाएँ?"
+      new:
+        title: "नया काम"
+      edit:
+        title: "काम बदलें"
+      form:
+        member: "टीम के सदस्य को सौंपें"
+        nobody: "कोई नहीं"
+        assignee_name: "या नाम लिखें"
+        assignee_hint: "यह तभी लिया जाएगा जब कोई सदस्य न चुना हो।"
+        none: "कोई नहीं"
+        submit: "काम सहेजें"
+      create:
+        created: "काम जोड़ दिया गया।"
+      update:
+        updated: "काम अपडेट हो गया।"
+      destroy:
+        destroyed: "काम हटा दिया गया।"
+      starter:
+        added:
+          one: "%{count} काम जोड़ा गया।"
+          other: "%{count} काम जोड़े गए।"
+        none: "जोड़ने के लिए कुछ नया नहीं है।"
     payments:
       new:
         title: "नया भुगतान"
@@ -840,6 +881,13 @@ hi:
         due_on: "देने की तारीख"
         paid_on: "चुकाने की तारीख"
         event_id: "कार्यक्रम"
+        notes: "नोट्स"
+      checklist_task:
+        title: "काम"
+        due_on: "आख़िरी तारीख"
+        side: "पक्ष"
+        event_id: "कार्यक्रम"
+        vendor_id: "वेंडर"
         notes: "नोट्स"
       vendor:
         name: "नाम"
