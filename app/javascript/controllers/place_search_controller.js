@@ -62,14 +62,17 @@ export default class extends Controller {
 
   async select(event) {
     try {
-      const place = event.placePrediction.toPlace()
-      await place.fetchFields({ fields: ["id", "displayName", "formattedAddress"] })
-      const name = place.displayName || ""
+      // The name comes from the suggestion itself and only the address is
+      // fetched: displayName would bill the lookup at Google's Pro rate.
+      const prediction = event.placePrediction
+      const place = prediction.toPlace()
+      await place.fetchFields({ fields: ["formattedAddress"] })
+      const name = prediction.mainText?.text || ""
       const address = place.formattedAddress || ""
       const full = !name || address.startsWith(name) ? address : `${name}, ${address}`
       if (!full) return
       this.addressTarget.value = full
-      if (this.hasPlaceIdTarget) this.placeIdTarget.value = place.id || ""
+      if (this.hasPlaceIdTarget) this.placeIdTarget.value = place.id || prediction.placeId || ""
     } catch (error) {
       console.warn("Place lookup failed", error)
     }
