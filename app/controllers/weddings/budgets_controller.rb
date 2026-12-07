@@ -6,6 +6,13 @@ class Weddings::BudgetsController < ApplicationController
     @budget = Planning::Budget.new(Current.wedding, side: side_filter)
     @today = Time.current.in_time_zone(Current.wedding.time_zone).to_date
     @due_soon = @budget.due_soon(today: @today)
+    by_category = @budget.rows.index_by(&:category)
+    @rows = Planning::CATEGORIES.map do |category|
+      by_category.fetch(category) { Planning::Budget::Row.new(category:, planned: nil, committed: 0, paid: 0) }
+    end
+    loose = Current.wedding.payments.where(vendor_id: nil)
+    loose = loose.where(side: side_filter) if side_filter
+    @loose_payments = loose.order(:due_on, :id)
   end
 
   def update

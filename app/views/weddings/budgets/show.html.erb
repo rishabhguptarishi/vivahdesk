@@ -2,11 +2,7 @@
 <%= link_to t("weddings.show.back_to_wedding"), wedding_path(Current.wedding), class: "back-link" %>
 <h1 class="page-title mt-4"><%= t(".title") %></h1>
 <%= render "shared/side_filter" %>
-<% rows = @budget.rows %>
-<% if rows.empty? %>
-  <p class="mt-4 text-muted"><%= t(".empty") %></p>
-<% else %>
-  <div class="mt-4 overflow-x-auto">
+<div class="mt-4 overflow-x-auto">
     <table class="w-full text-sm">
       <thead>
         <tr class="text-left text-muted">
@@ -17,7 +13,7 @@
         </tr>
       </thead>
       <tbody>
-        <% rows.each do |row| %>
+        <% @rows.each do |row| %>
           <tr data-category="<%= row.category %>" data-over="<%= row.over? ? "true" : nil %>" class="border-t border-line">
             <td class="py-2 pr-2">
               <%= t("planning.categories.#{row.category}") %>
@@ -49,13 +45,12 @@
         </tr>
       </tfoot>
     </table>
-  </div>
-<% end %>
+</div>
 <h2 class="section-title mt-6"><%= t(".due_soon") %></h2>
 <% if @due_soon.empty? %>
   <p class="mt-2 text-muted"><%= t(".none_due") %></p>
 <% else %>
-  <ul class="mt-2 list-card">
+  <ul class="mt-2 list-card" data-due-soon>
     <% @due_soon.each do |payment| %>
       <li class="py-2">
         <span class="font-semibold"><%= payment.label %></span> &middot; <%= rupees(payment.amount_rupees) %>
@@ -66,6 +61,20 @@
           <%= button_to t(".mark_paid"), mark_paid_wedding_payment_path(Current.wedding, payment), class: "btn btn-secondary btn-sm" %>
           <%= link_to t(".edit"), edit_wedding_payment_path(Current.wedding, payment), class: "btn btn-secondary btn-sm" %>
         </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<h2 class="section-title mt-6"><%= t(".loose_payments") %></h2>
+<% if @loose_payments.empty? %>
+  <p class="mt-2 text-muted"><%= t(".no_loose_payments") %></p>
+<% else %>
+  <ul class="mt-2 list-card" data-loose-payments>
+    <% @loose_payments.each do |payment| %>
+      <li class="py-2">
+        <span class="font-semibold"><%= payment.label %></span> &middot; <%= rupees(payment.amount_rupees) %>
+        <span class="block text-sm text-muted"><%= payment.paid_on ? t(".paid_on", date: l(payment.paid_on, format: :long)) : t(".due_on", date: l(payment.due_on, format: :long)) %></span>
+        <%= link_to t(".edit"), edit_wedding_payment_path(Current.wedding, payment), class: "btn btn-secondary btn-sm mt-1" %>
       </li>
     <% end %>
   </ul>

@@ -47,6 +47,13 @@ RSpec.describe "Vendors", type: :request do
         expect(vendor.reload.files.count).to eq(2)
       end
 
+      it "links each payment on the vendor page to its edit form" do
+        vendor = create(:vendor, wedding: wedding)
+        payment = create(:payment, wedding: wedding, vendor: vendor, paid_on: Date.new(2027, 1, 1))
+        get wedding_vendor_path(wedding, vendor)
+        expect(Nokogiri::HTML(response.body).at_css("a[href='#{edit_wedding_payment_path(wedding, payment)}']")).to be_present
+      end
+
       it "deletes a vendor that has no payments" do
         vendor = create(:vendor, wedding: wedding)
         expect { delete wedding_vendor_path(wedding, vendor) }.to change(wedding.vendors, :count).by(-1)

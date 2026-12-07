@@ -75,6 +75,16 @@ RSpec.describe "Payments", type: :request do
         expect(response).to redirect_to(wedding_budget_path(wedding))
       end
 
+      it "shows a delete button on edit, and deleting a vendor payment returns to the vendor" do
+        vendor = create(:vendor, wedding: wedding)
+        payment = create(:payment, wedding: wedding, vendor: vendor)
+        get edit_wedding_payment_path(wedding, payment)
+        form = Nokogiri::HTML(response.body).at_css("form[action='#{wedding_payment_path(wedding, payment)}'] input[name='_method'][value='delete']")
+        expect(form).to be_present
+        expect { delete wedding_payment_path(wedding, payment) }.to change(wedding.payments, :count).by(-1)
+        expect(response).to redirect_to(wedding_vendor_path(wedding, vendor))
+      end
+
       it "re-renders edit on invalid input" do
         payment = create(:payment, wedding: wedding)
         patch wedding_payment_path(wedding, payment), params: { payment: { amount_rupees: "0" } }

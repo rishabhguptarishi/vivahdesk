@@ -71,7 +71,7 @@ RSpec.describe "Budget", type: :request do
       get wedding_budget_path(wedding, side: "bride")
       doc = Nokogiri::HTML(response.body)
       expect(doc.at_css("tr[data-category='gifts']")).to be_present
-      expect(doc.at_css("tr[data-category='travel']")).to be_nil
+      expect(doc.at_css("tr[data-category='travel']").text).not_to include("₹2,000")
       expect(doc.at_css("input[name='budget_line[side]']")["value"]).to eq("bride")
     end
 
@@ -81,10 +81,38 @@ RSpec.describe "Budget", type: :request do
         create(:payment, wedding: wedding, label: "Far away", due_on: Date.new(2027, 6, 1))
         get wedding_budget_path(wedding)
         doc = Nokogiri::HTML(response.body)
-        expect(doc.text).to include("Tent advance")
-        expect(doc.text).not_to include("Far away")
+        expect(doc.at_css("[data-due-soon]").text).to include("Tent advance")
+        expect(doc.at_css("[data-due-soon]").text).not_to include("Far away")
         expect(doc.at_css("form[action='#{mark_paid_wedding_payment_path(wedding, due)}']")).to be_present
       end
+    end
+
+    it "shows a planned input for every category on a fresh wedding and setting one creates the line" do
+      get wedding_budget_path(wedding)
+      doc = Nokogiri::HTML(response.body)
+      Planning::CATEGORIES.each do |category|
+        expect(doc.at_css("tr[data-category='#{category}'] input[name='budget_line[planned_rupees]']")).to be_present
+        expect(doc.at_css("tr[data-category='#{category}'] input[name='budget_line[category]']")["value"]).to eq(category)
+      end
+      patch wedding_budget_path(wedding), params: { budget_line: { category: "mehendi", side: "both", planned_rupees: "20000" } }
+      expect(wedding.budget_lines.find_by(category: "mehendi").planned_rupees).to eq(20_000)
+    end
+
+    it "lists every payment without a vendor with an edit link, side filtered" do
+      paid = create(:payment, wedding: wedding, label: "Paid ring", side: "bride", due_on: nil, paid_on: Date.new(2027, 1, 1))
+      far = create(:payment, wedding: wedding, label: "Far necklace", side: "groom", due_on: Date.new(2027, 12, 1))
+      create(:payment, wedding: wedding, vendor: create(:vendor, wedding: wedding), label: "Vendor one")
+      get wedding_budget_path(wedding)
+      doc = Nokogiri::HTML(response.body)
+      list = doc.at_css("[data-loose-payments]")
+      expect(list.text).to include("Paid ring", "Far necklace")
+      expect(list.text).not_to include("Vendor one")
+      expect(list.at_css("a[href='#{edit_wedding_payment_path(wedding, paid)}']")).to be_present
+      expect(list.at_css("a[href='#{edit_wedding_payment_path(wedding, far)}']")).to be_present
+      get wedding_budget_path(wedding, side: "groom")
+      list = Nokogiri::HTML(response.body).at_css("[data-loose-payments]")
+      expect(list.text).to include("Far necklace")
+      expect(list.text).not_to include("Paid ring")
     end
 
     it "links to add a payment" do

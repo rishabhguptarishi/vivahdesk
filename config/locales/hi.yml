@@ -249,6 +249,7 @@ hi:
         no_payments: "अभी कोई भुगतान नहीं है।"
         paid_on: "%{date} को चुकाया"
         due_on: "%{date} तक देना है"
+        edit_payment: "भुगतान बदलें"
         add_payment: "भुगतान जोड़ें"
         edit: "बदलें"
         delete: "हटाएँ"
@@ -273,6 +274,8 @@ hi:
         title: "नया भुगतान"
       edit:
         title: "भुगतान बदलें"
+        delete: "भुगतान हटाएँ"
+        confirm_delete: "यह भुगतान हटाएँ?"
       form:
         submit: "भुगतान सहेजें"
         back: "वापस"
@@ -288,7 +291,6 @@ hi:
     budgets:
       show:
         title: "बजट"
-        empty: "अभी बजट का कोई आँकड़ा नहीं है। शुरू करने के लिए भुगतान या वेंडर जोड़ें।"
         category: "श्रेणी"
         planned: "योजना"
         committed: "तय खर्च"
@@ -298,6 +300,9 @@ hi:
         save: "तय करें"
         planned_for: "%{category} के लिए योजना की रकम"
         due_soon: "जल्द देय"
+        loose_payments: "बिना वेंडर वाले भुगतान"
+        no_loose_payments: "बिना वेंडर का कोई भुगतान नहीं है।"
+        paid_on: "%{date} को चुकाया"
         none_due: "अगले दो हफ़्तों में कुछ देय नहीं है।"
         due_on: "%{date} तक देना है"
         overdue: "%{date} से बकाया"

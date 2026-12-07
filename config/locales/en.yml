@@ -273,6 +273,7 @@ en:
         no_payments: "No payments yet."
         paid_on: "Paid on %{date}"
         due_on: "Due on %{date}"
+        edit_payment: "Edit payment"
         add_payment: "Add a payment"
         edit: "Edit"
         delete: "Delete"
@@ -297,6 +298,8 @@ en:
         title: "New payment"
       edit:
         title: "Edit payment"
+        delete: "Delete payment"
+        confirm_delete: "Delete this payment?"
       form:
         submit: "Save payment"
         back: "Back"
@@ -312,7 +315,6 @@ en:
     budgets:
       show:
         title: "Budget"
-        empty: "No budget figures yet. Add a payment or a vendor to get started."
         category: "Category"
         planned: "Planned"
         committed: "Committed"
@@ -322,6 +324,9 @@ en:
         save: "Set"
         planned_for: "Planned amount for %{category}"
         due_soon: "Due soon"
+        loose_payments: "Payments without a vendor"
+        no_loose_payments: "No payments without a vendor."
+        paid_on: "Paid on %{date}"
         none_due: "Nothing due in the next two weeks."
         due_on: "due %{date}"
         overdue: "overdue since %{date}"

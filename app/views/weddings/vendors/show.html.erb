@@ -39,6 +39,7 @@
       <li class="py-2">
         <span class="font-semibold"><%= payment.label %></span> &middot; <%= rupees(payment.amount_rupees) %>
         <span class="block text-sm text-muted"><%= payment.paid_on ? t(".paid_on", date: l(payment.paid_on, format: :long)) : t(".due_on", date: l(payment.due_on, format: :long)) %></span>
+        <%= link_to t(".edit_payment"), edit_wedding_payment_path(Current.wedding, payment), class: "link text-sm" %>
       </li>
     <% end %>
   </ul>
