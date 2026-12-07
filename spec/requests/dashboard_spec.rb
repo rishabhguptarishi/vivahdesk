@@ -108,6 +108,16 @@ RSpec.describe "Dashboard", type: :request do
                                        wedding_checklist_tasks_path(wedding), wedding_budget_path(wedding), wedding_vendors_path(wedding))
     end
 
+    it "keeps definition terms inside a list and uses the wedding's side labels" do
+      wedding.update!(groom_side_label: "Ladkewale")
+      create(:checklist_task, wedding:, title: "Open one")
+      create(:payment, wedding:, label: "Tent", due_on: today + 1, side: "groom")
+      get wedding_dashboard_path(wedding)
+      doc = Nokogiri::HTML(response.body)
+      expect(doc.css("dt").reject { |dt| dt.ancestors("dl").any? }).to be_empty
+      expect(doc.text).to include("1 open task", "Ladkewale")
+    end
+
     it "does not show another wedding's planning" do
       create(:checklist_task, title: "Elsewhere task", due_on: today - 1)
       create(:payment, label: "Elsewhere payment", due_on: today - 1)

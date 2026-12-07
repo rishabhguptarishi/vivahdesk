@@ -218,7 +218,7 @@ A new **Planning** section on the wedding dashboard shows:
 ### Export and delete
 
 - The wedding export (the existing `Weddings::Exporter`) adds `vendors.csv`, `vendor_events.csv`, `payments.csv`,
-  `budget_lines.csv` and `tasks.csv`, and the vendor files under `vendor_files/`. Everything is included, dropped
+  `budget_lines.csv` and `checklist_tasks.csv`, and the vendor files under `vendor_files/`. Everything is included, dropped
   vendors and all payments too.
 - `Wedding#purge_now!` deletes the new rows in foreign-key order, and the vendor
   files go with the other stored blobs.
