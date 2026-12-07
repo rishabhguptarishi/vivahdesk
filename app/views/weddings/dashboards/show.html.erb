@@ -38,6 +38,46 @@
 </section>
 
 <section class="mt-8">
+  <h2 class="section-title"><%= t("weddings.dashboards.show.planning") %></h2>
+  <% if @planning_empty %>
+    <p class="mt-2 text-muted"><%= t("weddings.dashboards.show.planning_empty") %></p>
+    <p class="mt-3 flex flex-wrap gap-4">
+      <%= link_to t("weddings.dashboards.show.checklist_link"), wedding_checklist_tasks_path(@wedding), class: "link" %>
+      <%= link_to t("weddings.dashboards.show.budget_link"), wedding_budget_path(@wedding), class: "link" %>
+      <%= link_to t("weddings.dashboards.show.vendors_link"), wedding_vendors_path(@wedding), class: "link" %>
+    </p>
+  <% else %>
+    <div class="stat mt-3">
+      <dt class="stat-label"><%= link_to t("weddings.dashboards.show.open_tasks", count: @open_task_count), wedding_checklist_tasks_path(@wedding), class: "link" %></dt>
+    </div>
+    <% if @overdue_tasks.any? %>
+      <h3 class="mt-4 font-medium"><%= t("weddings.dashboards.show.overdue_tasks") %></h3>
+      <ul class="mt-2 list-card">
+        <% @overdue_tasks.each do |task| %>
+          <li class="py-2 text-sm">
+            <p class="font-medium"><%= task.title %></p>
+            <p class="text-xs text-muted"><%= l(task.due_on, format: :long) %></p>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to t("weddings.dashboards.show.overdue_tasks_link"), wedding_checklist_tasks_path(@wedding, filter: "overdue"), class: "link mt-3 inline-block" %>
+    <% end %>
+    <% if @payments_due.any? %>
+      <h3 class="mt-4 font-medium"><%= t("weddings.dashboards.show.payments_due") %></h3>
+      <ul class="mt-2 list-card">
+        <% @payments_due.each do |payment| %>
+          <li class="py-2 text-sm">
+            <p class="font-medium"><%= rupees(payment.amount_rupees) %> &middot; <%= payment.vendor&.name || payment.label %></p>
+            <p class="text-xs text-muted"><%= t("weddings.sides.#{payment.side}") %> &middot; <%= l(payment.due_on, format: :long) %></p>
+          </li>
+        <% end %>
+      </ul>
+      <%= link_to t("weddings.dashboards.show.payments_link"), wedding_budget_path(@wedding), class: "link mt-3 inline-block" %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mt-8">
   <h2 class="section-title"><%= t("weddings.dashboards.show.arrivals_per_day") %></h2>
   <ul class="mt-2 list-card">
     <% @arrivals_per_day.each do |date, count| %>

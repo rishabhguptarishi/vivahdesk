@@ -190,6 +190,18 @@ en:
         arrivals_link: "Arrivals and departures"
         recent: "Recent activity"
         no_activity: "No activity yet."
+        planning: "Planning"
+        open_tasks:
+          one: "%{count} open task"
+          other: "%{count} open tasks"
+        overdue_tasks: "Overdue tasks"
+        overdue_tasks_link: "See all overdue tasks"
+        payments_due: "Payments overdue or due soon"
+        payments_link: "Open the budget"
+        planning_empty: "Nothing planned yet. Start with the checklist, set a budget or add your vendors."
+        checklist_link: "Checklist"
+        budget_link: "Budget"
+        vendors_link: "Vendors"
         kinds:
           rsvp: "RSVP answer changed"
           token_regenerated: "Household link renewed"

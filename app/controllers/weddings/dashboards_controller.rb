@@ -10,9 +10,19 @@ class Weddings::DashboardsController < ApplicationController
     @days_until = days_until_start
     @changes = RsvpChange.where(wedding: @wedding).includes(:household)
                          .order(created_at: :desc, id: :desc).limit(10)
+    load_planning
   end
 
   private
+
+  def load_planning
+    today = Time.current.in_time_zone(@wedding.time_zone).to_date
+    tasks = @wedding.checklist_tasks
+    @open_task_count = tasks.open.count
+    @overdue_tasks = tasks.open.where(due_on: ...today).ordered.limit(5)
+    @payments_due = Planning::Budget.new(@wedding).due_soon(today:).limit(5)
+    @planning_empty = !tasks.exists? && !@wedding.payments.exists? && !@wedding.vendors.exists?
+  end
 
   # People arriving on each date from three days before the wedding to its last
   # day. Known arrival dates widen the window (they are validated to lie near

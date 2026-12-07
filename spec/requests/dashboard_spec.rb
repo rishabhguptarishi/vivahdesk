@@ -70,6 +70,52 @@ RSpec.describe "Dashboard", type: :request do
     expect(response.body).not_to include("to go")
   end
 
+  describe "planning summary" do
+    let(:today) { Time.current.in_time_zone(wedding.time_zone).to_date }
+
+    before do
+      create(:membership, user: user, wedding: wedding)
+      sign_in(user)
+    end
+
+    it "shows the open task count, up to 5 overdue tasks and up to 5 payments overdue or due within 14 days, with links" do
+      7.times { |i| create(:checklist_task, wedding:, title: "Late task #{i}", due_on: today - 1 - i) }
+      create(:checklist_task, wedding:, title: "Future task", due_on: today + 3)
+      create(:checklist_task, wedding:, title: "Finished late", due_on: today - 2, done_at: Time.current)
+      vendor = create(:vendor, wedding:, name: "Royal Decor", category: "decor")
+      create(:payment, wedding:, vendor:, label: "Decor advance", amount_rupees: 150_000, due_on: today - 2, side: "groom")
+      5.times { |i| create(:payment, wedding:, label: "Soon #{i}", due_on: today + 1 + i) }
+      create(:payment, wedding:, label: "Far away", due_on: today + 30)
+      create(:payment, wedding:, label: "Settled", due_on: today - 3, paid_on: today - 1)
+
+      get wedding_dashboard_path(wedding)
+
+      body = response.body
+      expect(body).to include(I18n.t("weddings.dashboards.show.planning"), "8 open tasks")
+      expect(body.scan("Late task").size).to eq(5)
+      expect(body).to include("Late task 6", "Late task 2")
+      expect(body).not_to include("Late task 1<", "Future task", "Finished late")
+      expect(body).to include("Royal Decor", "₹1,50,000", CGI.escapeHTML(I18n.t("weddings.sides.groom")), I18n.l(today - 2, format: :long))
+      expect(body.scan(/Soon \d/).size).to eq(4)
+      expect(body).not_to include("Far away", "Settled")
+      expect(body).to include(wedding_checklist_tasks_path(wedding, filter: "overdue"), wedding_budget_path(wedding))
+    end
+
+    it "shows an empty state with links to checklist, budget and vendors when there are none" do
+      get wedding_dashboard_path(wedding)
+
+      expect(response.body).to include(I18n.t("weddings.dashboards.show.planning_empty"),
+                                       wedding_checklist_tasks_path(wedding), wedding_budget_path(wedding), wedding_vendors_path(wedding))
+    end
+
+    it "does not show another wedding's planning" do
+      create(:checklist_task, title: "Elsewhere task", due_on: today - 1)
+      create(:payment, label: "Elsewhere payment", due_on: today - 1)
+      get wedding_dashboard_path(wedding)
+      expect(response.body).not_to include("Elsewhere")
+    end
+  end
+
   it "404s for a non-member" do
     sign_in(user)
     get wedding_dashboard_path(wedding)

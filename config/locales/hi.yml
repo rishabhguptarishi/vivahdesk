@@ -166,6 +166,18 @@ hi:
         arrivals_link: "आगमन और प्रस्थान"
         recent: "हाल की गतिविधि"
         no_activity: "अभी कोई गतिविधि नहीं है।"
+        planning: "योजना"
+        open_tasks:
+          one: "%{count} खुला कार्य"
+          other: "%{count} खुले कार्य"
+        overdue_tasks: "देरी वाले कार्य"
+        overdue_tasks_link: "देरी वाले सभी कार्य देखें"
+        payments_due: "देरी या जल्द देय भुगतान"
+        payments_link: "बजट खोलें"
+        planning_empty: "अभी कुछ योजना नहीं बनी है। चेकलिस्ट से शुरू करें, बजट तय करें या अपने वेंडर जोड़ें।"
+        checklist_link: "चेकलिस्ट"
+        budget_link: "बजट"
+        vendors_link: "वेंडर"
         kinds:
           rsvp: "RSVP उत्तर बदला गया"
           token_regenerated: "परिवार का लिंक नया बनाया गया"
