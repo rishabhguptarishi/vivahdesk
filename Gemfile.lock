@@ -488,6 +488,7 @@ DEPENDENCIES
   csv
   cuprite
   debug
+  dotenv (~> 3.2)
   factory_bot_rails
   i18n-tasks
   importmap-rails

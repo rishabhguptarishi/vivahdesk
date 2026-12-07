@@ -70,6 +70,10 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Loads local settings from .env (see .env.example). Not in test, so a local
+  # .env never changes how the specs run.
+  gem "dotenv", "~> 3.2"
 end
 
 gem "rack-attack", "~> 6.8"
