@@ -132,12 +132,14 @@ class Wedding < ApplicationRecord
     Rails.logger.error("Wedding #{id}: could not enqueue purge of blob #{blob.id}: #{e.class}: #{e.message}")
   end
 
-  # The cover image and every export archive.
+  # The cover image, every export archive and every vendor file.
   def stored_blobs
     export_ids = WeddingExport.where(wedding_id: id).select(:id)
+    vendor_ids = Vendor.where(wedding_id: id).select(:id)
     ActiveStorage::Blob.where(id: ActiveStorage::Attachment
       .where(record_type: "Wedding", record_id: id)
       .or(ActiveStorage::Attachment.where(record_type: "WeddingExport", record_id: export_ids))
+      .or(ActiveStorage::Attachment.where(record_type: "Vendor", record_id: vendor_ids))
       .select(:blob_id))
   end
 

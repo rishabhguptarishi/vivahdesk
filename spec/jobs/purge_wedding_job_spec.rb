@@ -14,6 +14,7 @@ RSpec.describe PurgeWeddingJob do
     create(:menu_item, event: create(:event, wedding:))
     vendor = create(:vendor, wedding:)
     vendor.events << wedding.events.first
+    vendor.files.attach(io: StringIO.new("quote"), filename: "quote.pdf", content_type: "application/pdf")
     household = create(:household, wedding:)
     guest = create(:guest, household:)
     create(:travel_plan, household:)
@@ -99,7 +100,9 @@ RSpec.describe PurgeWeddingJob do
     expect(counts(doomed).values.uniq).to eq([ 0 ])
     expect(counts(other).except(:exports)).to eq(before_other)
     # Only the other wedding's cover remains (its export archive had also expired).
-    expect(ActiveStorage::Blob.pluck(:filename).map(&:to_s)).to eq([ "c.png" ])
+    # The other wedding's cover and vendor quote remain; the doomed vendor's file is gone.
+    expect(ActiveStorage::Blob.pluck(:filename).map(&:to_s)).to match_array([ "c.png", "quote.pdf" ])
+    expect(ActiveStorage::Attachment.where(record_type: "Vendor").count).to eq(1)
     expect(ActiveStorage::Attachment.where(record_type: "Wedding", record_id: other.id).count).to eq(1)
   end
 
@@ -162,7 +165,7 @@ RSpec.describe PurgeWeddingJob do
     travel_to(15.days.from_now) { described_class.perform_now }
     jobs = queue_adapter.enqueued_jobs.select { |job| job["job_class"] == "PurgeStoredFileJob" }
     # The sweep (blobs are 15 days old by then) may enqueue the same blobs again; that is harmless.
-    expect(jobs.flat_map { |job| job["arguments"] }.uniq.size).to eq(3)
+    expect(jobs.flat_map { |job| job["arguments"] }.uniq.size).to eq(4)
     queue_adapter.enqueued_jobs.clear
     jobs.each { |job| ActiveJob::Base.execute(job) }
 
