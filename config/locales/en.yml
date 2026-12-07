@@ -290,6 +290,9 @@ en:
         edit: "Edit"
         delete: "Delete"
         confirm_delete: "Delete this vendor?"
+        remove_file: "Remove"
+        remove_file_named: "Remove %{name}"
+        confirm_remove_file: "Remove %{name} from this vendor?"
       new:
         title: "New vendor"
       edit:
@@ -305,6 +308,8 @@ en:
       destroy:
         destroyed: "Vendor deleted."
         has_payments: "This vendor has payments, so it cannot be deleted. Mark it as dropped instead."
+      remove_file:
+        removed: "File removed."
     checklist_tasks:
       index:
         title: "Checklist"

@@ -1,7 +1,8 @@
 class Weddings::VendorsController < ApplicationController
   include WeddingScoped
   include SideFilter
-  before_action :set_vendor, only: %i[show edit update destroy]
+  before_action :set_vendor, only: %i[show edit update destroy file remove_file]
+  before_action :set_file, only: %i[file remove_file]
 
   def index
     scope = Current.wedding.vendors.includes(:payments)
@@ -49,10 +50,25 @@ class Weddings::VendorsController < ApplicationController
     end
   end
 
+  # Files are sent through the wedding-scoped controller (as the wedding
+  # export is), never through a public Active Storage URL.
+  def file
+    send_data @file.download, type: @file.content_type, disposition: "attachment", filename: @file.filename.to_s
+  end
+
+  def remove_file
+    @file.purge_later
+    redirect_to wedding_vendor_path(Current.wedding, @vendor), notice: t(".removed")
+  end
+
   private
 
   def set_vendor
     @vendor = Current.wedding.vendors.find(params[:id])
+  end
+
+  def set_file
+    @file = @vendor.files_attachments.find(params[:file_id])
   end
 
   def vendor_params

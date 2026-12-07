@@ -140,6 +140,76 @@ RSpec.describe "Vendors", type: :request do
       expect(wedding.vendors.last.events).to be_empty
     end
 
+    describe "files" do
+      include ActiveJob::TestHelper
+
+      let(:vendor) { create(:vendor, wedding: wedding) }
+
+      def attach(record, name = "quote.pdf")
+        record.files.attach(io: StringIO.new("%PDF-1.4 #{name}"), filename: name, content_type: "application/pdf")
+        record.files.last
+      end
+
+      it "links each file to the wedding-scoped download, not a public blob URL" do
+        file = attach(vendor)
+        get wedding_vendor_path(wedding, vendor)
+        doc = Nokogiri::HTML(response.body)
+        expect(doc.at_css("a[href='#{file_wedding_vendor_path(wedding, vendor, file_id: file.id)}']")).to be_present
+        expect(response.body).not_to include("/rails/active_storage/")
+      end
+
+      it "sends a file to a team member" do
+        file = attach(vendor)
+        get file_wedding_vendor_path(wedding, vendor, file_id: file.id)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to eq("%PDF-1.4 quote.pdf")
+        expect(response.headers["Content-Disposition"]).to include("attachment", "quote.pdf")
+        expect(response.media_type).to eq("application/pdf")
+      end
+
+      it "404s for another wedding's vendor or file" do
+        other = create(:vendor, wedding: create(:wedding))
+        foreign = attach(other)
+        get file_wedding_vendor_path(wedding, other, file_id: foreign.id)
+        expect(response).to have_http_status(:not_found)
+        get file_wedding_vendor_path(wedding, vendor, file_id: foreign.id)
+        expect(response).to have_http_status(:not_found)
+        delete file_wedding_vendor_path(wedding, vendor, file_id: foreign.id)
+        expect(response).to have_http_status(:not_found)
+        expect(other.files.count).to eq(1)
+      end
+
+      it "removes one file behind a confirm button" do
+        keep = attach(vendor, "keep.pdf")
+        gone = attach(vendor, "gone.pdf")
+        get wedding_vendor_path(wedding, vendor)
+        form = Nokogiri::HTML(response.body).at_css("form[action='#{file_wedding_vendor_path(wedding, vendor, file_id: gone.id)}']")
+        expect(form["data-turbo-confirm"]).to eq(I18n.t("weddings.vendors.show.confirm_remove_file", name: "gone.pdf"))
+        expect(form.at_css("input[name='_method']")["value"]).to eq("delete")
+        perform_enqueued_jobs do
+          delete file_wedding_vendor_path(wedding, vendor, file_id: gone.id)
+        end
+        expect(response).to redirect_to(wedding_vendor_path(wedding, vendor))
+        expect(flash[:notice]).to eq(I18n.t("weddings.vendors.remove_file.removed"))
+        expect(vendor.reload.files.map(&:id)).to eq([ keep.id ])
+        expect(ActiveStorage::Blob.exists?(gone.blob_id)).to be(false)
+      end
+
+      it "rejects an upload past the limit, and accepts one after a file is removed" do
+        Vendor::MAX_FILES.times { |i| attach(vendor, "f#{i}.pdf") }
+        patch wedding_vendor_path(wedding, vendor), params: { vendor: { files: [ upload ] } }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include(I18n.t("activerecord.errors.models.vendor.attributes.files.too_many", count: Vendor::MAX_FILES))
+        expect(vendor.reload.files.count).to eq(Vendor::MAX_FILES)
+        delete file_wedding_vendor_path(wedding, vendor, file_id: vendor.files.first.id)
+        expect(vendor.reload.files.count).to eq(Vendor::MAX_FILES - 1)
+        patch wedding_vendor_path(wedding, vendor), params: { vendor: { files: [ upload ] } }
+        expect(response).to redirect_to(wedding_vendor_path(wedding, vendor))
+        expect(vendor.reload.files.count).to eq(Vendor::MAX_FILES)
+        expect(vendor.files.map { |f| f.filename.to_s }).to include("quote.pdf")
+      end
+    end
+
     it "links the hub to the vendors page" do
       get wedding_path(wedding)
       expect(response.body).to include(wedding_vendors_path(wedding))
@@ -148,6 +218,13 @@ RSpec.describe "Vendors", type: :request do
 
   it "is not reachable signed out" do
     get wedding_vendors_path(wedding)
+    expect(response).to redirect_to(new_session_path)
+  end
+
+  it "does not send a vendor file signed out" do
+    vendor = create(:vendor, wedding: wedding)
+    vendor.files.attach(io: StringIO.new("%PDF"), filename: "q.pdf", content_type: "application/pdf")
+    get file_wedding_vendor_path(wedding, vendor, file_id: vendor.files.first.id)
     expect(response).to redirect_to(new_session_path)
   end
 end

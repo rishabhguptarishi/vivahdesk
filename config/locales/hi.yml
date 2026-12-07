@@ -266,6 +266,9 @@ hi:
         edit: "बदलें"
         delete: "हटाएँ"
         confirm_delete: "इस वेंडर को हटाएँ?"
+        remove_file: "हटाएँ"
+        remove_file_named: "%{name} हटाएँ"
+        confirm_remove_file: "%{name} को इस वेंडर से हटाएँ?"
       new:
         title: "नया वेंडर"
       edit:
@@ -281,6 +284,8 @@ hi:
       destroy:
         destroyed: "वेंडर हटा दिया गया।"
         has_payments: "इस वेंडर के भुगतान दर्ज हैं, इसलिए इसे हटाया नहीं जा सकता। इसके बजाय इसे \"छोड़ दिया\" चिह्नित करें।"
+      remove_file:
+        removed: "फ़ाइल हटा दी गई।"
     checklist_tasks:
       index:
         title: "चेकलिस्ट"

@@ -35,7 +35,12 @@ Rails.application.routes.draw do
       resources :exports, only: :create, controller: "wedding_exports" do
         get :download, on: :member
       end
-      resources :vendors
+      resources :vendors do
+        member do
+          get "files/:file_id", action: :file, as: :file
+          delete "files/:file_id", action: :remove_file
+        end
+      end
       resources :payments, except: %i[index show] do
         post :mark_paid, on: :member
       end
