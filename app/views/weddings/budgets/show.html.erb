@@ -2,9 +2,10 @@
 <%= link_to t("weddings.show.back_to_wedding"), wedding_path(Current.wedding), class: "back-link" %>
 <h1 class="page-title mt-4"><%= t(".title") %></h1>
 <%= render "shared/side_filter" %>
-<div class="mt-4 overflow-x-auto">
-  <table class="w-full text-sm">
-    <thead>
+<%# On phones each row becomes a small card: category, the three amounts with their own labels, then the planned-amount form. %>
+<div class="mt-4 sm:overflow-x-auto">
+  <table class="w-full text-sm max-sm:block">
+    <thead class="max-sm:hidden">
       <tr class="text-left text-muted">
         <th class="py-2 pr-2"><%= t(".category") %></th>
         <th class="py-2 pr-2"><%= t(".planned") %></th>
@@ -12,17 +13,20 @@
         <th class="py-2"><%= t(".paid") %></th>
       </tr>
     </thead>
-    <tbody>
+    <tbody class="max-sm:block">
       <% @rows.each do |row| %>
         <% category_label = t("planning.categories.#{row.category}") %>
-        <tr data-category="<%= row.category %>" data-over="<%= row.over? ? "true" : nil %>" class="border-t border-line">
-          <td class="py-2 pr-2">
+        <tr data-category="<%= row.category %>" data-over="<%= row.over? ? "true" : nil %>" class="border-t border-line max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:gap-y-1 max-sm:py-3">
+          <td class="py-2 pr-2 max-sm:col-span-3 max-sm:py-0 max-sm:font-semibold">
             <%= category_label %>
             <% if row.over? %><span class="badge"><%= t(".over") %></span><% end %>
           </td>
-          <td class="py-2 pr-2">
-            <span class="block font-medium"><%= row.planned ? rupees(row.planned) : "—" %></span>
-            <%= form_with url: wedding_budget_path(Current.wedding), method: :patch, scope: :budget_line, class: "flex flex-wrap items-center gap-1" do |f| %>
+          <td class="py-2 pr-2 max-sm:contents">
+            <div>
+              <span class="block text-xs text-muted sm:hidden"><%= t(".planned") %></span>
+              <span class="block font-medium"><%= row.planned ? rupees(row.planned) : "—" %></span>
+            </div>
+            <%= form_with url: wedding_budget_path(Current.wedding), method: :patch, scope: :budget_line, class: "flex flex-wrap items-center gap-1 max-sm:order-last max-sm:col-span-3 max-sm:mt-1" do |f| %>
               <%= hidden_field_tag :side, side_filter, id: nil if side_filter %>
               <%= f.hidden_field :category, value: row.category, id: nil %>
               <%= f.hidden_field :side, value: side_filter || "both", id: nil %>
@@ -32,18 +36,18 @@
               <%= f.submit t(".save"), class: "btn btn-secondary btn-sm" %>
             <% end %>
           </td>
-          <td class="py-2 pr-2"><%= rupees(row.committed) %></td>
-          <td class="py-2"><%= rupees(row.paid) %></td>
+          <td class="py-2 pr-2 max-sm:py-0"><span class="block text-xs text-muted sm:hidden"><%= t(".committed") %></span><%= rupees(row.committed) %></td>
+          <td class="py-2 max-sm:py-0"><span class="block text-xs text-muted sm:hidden"><%= t(".paid") %></span><%= rupees(row.paid) %></td>
         </tr>
       <% end %>
     </tbody>
-    <tfoot>
+    <tfoot class="max-sm:block">
       <% totals = @budget.totals %>
-      <tr data-totals class="border-t border-line font-semibold">
-        <td class="py-2 pr-2"><%= t(".total") %></td>
-        <td class="py-2 pr-2"><%= totals.planned ? rupees(totals.planned) : "—" %></td>
-        <td class="py-2 pr-2"><%= rupees(totals.committed) %></td>
-        <td class="py-2"><%= rupees(totals.paid) %></td>
+      <tr data-totals class="border-t border-line font-semibold max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-2 max-sm:gap-y-1 max-sm:py-3">
+        <td class="py-2 pr-2 max-sm:col-span-3 max-sm:py-0"><%= t(".total") %></td>
+        <td class="py-2 pr-2 max-sm:py-0"><span class="block text-xs font-normal text-muted sm:hidden"><%= t(".planned") %></span><%= totals.planned ? rupees(totals.planned) : "—" %></td>
+        <td class="py-2 pr-2 max-sm:py-0"><span class="block text-xs font-normal text-muted sm:hidden"><%= t(".committed") %></span><%= rupees(totals.committed) %></td>
+        <td class="py-2 max-sm:py-0"><span class="block text-xs font-normal text-muted sm:hidden"><%= t(".paid") %></span><%= rupees(totals.paid) %></td>
       </tr>
     </tfoot>
   </table>

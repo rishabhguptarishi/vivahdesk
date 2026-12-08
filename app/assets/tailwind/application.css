@@ -141,6 +141,12 @@
     background: var(--vd-surface);
   }
   .btn-secondary:hover { border-color: var(--vd-accent); }
+  /* The chosen chip in a filter row. */
+  .btn-secondary[aria-current="true"] {
+    border-color: var(--vd-accent);
+    background: color-mix(in oklab, var(--vd-accent) 22%, var(--vd-surface));
+    color: var(--vd-ink);
+  }
   .btn-danger { @apply border border-danger/50 bg-transparent text-danger hover:bg-danger/10; }
   .btn-sm { @apply min-h-10 rounded-lg px-3 py-1 text-sm; }
   .btn-block { @apply w-full; }
