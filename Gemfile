@@ -80,7 +80,7 @@ gem "rack-attack", "~> 6.8"
 
 gem "rubyzip", "~> 3.7"
 
-gem "aws-sdk-s3", "~> 1.245", require: false
+gem "aws-sdk-s3", "~> 1.247", require: false
 
 gem "web-push", "~> 3.1"
 
